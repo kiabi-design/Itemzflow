@@ -17,7 +17,10 @@ jobs:
   build:
     name: Build PS4 ELF/SELF/PKG
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
+    container:
+      image: ps4dev/ps4sdk:latest
+      options: --user root
 
     steps:
       # Checkout repository
@@ -26,62 +29,19 @@ jobs:
         with:
           submodules: recursive
 
-      # Install ORBISDEV (PS4 SDK) from source
-      - name: Install ORBISDEV
+      # Verify ORBISDEV installation in container
+      - name: Verify ORBISDEV
         run: |
-          set -e
-
-          # Install build dependencies
-          sudo apt-get update
-          sudo apt-get install -y \
-            build-essential \
-            cmake \
-            ninja-build \
-            python3 \
-            python3-pip \
-            git \
-            wget \
-            curl \
-            libssl-dev \
-            libelf-dev \
-            zlib1g-dev \
-            pkg-config \
-            ccache \
-            patchelf
-
-          # Clone PS4SDK using actions/checkout for authentication
-          cd /tmp
-          git clone --depth 1 --branch master https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/ps4dev/ps4sdk.git
-          cd ps4sdk
-
-          # Find CMakeLists.txt location (may be in subdirectory)
-          CMAKE_DIR=$(find . -name "CMakeLists.txt" -type f | head -1 | xargs dirname)
-          if [ -z "$CMAKE_DIR" ]; then
-            echo "ERROR: Could not find CMakeLists.txt in ps4sdk"
-            find . -type f -name "*.txt" | head -20
-            exit 1
-          fi
-          echo "Found CMakeLists.txt in: $CMAKE_DIR"
-
-          # Build and install ORBISDEV
-          mkdir -p build && cd build
-          cmake "$CMAKE_DIR" -DCMAKE_INSTALL_PREFIX=/opt/orbisdev -GNinja
-          ninja
-          sudo ninja install
-
-          # Verify installation
           /opt/orbisdev/bin/orbis-clang --version
           ls /opt/orbisdev/usr/include/orbis/
-
-        shell: bash
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          echo "ORBISDEV=$ORBISDEV" >> $GITHUB_ENV
+          echo "$ORBISDEV/bin" >> $GITHUB_PATH
 
       # Cache ccache
       - name: Cache ccache
         uses: actions/cache@v4
         with:
-          path: ~/.ccache
+          path: /root/.ccache
           key: ${{ runner.os }}-itemzflow-ps5-ccache-${{ hashFiles('**/Makefile', '**/*.cpp', '**/*.h', '**/*.hpp') }}
           restore-keys: |
             ${{ runner.os }}-itemzflow-ps5-ccache-
@@ -95,19 +55,12 @@ jobs:
           ccache --set-config=compiler_check=content
 
           # Create ccache symlinks for orbis compilers
-          mkdir -p ~/.ccache/bin
-          ln -sf $(which ccache) ~/.ccache/bin/orbis-clang
-          ln -sf $(which ccache) ~/.ccache/bin/orbis-clang++
-          ln -sf $(which ccache) ~/.ccache/bin/orbis-gcc
-          ln -sf $(which ccache) ~/.ccache/bin/orbis-g++
-          echo "$HOME/.ccache/bin" >> $GITHUB_PATH
-
-      # Setup environment
-      - name: Setup environment
-        run: |
-          echo "ORBISDEV=/opt/orbisdev" >> $GITHUB_ENV
-          echo "ORBIS_SDK=/opt/orbisdev" >> $GITHUB_ENV
-          echo "/opt/orbisdev/bin" >> $GITHUB_PATH
+          mkdir -p /root/.ccache/bin
+          ln -sf $(which ccache) /root/.ccache/bin/orbis-clang
+          ln -sf $(which ccache) /root/.ccache/bin/orbis-clang++
+          ln -sf $(which ccache) /root/.ccache/bin/orbis-gcc
+          ln -sf $(which ccache) /root/.ccache/bin/orbis-g++
+          echo "/root/.ccache/bin" >> $GITHUB_PATH
 
       # Build Itemzflow PS5 Fork
       - name: Build Itemzflow PS5 Fork
@@ -180,47 +133,23 @@ jobs:
     name: Code Quality (Clang-Tidy)
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    container:
+      image: ps4dev/ps4sdk:latest
+      options: --user root
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install ORBISDEV
+      - name: Verify ORBISDEV
         run: |
-          set -e
-          sudo apt-get update
-          sudo apt-get install -y \
-            build-essential \
-            cmake \
-            ninja-build \
-            python3 \
-            python3-pip \
-            git \
-            wget \
-            curl \
-            libssl-dev \
-            libelf-dev \
-            zlib1g-dev \
-            pkg-config \
-            ccache \
-            patchelf \
-            clang-tidy \
-            bear
+          /opt/orbisdev/bin/orbis-clang --version
+          echo "ORBISDEV=$ORBISDEV" >> $GITHUB_ENV
+          echo "$ORBISDEV/bin" >> $GITHUB_PATH
 
-          cd /tmp
-          git clone --depth 1 --branch master https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/ps4dev/ps4sdk.git
-          cd ps4sdk
-          mkdir -p build && cd build
-          cmake .. -DCMAKE_INSTALL_PREFIX=/opt/orbisdev -GNinja
-          ninja
-          sudo ninja install
-
-      - name: Setup environment
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install clang-tidy and bear
         run: |
-          echo "ORBISDEV=/opt/orbisdev" >> $GITHUB_ENV
-          echo "/opt/orbisdev/bin" >> $GITHUB_PATH
+          apt-get update && apt-get install -y clang-tidy bear
 
       - name: Run clang-tidy
         run: |
@@ -237,45 +166,28 @@ jobs:
       matrix:
         config: [Debug, Release]
     timeout-minutes: 60
+    container:
+      image: ps4dev/ps4sdk:latest
+      options: --user root
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install ORBISDEV
+      - name: Verify ORBISDEV
         run: |
-          set -e
-          sudo apt-get update
-          sudo apt-get install -y \
-            build-essential \
-            cmake \
-            ninja-build \
-            python3 \
-            python3-pip \
-            git \
-            wget \
-            curl \
-            libssl-dev \
-            libelf-dev \
-            zlib1g-dev \
-            pkg-config \
-            ccache \
-            patchelf
+          /opt/orbisdev/bin/orbis-clang --version
+          echo "ORBISDEV=$ORBISDEV" >> $GITHUB_ENV
+          echo "$ORBISDEV/bin" >> $GITHUB_PATH
 
-          cd /tmp
-          git clone --depth 1 --branch master https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/ps4dev/ps4sdk.git
-          cd ps4sdk
-          mkdir -p build && cd build
-          cmake .. -DCMAKE_INSTALL_PREFIX=/opt/orbisdev -GNinja
-          ninja
-          sudo ninja install
-
-      - name: Setup environment
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          echo "ORBISDEV=/opt/orbisdev" >> $GITHUB_ENV
-          echo "/opt/orbisdev/bin" >> $GITHUB_PATH
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: /root/.ccache
+          key: ${{ runner.os }}-itemzflow-ps5-ccache-${{ matrix.config }}-${{ hashFiles('**/Makefile', '**/*.cpp', '**/*.h', '**/*.hpp') }}
+          restore-keys: |
+            ${{ runner.os }}-itemzflow-ps5-ccache-${{ matrix.config }}-
+            ${{ runner.os }}-itemzflow-ps5-ccache-
 
       - name: Configure ccache
         run: |
