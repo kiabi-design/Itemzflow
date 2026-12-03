@@ -1804,8 +1804,8 @@ void layout_update_sele(layout_t& l, int movement)
     }
     else // guard the div by zero!
     {
-        l.f_sele = 0,
-            l.page_sel = (ivec2)(0);
+        l.f_sele = 0;
+        l.page_sel = ivec2{0, 0};
     }
     layout_update_fsize(l);
 }
