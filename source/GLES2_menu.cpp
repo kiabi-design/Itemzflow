@@ -1683,15 +1683,15 @@ if (!l.f_rect.empty() && !is_file_browser)
                 // the very first reserved_index is the title and retative path
                 if (!(i_paged + i))
                 { // append to VBO
-                    l.vbo.add_text( titl_font, out, col, pen);
+                    if (l.vbo) l.vbo->add_text( titl_font, out, col, pen);
                     vec4 c = col * .75f;
-                    l.vbo.add_text( sub_font, fmt::format(", {} items", li.count.token_c), c, pen);
+                    if (l.vbo) l.vbo->add_text( sub_font, fmt::format(", {} items", li.count.token_c), c, pen);
                 }
                 else
                 { // append to VBO
-                
+
                     li.flags.is_all_pkg_enabled ? pen.x += 64, pen.y += 9 : pen.x;
-                    l.vbo.add_text( sub_font, out, col, pen);
+                    if (l.vbo) l.vbo->add_text( sub_font, out, col, pen);
                     //log_info("%s %s", li.info.id.c_str(), li.is_all_pkg_enabled ? "enabled" : "disabled");
                     path = (l.item_d[0].info.id.size() > 1 ? l.item_d[0].info.id : "") + "/" + li.info.id;
                     if(!li.flags.is_all_pkg_enabled)

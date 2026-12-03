@@ -143,6 +143,12 @@ texture_font_t* texture_font_new_from_file(void* atlas, const char* filename, fl
 void texture_font_delete(texture_font_t* font);
 texture_glyph_t* texture_font_get_glyph(texture_font_t* font, const char* codepoint);
 float texture_glyph_get_kerning(texture_glyph_t* glyph, const char* codepoint);
+void texture_font_load_glyphs(texture_font_t* font, const char* codepoints);
+
+// Inline stub implementation for texture_font_load_glyphs
+static inline void texture_font_load_glyphs(texture_font_t* font, const char* codepoints) {
+    (void)font; (void)codepoints; // unused in stub
+}
 
 // Atlas type (for font)
 typedef struct texture_atlas_t texture_atlas_t;
