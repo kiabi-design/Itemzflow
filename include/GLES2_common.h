@@ -7,6 +7,7 @@
 #include <freetype-gl.h>
 #include <defines.h>
 #include <memory>
+#include <string>
 
 // Forward declaration for ItemExtraData (defined in item_extra_data.h)
 // This avoids including <unordered_map> in this header which pulls in <cmath>
