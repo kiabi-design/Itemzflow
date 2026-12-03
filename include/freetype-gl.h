@@ -36,15 +36,25 @@ struct vec2 {
     vec2& operator/=(float scalar) { x /= scalar; y /= scalar; return *this; }
 };
 
+struct vec2_swizzle {
+    float x, y;
+    operator vec2() const { return vec2(x, y); }
+    vec2_swizzle& operator=(const vec2& v) { x = v.x; y = v.y; return *this; }
+    vec2 operator+(const vec2& v) const { return vec2(x, y) + v; }
+    vec2 operator-(const vec2& v) const { return vec2(x, y) - v; }
+    vec2 operator*(float v) const { return vec2(x, y) * v; }
+    vec2 operator/(float v) const { return vec2(x, y) / v; }
+};
+
 // vec3 with swizzle support (.xy, .xz, .yz, etc.)
 struct vec3 {
     union {
         struct { float x, y, z; };
         struct { float r, g, b; };
         struct { float s, t, p; };
-        struct { vec2 xy; };  // Swizzle: .xy
-        struct { vec2 xz; };  // Swizzle: .xz (overlaps, use carefully)
-        struct { vec2 yz; };  // Swizzle: .yz (overlaps, use carefully)
+        struct { vec2_swizzle xy; };  // Swizzle: .xy
+        struct { vec2_swizzle xz; };  // Swizzle: .xz (overlaps, use carefully)
+        struct { vec2_swizzle yz; };  // Swizzle: .yz (overlaps, use carefully)
         float data[3];
     };
 
@@ -68,11 +78,11 @@ struct vec4 {
         struct { float x, y, z, w; };
         struct { float r, g, b, a; };
         struct { float s, t, p, q; };
-        struct { vec2 xy; vec2 zw; };  // Swizzle: .xy, .zw
-        struct { vec2 yw; };           // Swizzle: .yw (y, w)
-        struct { vec2 wy; };           // Swizzle: .wy (w, y)
-        struct { vec2 xz; };           // Swizzle: .xz (x, z)
-        struct { vec2 zx; };           // Swizzle: .zx (z, x)
+        struct { vec2_swizzle xy; vec2_swizzle zw; };  // Swizzle: .xy, .zw
+        struct { vec2_swizzle yw; };           // Swizzle: .yw (y, w)
+        struct { vec2_swizzle wy; };           // Swizzle: .wy (w, y)
+        struct { vec2_swizzle xz; };           // Swizzle: .xz (x, z)
+        struct { vec2_swizzle zx; };           // Swizzle: .zx (z, x)
         float data[4];
     };
 
@@ -106,12 +116,20 @@ struct ivec2 {
     ivec2(int v) : x(v), y(v) {}
 };
 
+
+struct ivec2_swizzle {
+    int x, y;
+    operator ivec2() const { return ivec2(x, y); }
+    ivec2_swizzle& operator=(const ivec2& v) { x = v.x; y = v.y; return *this; }
+};
+
+
 // ivec4 with swizzle support
 struct ivec4 {
     union {
         struct { int x, y, z, w; };
         struct { int r, g, b, a; };
-        struct { ivec2 xy; ivec2 zw; };
+        struct { ivec2_swizzle xy; ivec2_swizzle zw; };
         int data[4];
     };
 

@@ -6,9 +6,9 @@
  * OpenOrbis toolchain's math.h
  */
 
-#include <unordered_map>
+#include <map>
 #include <string>
 
 struct ItemExtraData {
-    std::unordered_map<std::string, std::string> extra_sfo_data;
+    std::map<std::string, std::string> extra_sfo_data;
 };

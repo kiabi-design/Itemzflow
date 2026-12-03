@@ -260,6 +260,36 @@ struct item_t {
     multi_t multi_sel;
     std::unique_ptr<ItemExtraData> extra_data;
     ItemFlags flags;
+
+    item_t() = default;
+
+    // Item lists and sorting code copy item_t values. Keep value semantics
+    // while owning ItemExtraData safely instead of making the type move-only.
+    item_t(const item_t& other)
+        : info(other.info),
+          count(other.count),
+          icon(other.icon),
+          multi_sel(other.multi_sel),
+          extra_data(other.extra_data
+              ? std::make_unique<ItemExtraData>(*other.extra_data)
+              : nullptr),
+          flags(other.flags) {}
+
+    item_t& operator=(const item_t& other) {
+        if (this == &other) return *this;
+        info = other.info;
+        count = other.count;
+        icon = other.icon;
+        multi_sel = other.multi_sel;
+        extra_data = other.extra_data
+            ? std::make_unique<ItemExtraData>(*other.extra_data)
+            : nullptr;
+        flags = other.flags;
+        return *this;
+    }
+
+    item_t(item_t&&) noexcept = default;
+    item_t& operator=(item_t&&) noexcept = default;
 };
 
 #include "thread_safe_vector.h"
