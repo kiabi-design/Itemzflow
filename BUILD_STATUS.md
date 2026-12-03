@@ -84,7 +84,7 @@ OrbisPadConfig, ScePadData, scePadRead, atomic_bool
 
 ## Где остановились (Current State)
 
-Последний коммит: **347254a** - "Fix Makefile: use correct toolchain path for make_fself.py and pkgTool"
+Последний коммит: **35f2388** - "Fix PS5 UI compilation: add mat4 type and matrix functions, add ORBIS_CreateProgram wrapper"
 - Запущена новая сборка GitHub Actions (автоматически после push)
 - Исправлены: sys/_types.h include, отсутствующие source файлы, toolchain PATH
 - **Исправление 1 (commit 5e6d2f8)**: Duplicate symbol errors при линковке
@@ -94,10 +94,18 @@ OrbisPadConfig, ScePadData, scePadRead, atomic_bool
   - Добавлен `set -o pipefail` в build, lint и test-build jobs
 - **Исправление 3 (commit 347254a)**: Makefile использует неправильный путь к toolchain инструментам
   - `$(ORBISDEV)/bin/make_fself.py` и `$(ORBISDEV)/bin/pkgTool` изменены на `$(ORBISDEV)/linux/bin/...`
+- **Исправление 4 (commit 35f2388)**: Отсутствующие mat4 тип и ORBIS_CreateProgram функция
+  - Проблема: PS5 UI код (GLES2_ps5_background.cpp, GLES2_ps5_tiles.cpp, ps5_icons.cpp) использовал `mat4` тип и `mat4_ortho()` функцию, которых не было в кодовой базе. Также использовался `ORBIS_CreateProgram()` которого не существовало (только `BuildProgram()`).
+  - Решение: Добавлены в GLES2_common.h:
+    - `mat4` struct (4x4 float матрица)
+    - C-style функции: `mat4_set_identity`, `mat4_set_orthographic`, `mat4_translate`, `mat4_multiply` (совместимость с оригинальным кодом)
+    - C++-style функции: `mat4_ortho`, `mat4_identity`, `mat4_translate_new`, `mat4_mul` (для PS5 UI кода)
+    - `ORBIS_CreateProgram` wrapper, вызывающий `BuildProgram` из shader_common.cpp
+    - Forward declaration для `BuildProgram` для решения зависимости inline функции
 
 ## Следующие шаги (Next Steps)
 
-1. **Дождаться завершения новой сборки** (после push 347254a)
+1. **Дождаться завершения новой сборки** (после push 35f2388)
 2. **Если сборка пройдет**: Проверить артефакты (ELF, SELF, PKG)
 3. **Если будут новые ошибки**:
    - Проверить логи компиляции на undefined references (linker errors)
