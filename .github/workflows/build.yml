@@ -30,6 +30,10 @@ jobs:
       - name: Pull ps4dev/ps4sdk Docker image
         run: docker pull ps4dev/ps4sdk:latest
 
+      # Install ccache on host
+      - name: Install ccache
+        run: sudo apt-get update && sudo apt-get install -y ccache
+
       # Cache ccache
       - name: Cache ccache
         uses: actions/cache@v4
@@ -185,6 +189,9 @@ jobs:
 
       - name: Pull ps4dev/ps4sdk Docker image
         run: docker pull ps4dev/ps4sdk:latest
+
+      - name: Install ccache
+        run: sudo apt-get update && sudo apt-get install -y ccache
 
       - name: Cache ccache
         uses: actions/cache@v4
