@@ -10,8 +10,12 @@ on:
     types: [ published ]
 
 env:
-  ORBISDEV: /opt/orbisdev
-  ORBIS_SDK: /opt/orbisdev
+  # OpenOrbis toolchain version
+  OPENORBIS_VERSION: v0.5.4
+  OPENORBIS_TOOLCHAIN: toolchain-llvm-18
+  # ORBISDEV will be set to the extracted toolchain path
+  ORBISDEV: ${{ github.workspace }}/.tools/sdk/OpenOrbis/PS4Toolchain
+  ORBIS_SDK: ${{ github.workspace }}/.tools/sdk/OpenOrbis/PS4Toolchain
 
 jobs:
   build:
@@ -26,9 +30,33 @@ jobs:
         with:
           submodules: recursive
 
-      # Pull ps4dev/ps4sdk Docker image
-      - name: Pull ps4dev/ps4sdk Docker image
-        run: docker pull ps4dev/ps4sdk:latest
+      # Download and extract OpenOrbis toolchain
+      - name: Download OpenOrbis toolchain
+        run: |
+          TOOLCHAIN_URL="https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/${{ env.OPENORBIS_VERSION }}/${{ env.OPENORBIS_TOOLCHAIN }}.tar.gz"
+          TOOLCHAIN_DIR="${{ github.workspace }}/.tools/sdk"
+          TOOLCHAIN_ARCHIVE="${TOOLCHAIN_DIR}/downloads/${{ env.OPENORBIS_TOOLCHAIN }}.tar.gz"
+
+          mkdir -p "${TOOLCHAIN_DIR}/downloads"
+
+          if [ ! -f "${TOOLCHAIN_ARCHIVE}" ]; then
+            echo "Downloading OpenOrbis toolchain..."
+            curl -L -o "${TOOLCHAIN_ARCHIVE}" "${TOOLCHAIN_URL}"
+          fi
+
+          echo "Extracting toolchain..."
+          mkdir -p "${TOOLCHAIN_DIR}"
+          tar -xzf "${TOOLCHAIN_ARCHIVE}" -C "${TOOLCHAIN_DIR}"
+
+          echo "Toolchain extracted to: ${ORBISDEV}"
+          ls -la "${ORBISDEV}/bin/"
+
+      # Setup environment
+      - name: Setup environment
+        run: |
+          echo "ORBISDEV=${ORBISDEV}" >> $GITHUB_ENV
+          echo "ORBIS_SDK=${ORBIS_SDK}" >> $GITHUB_ENV
+          echo "${ORBISDEV}/bin" >> $GITHUB_PATH
 
       # Install ccache on host
       - name: Install ccache
@@ -59,25 +87,10 @@ jobs:
           ln -sf $(which ccache) ~/.ccache/bin/orbis-g++
           echo "$HOME/.ccache/bin" >> $GITHUB_PATH
 
-      # Setup environment
-      - name: Setup environment
-        run: |
-          echo "ORBISDEV=/opt/orbisdev" >> $GITHUB_ENV
-          echo "ORBIS_SDK=/opt/orbisdev" >> $GITHUB_ENV
-          echo "/opt/orbisdev/bin" >> $GITHUB_PATH
-
-      # Build Itemzflow PS5 Fork using Docker
+      # Build Itemzflow PS5 Fork
       - name: Build Itemzflow PS5 Fork
         run: |
-          docker run --rm \
-            -v "$PWD:/workspace" \
-            -v "$HOME/.ccache:/root/.ccache" \
-            -w /workspace \
-            -e ORBISDEV=/opt/orbisdev \
-            -e ORBIS_SDK=/opt/orbisdev \
-            -e PATH="/opt/orbisdev/bin:/root/.ccache/bin:$PATH" \
-            ps4dev/ps4sdk:latest \
-            bash -c "make -j$(nproc) 2>&1 | tee build.log"
+          make -j$(nproc) 2>&1 | tee build.log
 
       # Verify build outputs
       - name: Verify build outputs
@@ -104,14 +117,7 @@ jobs:
       # Create PKG
       - name: Create PKG
         run: |
-          docker run --rm \
-            -v "$PWD:/workspace" \
-            -w /workspace \
-            -e ORBISDEV=/opt/orbisdev \
-            -e ORBIS_SDK=/opt/orbisdev \
-            -e PATH="/opt/orbisdev/bin:$PATH" \
-            ps4dev/ps4sdk:latest \
-            bash -c "make pkg_build 2>&1 | tee pkg_build.log"
+          make pkg_build 2>&1 | tee pkg_build.log
           if [ -f App-Media-Assets/itemzflow.pkg ]; then
             echo "PKG created successfully"
             ls -la App-Media-Assets/itemzflow.pkg
@@ -130,6 +136,7 @@ jobs:
             bin/ItemzCore.self
             App-Media-Assets/itemzflow.pkg
             build.log
+            pkg_build.log
           retention-days: 30
 
       # Upload to release
@@ -155,22 +162,39 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Pull ps4dev/ps4sdk Docker image
-        run: docker pull ps4dev/ps4sdk:latest
+      # Download and extract OpenOrbis toolchain
+      - name: Download OpenOrbis toolchain
+        run: |
+          TOOLCHAIN_URL="https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/${{ env.OPENORBIS_VERSION }}/${{ env.OPENORBIS_TOOLCHAIN }}.tar.gz"
+          TOOLCHAIN_DIR="${{ github.workspace }}/.tools/sdk"
+          TOOLCHAIN_ARCHIVE="${TOOLCHAIN_DIR}/downloads/${{ env.OPENORBIS_TOOLCHAIN }}.tar.gz"
+
+          mkdir -p "${TOOLCHAIN_DIR}/downloads"
+
+          if [ ! -f "${TOOLCHAIN_ARCHIVE}" ]; then
+            echo "Downloading OpenOrbis toolchain..."
+            curl -L -o "${TOOLCHAIN_ARCHIVE}" "${TOOLCHAIN_URL}"
+          fi
+
+          echo "Extracting toolchain..."
+          mkdir -p "${TOOLCHAIN_DIR}"
+          tar -xzf "${TOOLCHAIN_ARCHIVE}" -C "${TOOLCHAIN_DIR}"
+
+          echo "Toolchain extracted to: ${ORBISDEV}"
+          ls -la "${ORBISDEV}/bin/"
+
+      - name: Setup environment
+        run: |
+          echo "ORBISDEV=${ORBISDEV}" >> $GITHUB_ENV
+          echo "ORBIS_SDK=${ORBIS_SDK}" >> $GITHUB_ENV
+          echo "${ORBISDEV}/bin" >> $GITHUB_PATH
 
       - name: Install clang-tidy and bear on host
         run: sudo apt-get update && sudo apt-get install -y clang-tidy bear
 
       - name: Run clang-tidy
         run: |
-          docker run --rm \
-            -v "$PWD:/workspace" \
-            -w /workspace \
-            -e ORBISDEV=/opt/orbisdev \
-            -e ORBIS_SDK=/opt/orbisdev \
-            -e PATH="/opt/orbisdev/bin:$PATH" \
-            ps4dev/ps4sdk:latest \
-            bash -c "bear -- make -j$(nproc) 2>&1 | tail -20"
+          bear -- make -j$(nproc) 2>&1 | tail -20
           find source include -name "*.cpp" -o -name "*.h" -o -name "*.hpp" | \
             xargs clang-tidy -p . --checks='-*,readability-*,performance-*,modernize-*,bugprone-*,clang-analyzer-*' 2>&1 | head -100 || true
 
@@ -187,8 +211,32 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Pull ps4dev/ps4sdk Docker image
-        run: docker pull ps4dev/ps4sdk:latest
+      # Download and extract OpenOrbis toolchain
+      - name: Download OpenOrbis toolchain
+        run: |
+          TOOLCHAIN_URL="https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/${{ env.OPENORBIS_VERSION }}/${{ env.OPENORBIS_TOOLCHAIN }}.tar.gz"
+          TOOLCHAIN_DIR="${{ github.workspace }}/.tools/sdk"
+          TOOLCHAIN_ARCHIVE="${TOOLCHAIN_DIR}/downloads/${{ env.OPENORBIS_TOOLCHAIN }}.tar.gz"
+
+          mkdir -p "${TOOLCHAIN_DIR}/downloads"
+
+          if [ ! -f "${TOOLCHAIN_ARCHIVE}" ]; then
+            echo "Downloading OpenOrbis toolchain..."
+            curl -L -o "${TOOLCHAIN_ARCHIVE}" "${TOOLCHAIN_URL}"
+          fi
+
+          echo "Extracting toolchain..."
+          mkdir -p "${TOOLCHAIN_DIR}"
+          tar -xzf "${TOOLCHAIN_ARCHIVE}" -C "${TOOLCHAIN_DIR}"
+
+          echo "Toolchain extracted to: ${ORBISDEV}"
+          ls -la "${ORBISDEV}/bin/"
+
+      - name: Setup environment
+        run: |
+          echo "ORBISDEV=${ORBISDEV}" >> $GITHUB_ENV
+          echo "ORBIS_SDK=${ORBIS_SDK}" >> $GITHUB_ENV
+          echo "${ORBISDEV}/bin" >> $GITHUB_PATH
 
       - name: Install ccache
         run: sudo apt-get update && sudo apt-get install -y ccache
@@ -210,21 +258,11 @@ jobs:
 
       - name: Build ${{ matrix.config }}
         run: |
-          docker run --rm \
-            -v "$PWD:/workspace" \
-            -v "$HOME/.ccache:/root/.ccache" \
-            -w /workspace \
-            -e ORBISDEV=/opt/orbisdev \
-            -e ORBIS_SDK=/opt/orbisdev \
-            -e PATH="/opt/orbisdev/bin:/root/.ccache/bin:$PATH" \
-            ps4dev/ps4sdk:latest \
-            bash -c "
-              if [ '${{ matrix.config }}' = 'Debug' ]; then
-                make CFLAGS='-g -O0' CXXFLAGS='-g -O0' -j$(nproc)
-              else
-                make -j$(nproc)
-              fi
-            "
+          if [ '${{ matrix.config }}' = 'Debug' ]; then
+            make CFLAGS='-g -O0' CXXFLAGS='-g -O0' -j$(nproc)
+          else
+            make -j$(nproc)
+          fi
 
       - name: Verify ${{ matrix.config }} build
         run: |
