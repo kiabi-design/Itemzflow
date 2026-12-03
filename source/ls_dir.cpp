@@ -12,6 +12,7 @@
 #include <ctype.h>
 #include "defines.h"
 #include "sfo.hpp"
+#include "item_extra_data.h"
 #include <fstream>
 #include <iostream>
 #include <string>

@@ -1,4 +1,5 @@
 #include "utils.h"
+#include "item_extra_data.h"
 #include <errno.h>
 #include <filesystem>
 #include <fstream>
@@ -2582,75 +2583,80 @@ bool GetVappDetails(item_t &item) {
       item.info.name = sfo.GetValueFor<std::string>("TITLE");
   }
 
+  // Allocate extra_data if not already allocated
+  if (!item.extra_data) {
+    item.extra_data = std::make_unique<ItemExtraData>();
+  }
+
   //    log_info("[XMB OP] %s is a favorite", item.info.id.c_str());
-  item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>(
+  item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>(
       "CONTENT_ID", sfo.GetValueFor<std::string>("CONTENT_ID")));
-  item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>(
+  item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>(
       "VERSION", sfo.GetValueFor<std::string>("VERSION")));
-  item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>(
+  item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>(
       "ATTRIBUTE_INTERNAL",
       std::to_string(sfo.GetValueFor<int>("ATTRIBUTE_INTERNAL"))));
   for (int z = 1; z <= 7; z++) { // SERVICE_ID_ADDCONT_ADD_1
     std::string s = sfo.GetValueFor<std::string>(
         fmt::format("SERVICE_ID_ADDCONT_ADD_{0:d}", z));
     if (!s.empty()) {
-      item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>(
+      item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>(
           fmt::format("SERVICE_ID_ADDCONT_APPINFO_ADD_{0:d}", z), s));
       std::string sub = s.substr(s.find("-") + 1);
       sub.pop_back(), sub.pop_back(), sub.pop_back();
-      item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>(
+      item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>(
           fmt::format("SERVICE_ID_ADDCONT_ADD_{0:d}", z), sub));
     }
   }
   for (int z = 1; z <= 4; z++) // USER_DEFINED_PARAM_
-    item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>(
+    item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>(
         fmt::format("USER_DEFINED_PARAM_{0:d}", z),
         std::to_string(
             sfo.GetValueFor<int>(fmt::format("USER_DEFINED_PARAM_{0:d}", z)))));
 
   for (int z = 0; z <= 30; z++) { // TITLE_
     std::string key = fmt::format("TITLE_{0:}{1:d}", (z < 10) ? "0" : "", z);
-    item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>(
+    item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>(
         key, sfo.GetValueFor<std::string>(key)));
   }
   // log_info("tid: %s, cat: %s", fname.c_str(),
   // sfo.GetValueFor<std::string>("CATEGORY").c_str()); if its a patch just set
   // it to GD
   if (sfo.GetValueFor<std::string>("CATEGORY") == "gp")
-    item.extra_data.extra_sfo_data.insert(
+    item.extra_data->extra_sfo_data.insert(
         std::pair<std::string, std::string>("CATEGORY", "gd"));
   else
-    item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>(
+    item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>(
         "CATEGORY", sfo.GetValueFor<std::string>("CATEGORY")));
 
-  item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>(
+  item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>(
       "APP_TYPE", std::to_string(sfo.GetValueFor<int>("APP_TYPE"))));
-  item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>(
+  item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>(
       "APP_VER", sfo.GetValueFor<std::string>("APP_VER")));
-  item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>(
+  item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>(
       "SYSTEM_VER", std::to_string(sfo.GetValueFor<int>("SYSTEM_VER"))));
-  item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>(
+  item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>(
       "PARENTAL_LEVEL",
       std::to_string(sfo.GetValueFor<int>("PARENTAL_LEVEL"))));
-  item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>(
+  item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>(
       "DOWNLOAD_DATA_SIZE",
       std::to_string(sfo.GetValueFor<int>("DOWNLOAD_DATA_SIZE"))));
-  item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>(
+  item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>(
       "ATTRIBUTE", std::to_string(sfo.GetValueFor<int>("ATTRIBUTE"))));
-  item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>(
+  item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>(
       "ATTRIBUTE2", std::to_string(sfo.GetValueFor<int>("ATTRIBUTE2"))));
-  item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>(
+  item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>(
       "REMOTE_PLAY_KEY_ASSIGN",
       std::to_string(sfo.GetValueFor<int>("REMOTE_PLAY_KEY_ASSIGN"))));
-  item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>(
+  item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>(
       "PT_PARAM", std::to_string(sfo.GetValueFor<int>("PT_PARAM"))));
-  item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>(
+  item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>(
       "INSTALL_DIR_SAVEDATA",
       sfo.GetValueFor<std::string>("INSTALL_DIR_SAVEDATA")));
-  item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>(
+  item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>(
       "IRO_TAG", std::to_string(sfo.GetValueFor<int>("IRO_TAG"))));
 
-  item.info.version = item.extra_data.extra_sfo_data["APP_VER"];
+  item.info.version = item.extra_data->extra_sfo_data["APP_VER"];
   item.info.id = sfo.GetValueFor<std::string>("TITLE_ID");
 
   return true;

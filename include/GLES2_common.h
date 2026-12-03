@@ -6,47 +6,12 @@
 #include <stdint.h>
 #include <freetype-gl.h>
 #include <defines.h>
-
-/*
- * OpenOrbis toolchain workaround: The toolchain's math.h declares conflicting
- * static inline functions for float/double/long double variants of:
- *   signbit, fpclassify, isfinite, isinf, isnan
- * In C this causes "conflicting declaration" errors since C doesn't support overloading.
- * Workaround: Define macros to replace these functions, and use pragmas to suppress errors.
- * The pragmas are pushed before including standard headers that pull in math.h,
- * and popped after.
- */
-#if defined(__ORBIS__) && defined(__clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wbuiltin-declaration-mismatch"
-#pragma GCC diagnostic ignored "-Wconflicting-declaration"
-#define signbit(x)      __builtin_signbit(x)
-#define fpclassify(x)   __builtin_fpclassify(x)
-#define isfinite(x)     __builtin_isfinite(x)
-#define isinf(x)        __builtin_isinf(x)
-#define isnan(x)        __builtin_isnan(x)
-#endif
-
-#include <unordered_map>
-#ifdef __ORBIS__
-#include <user_mem.h>
-#endif
-#include "stb_image.h"
-#include <atomic>
 #include <memory>
-#include "log.h"
-#include <mutex>
-#include <string>
-#include <math.h>
 
-#if defined(__ORBIS__) && defined(__clang__)
-#pragma GCC diagnostic pop
-#undef signbit
-#undef fpclassify
-#undef isfinite
-#undef isinf
-#undef isnan
-#endif
+// Forward declaration for ItemExtraData (defined in item_extra_data.h)
+// This avoids including <unordered_map> in this header which pulls in <cmath>
+// and causes conflicts with OpenOrbis toolchain's math.h
+struct ItemExtraData;
 
 // ============================================================================
 // Matrix math (mat4) - compatible with original codebase C-style API
@@ -260,16 +225,12 @@ struct ItemCount {
     int HDD_count = 0;
 };
 
-struct ItemExtraData {
-    std::unordered_map<std::string, std::string> extra_sfo_data;
-};
-
 struct item_t {
     ItemData info;
     ItemCount count;
     AppIcon icon;
     multi_t multi_sel;
-    ItemExtraData extra_data;
+    std::unique_ptr<ItemExtraData> extra_data;
     ItemFlags flags;
 };
 
