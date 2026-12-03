@@ -90,6 +90,7 @@ jobs:
       # Build Itemzflow PS5 Fork
       - name: Build Itemzflow PS5 Fork
         run: |
+          set -o pipefail
           make -j$(nproc) 2>&1 | tee build.log
 
       # Verify build outputs
@@ -258,10 +259,11 @@ jobs:
 
       - name: Build ${{ matrix.config }}
         run: |
+          set -o pipefail
           if [ '${{ matrix.config }}' = 'Debug' ]; then
-            make CFLAGS='-g -O0' CXXFLAGS='-g -O0' -j$(nproc)
+            make CFLAGS='-g -O0' CXXFLAGS='-g -O0' -j$(nproc) 2>&1 | tee build.log
           else
-            make -j$(nproc)
+            make -j$(nproc) 2>&1 | tee build.log
           fi
 
       - name: Verify ${{ matrix.config }} build
