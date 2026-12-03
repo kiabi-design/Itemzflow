@@ -9,15 +9,14 @@ on:
   release:
     types: [ published ]
 
-# Use Docker container with PS4 SDK pre-installed
+# Use Docker container with PS4 SDK pre-installed from Docker Hub
 jobs:
   build:
     name: Build PS4 ELF/SELF/PKG
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    # Use community PS4 SDK Docker image with orbisdev pre-installed
     container:
-      image: ghcr.io/ps4dev/ps4sdk:latest
+      image: ps4dev/ps4sdk:latest
       options: --user root
       env:
         ORBISDEV: /opt/orbisdev
@@ -113,13 +112,13 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # Code quality checks (run on host, not in container)
+  # Code quality checks
   lint:
     name: Code Quality (Clang-Tidy)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container:
-      image: ghcr.io/ps4dev/ps4sdk:latest
+      image: ps4dev/ps4sdk:latest
       options: --user root
 
     steps:
@@ -133,9 +132,7 @@ jobs:
       - name: Run clang-tidy
         run: |
           cd itemzflow
-          # Generate compile_commands.json for clang-tidy
           bear -- make -j$(nproc) 2>&1 | tail -20
-          # Run clang-tidy on source files
           find source include -name "*.cpp" -o -name "*.h" -o -name "*.hpp" | \
             xargs clang-tidy -p . --checks='-*,readability-*,performance-*,modernize-*,bugprone-*,clang-analyzer-*' 2>&1 | head -100 || true
 
@@ -148,7 +145,7 @@ jobs:
         config: [Debug, Release]
     timeout-minutes: 45
     container:
-      image: ghcr.io/ps4dev/ps4sdk:latest
+      image: ps4dev/ps4sdk:latest
       options: --user root
 
     steps:
