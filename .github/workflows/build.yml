@@ -72,7 +72,7 @@ jobs:
           docker run --rm \
             -v "$PWD:/workspace" \
             -v "$HOME/.ccache:/root/.ccache" \
-            -w /workspace/itemzflow \
+            -w /workspace \
             -e ORBISDEV=/opt/orbisdev \
             -e ORBIS_SDK=/opt/orbisdev \
             -e PATH="/opt/orbisdev/bin:/root/.ccache/bin:$PATH" \
@@ -82,20 +82,20 @@ jobs:
       # Verify build outputs
       - name: Verify build outputs
         run: |
-          ls -la itemzflow/bin/
-          if [ -f itemzflow/bin/homebrew.elf ]; then
+          ls -la bin/
+          if [ -f bin/homebrew.elf ]; then
             echo "ELF built successfully"
-            file itemzflow/bin/homebrew.elf
+            file bin/homebrew.elf
           else
             echo "ERROR: ELF not found"
             exit 1
           fi
-          if [ -f itemzflow/bin/homebrew.self ]; then
+          if [ -f bin/homebrew.self ]; then
             echo "SELF built successfully"
           else
             echo "WARNING: SELF not found (may need manual fself creation)"
           fi
-          if [ -f itemzflow/bin/ItemzCore.self ]; then
+          if [ -f bin/ItemzCore.self ]; then
             echo "ItemzCore.self built successfully"
           else
             echo "WARNING: ItemzCore.self not found"
@@ -106,7 +106,7 @@ jobs:
         run: |
           docker run --rm \
             -v "$PWD:/workspace" \
-            -w /workspace/itemzflow \
+            -w /workspace \
             -e ORBISDEV=/opt/orbisdev \
             -e ORBIS_SDK=/opt/orbisdev \
             -e PATH="/opt/orbisdev/bin:$PATH" \
@@ -125,11 +125,11 @@ jobs:
         with:
           name: itemzflow-ps5-build-${{ github.sha }}
           path: |
-            itemzflow/bin/homebrew.elf
-            itemzflow/bin/homebrew.self
-            itemzflow/bin/ItemzCore.self
+            bin/homebrew.elf
+            bin/homebrew.self
+            bin/ItemzCore.self
             App-Media-Assets/itemzflow.pkg
-            itemzflow/build.log
+            build.log
           retention-days: 30
 
       # Upload to release
@@ -138,9 +138,9 @@ jobs:
         uses: softprops/action-gh-release@v1
         with:
           files: |
-            itemzflow/bin/homebrew.elf
-            itemzflow/bin/homebrew.self
-            itemzflow/bin/ItemzCore.self
+            bin/homebrew.elf
+            bin/homebrew.self
+            bin/ItemzCore.self
             App-Media-Assets/itemzflow.pkg
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -165,14 +165,14 @@ jobs:
         run: |
           docker run --rm \
             -v "$PWD:/workspace" \
-            -w /workspace/itemzflow \
+            -w /workspace \
             -e ORBISDEV=/opt/orbisdev \
             -e ORBIS_SDK=/opt/orbisdev \
             -e PATH="/opt/orbisdev/bin:$PATH" \
             ps4dev/ps4sdk:latest \
             bash -c "bear -- make -j$(nproc) 2>&1 | tail -20"
           find source include -name "*.cpp" -o -name "*.h" -o -name "*.hpp" | \
-            xargs clang-tidy -p itemzflow --checks='-*,readability-*,performance-*,modernize-*,bugprone-*,clang-analyzer-*' 2>&1 | head -100 || true
+            xargs clang-tidy -p . --checks='-*,readability-*,performance-*,modernize-*,bugprone-*,clang-analyzer-*' 2>&1 | head -100 || true
 
   # Test build on different configurations
   test-build:
@@ -213,7 +213,7 @@ jobs:
           docker run --rm \
             -v "$PWD:/workspace" \
             -v "$HOME/.ccache:/root/.ccache" \
-            -w /workspace/itemzflow \
+            -w /workspace \
             -e ORBISDEV=/opt/orbisdev \
             -e ORBIS_SDK=/opt/orbisdev \
             -e PATH="/opt/orbisdev/bin:/root/.ccache/bin:$PATH" \
@@ -228,5 +228,5 @@ jobs:
 
       - name: Verify ${{ matrix.config }} build
         run: |
-          ls -la itemzflow/bin/
-          test -f itemzflow/bin/homebrew.elf
+          ls -la bin/
+          test -f bin/homebrew.elf
