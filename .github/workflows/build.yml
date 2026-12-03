@@ -18,9 +18,6 @@ jobs:
     name: Build PS4 ELF/SELF/PKG
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    container:
-      image: ps4dev/ps4sdk:latest
-      options: --user root
 
     steps:
       # Checkout repository
@@ -29,19 +26,15 @@ jobs:
         with:
           submodules: recursive
 
-      # Verify ORBISDEV installation in container
-      - name: Verify ORBISDEV
-        run: |
-          /opt/orbisdev/bin/orbis-clang --version
-          ls /opt/orbisdev/usr/include/orbis/
-          echo "ORBISDEV=$ORBISDEV" >> $GITHUB_ENV
-          echo "$ORBISDEV/bin" >> $GITHUB_PATH
+      # Pull ps4dev/ps4sdk Docker image
+      - name: Pull ps4dev/ps4sdk Docker image
+        run: docker pull ps4dev/ps4sdk:latest
 
       # Cache ccache
       - name: Cache ccache
         uses: actions/cache@v4
         with:
-          path: /root/.ccache
+          path: ~/.ccache
           key: ${{ runner.os }}-itemzflow-ps5-ccache-${{ hashFiles('**/Makefile', '**/*.cpp', '**/*.h', '**/*.hpp') }}
           restore-keys: |
             ${{ runner.os }}-itemzflow-ps5-ccache-
@@ -55,18 +48,32 @@ jobs:
           ccache --set-config=compiler_check=content
 
           # Create ccache symlinks for orbis compilers
-          mkdir -p /root/.ccache/bin
-          ln -sf $(which ccache) /root/.ccache/bin/orbis-clang
-          ln -sf $(which ccache) /root/.ccache/bin/orbis-clang++
-          ln -sf $(which ccache) /root/.ccache/bin/orbis-gcc
-          ln -sf $(which ccache) /root/.ccache/bin/orbis-g++
-          echo "/root/.ccache/bin" >> $GITHUB_PATH
+          mkdir -p ~/.ccache/bin
+          ln -sf $(which ccache) ~/.ccache/bin/orbis-clang
+          ln -sf $(which ccache) ~/.ccache/bin/orbis-clang++
+          ln -sf $(which ccache) ~/.ccache/bin/orbis-gcc
+          ln -sf $(which ccache) ~/.ccache/bin/orbis-g++
+          echo "$HOME/.ccache/bin" >> $GITHUB_PATH
 
-      # Build Itemzflow PS5 Fork
+      # Setup environment
+      - name: Setup environment
+        run: |
+          echo "ORBISDEV=/opt/orbisdev" >> $GITHUB_ENV
+          echo "ORBIS_SDK=/opt/orbisdev" >> $GITHUB_ENV
+          echo "/opt/orbisdev/bin" >> $GITHUB_PATH
+
+      # Build Itemzflow PS5 Fork using Docker
       - name: Build Itemzflow PS5 Fork
         run: |
-          cd itemzflow
-          make -j$(nproc) 2>&1 | tee build.log
+          docker run --rm \
+            -v "$PWD:/workspace" \
+            -v "$HOME/.ccache:/root/.ccache" \
+            -w /workspace/itemzflow \
+            -e ORBISDEV=/opt/orbisdev \
+            -e ORBIS_SDK=/opt/orbisdev \
+            -e PATH="/opt/orbisdev/bin:/root/.ccache/bin:$PATH" \
+            ps4dev/ps4sdk:latest \
+            bash -c "make -j$(nproc) 2>&1 | tee build.log"
 
       # Verify build outputs
       - name: Verify build outputs
@@ -93,11 +100,17 @@ jobs:
       # Create PKG
       - name: Create PKG
         run: |
-          cd itemzflow
-          make pkg_build 2>&1 | tee pkg_build.log
-          if [ -f ../App-Media-Assets/itemzflow.pkg ]; then
+          docker run --rm \
+            -v "$PWD:/workspace" \
+            -w /workspace/itemzflow \
+            -e ORBISDEV=/opt/orbisdev \
+            -e ORBIS_SDK=/opt/orbisdev \
+            -e PATH="/opt/orbisdev/bin:$PATH" \
+            ps4dev/ps4sdk:latest \
+            bash -c "make pkg_build 2>&1 | tee pkg_build.log"
+          if [ -f App-Media-Assets/itemzflow.pkg ]; then
             echo "PKG created successfully"
-            ls -la ../App-Media-Assets/itemzflow.pkg
+            ls -la App-Media-Assets/itemzflow.pkg
           else
             echo "WARNING: PKG not found"
           fi
@@ -133,30 +146,29 @@ jobs:
     name: Code Quality (Clang-Tidy)
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    container:
-      image: ps4dev/ps4sdk:latest
-      options: --user root
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify ORBISDEV
-        run: |
-          /opt/orbisdev/bin/orbis-clang --version
-          echo "ORBISDEV=$ORBISDEV" >> $GITHUB_ENV
-          echo "$ORBISDEV/bin" >> $GITHUB_PATH
+      - name: Pull ps4dev/ps4sdk Docker image
+        run: docker pull ps4dev/ps4sdk:latest
 
-      - name: Install clang-tidy and bear
-        run: |
-          apt-get update && apt-get install -y clang-tidy bear
+      - name: Install clang-tidy and bear on host
+        run: sudo apt-get update && sudo apt-get install -y clang-tidy bear
 
       - name: Run clang-tidy
         run: |
-          cd itemzflow
-          bear -- make -j$(nproc) 2>&1 | tail -20
+          docker run --rm \
+            -v "$PWD:/workspace" \
+            -w /workspace/itemzflow \
+            -e ORBISDEV=/opt/orbisdev \
+            -e ORBIS_SDK=/opt/orbisdev \
+            -e PATH="/opt/orbisdev/bin:$PATH" \
+            ps4dev/ps4sdk:latest \
+            bash -c "bear -- make -j$(nproc) 2>&1 | tail -20"
           find source include -name "*.cpp" -o -name "*.h" -o -name "*.hpp" | \
-            xargs clang-tidy -p . --checks='-*,readability-*,performance-*,modernize-*,bugprone-*,clang-analyzer-*' 2>&1 | head -100 || true
+            xargs clang-tidy -p itemzflow --checks='-*,readability-*,performance-*,modernize-*,bugprone-*,clang-analyzer-*' 2>&1 | head -100 || true
 
   # Test build on different configurations
   test-build:
@@ -166,24 +178,18 @@ jobs:
       matrix:
         config: [Debug, Release]
     timeout-minutes: 60
-    container:
-      image: ps4dev/ps4sdk:latest
-      options: --user root
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify ORBISDEV
-        run: |
-          /opt/orbisdev/bin/orbis-clang --version
-          echo "ORBISDEV=$ORBISDEV" >> $GITHUB_ENV
-          echo "$ORBISDEV/bin" >> $GITHUB_PATH
+      - name: Pull ps4dev/ps4sdk Docker image
+        run: docker pull ps4dev/ps4sdk:latest
 
       - name: Cache ccache
         uses: actions/cache@v4
         with:
-          path: /root/.ccache
+          path: ~/.ccache
           key: ${{ runner.os }}-itemzflow-ps5-ccache-${{ matrix.config }}-${{ hashFiles('**/Makefile', '**/*.cpp', '**/*.h', '**/*.hpp') }}
           restore-keys: |
             ${{ runner.os }}-itemzflow-ps5-ccache-${{ matrix.config }}-
@@ -197,12 +203,21 @@ jobs:
 
       - name: Build ${{ matrix.config }}
         run: |
-          cd itemzflow
-          if [ "${{ matrix.config }}" = "Debug" ]; then
-            make CFLAGS="-g -O0" CXXFLAGS="-g -O0" -j$(nproc)
-          else
-            make -j$(nproc)
-          fi
+          docker run --rm \
+            -v "$PWD:/workspace" \
+            -v "$HOME/.ccache:/root/.ccache" \
+            -w /workspace/itemzflow \
+            -e ORBISDEV=/opt/orbisdev \
+            -e ORBIS_SDK=/opt/orbisdev \
+            -e PATH="/opt/orbisdev/bin:/root/.ccache/bin:$PATH" \
+            ps4dev/ps4sdk:latest \
+            bash -c "
+              if [ '${{ matrix.config }}' = 'Debug' ]; then
+                make CFLAGS='-g -O0' CXXFLAGS='-g -O0' -j$(nproc)
+              else
+                make -j$(nproc)
+              fi
+            "
 
       - name: Verify ${{ matrix.config }} build
         run: |
