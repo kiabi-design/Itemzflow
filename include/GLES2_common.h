@@ -38,6 +38,9 @@ struct layout_t;
 
 typedef struct mat4 {
     float m[16];
+    // Allow access via .data() for compatibility with code expecting pointer to matrix data
+    float* data() { return m; }
+    const float* data() const { return m; }
 } mat4;
 
 // C-style API (used by original Itemzflow code)

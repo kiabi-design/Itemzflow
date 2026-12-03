@@ -2,6 +2,7 @@
  * Minimal freetype-gl replacement for OpenOrbis toolchain
  * Provides vector types and stubs for font rendering functions
  * Original freetype-gl: https://github.com/rougier/freetype-gl
+ * Extended with swizzle support (.xy, .zw, etc.) and r,g,b,a aliases
  */
 
 #ifndef FREETYPE_GL_H
@@ -10,12 +11,58 @@
 #include <stddef.h>
 #include <stdint.h>
 
-// Vector types (matching freetype-gl definitions)
-typedef struct { float x, y; } vec2;
-typedef struct { float x, y, z; } vec3;
-typedef struct { float x, y, z, w; } vec4;
-typedef struct { int x, y; } ivec2;
-typedef struct { int x, y, z, w; } ivec4;
+// vec2 with swizzle support (.xy, .rgba, .st, .uv)
+typedef struct vec2 {
+    union {
+        struct { float x, y; };
+        struct { float r, g; };
+        struct { float s, t; };
+        struct { float u, v; };
+        float data[2];
+    };
+} vec2;
+
+// vec3 with swizzle support
+typedef struct vec3 {
+    union {
+        struct { float x, y, z; };
+        struct { float r, g, b; };
+        struct { float s, t, p; };
+        float data[3];
+    };
+} vec3;
+
+// vec4 with full swizzle support (.xy, .zw, .xyzw, .rgba, .xyz, etc.)
+typedef struct vec4 {
+    union {
+        struct { float x, y, z, w; };
+        struct { float r, g, b, a; };
+        struct { float s, t, p, q; };
+        struct { vec2 xy; vec2 zw; };  // Swizzle: .xy, .zw
+        struct { vec2 rgba; };          // Alternative: .rgba (first two components)
+        float data[4];
+    };
+} vec4;
+
+// ivec2 with swizzle support
+typedef struct ivec2 {
+    union {
+        struct { int x, y; };
+        struct { int r, g; };
+        struct { int s, t; };
+        int data[2];
+    };
+} ivec2;
+
+// ivec4 with swizzle support
+typedef struct ivec4 {
+    union {
+        struct { int x, y, z, w; };
+        struct { int r, g, b, a; };
+        struct { ivec2 xy; ivec2 zw; };
+        int data[4];
+    };
+} ivec4;
 
 // Vertex buffer opaque type
 typedef struct vertex_buffer_t vertex_buffer_t;

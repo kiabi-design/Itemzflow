@@ -83,7 +83,7 @@ VertexBuffer vbo_from_rect(vec4& rect)
 {
     VertexBuffer vbo = VertexBuffer("vertex:3f,color:4f");
     vec4   color = { 1, 0, 0, 1 };
-    float r = color.r, g = color.g, b = color.b, a = color.a;
+    float r = color.x, g = color.y, b = color.z, a = color.w;
     /* VBO is setup as: "vertex:3f, color:4f */
     vertex_t vtx[4] = { { rect.x, rect.y, 0,   r,g,b,a },
                         { rect.x, rect.w, 0,   r,g,b,a },
@@ -2041,7 +2041,7 @@ void pixelshader_init(int width, int height)
     resolution2 = (vec2){ width, height };
     rects_buffer = VertexBuffer("vertex:3f,color:4f");
     vec4   color = { 1, 0, 0, 1 };
-    float r = color.r, g = color.g, b = color.b, a = color.a;
+    float r = color.x, g = color.y, b = color.z, a = color.w;
        int  x0 = (int)(0);
     int  y0 = (int)(0);
     int  x1 = (int)(width);
