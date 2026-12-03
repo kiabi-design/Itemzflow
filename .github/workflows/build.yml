@@ -51,29 +51,6 @@ jobs:
           echo "Toolchain extracted to: ${ORBISDEV}"
           ls -la "${ORBISDEV}/bin/"
 
-      # Patch OpenOrbis toolchain math.h to fix conflicting static inline declarations
-      # The toolchain's math.h declares signbit/fpclassify/isfinite/isinf/isnan for
-      # float/double/long double which conflicts in C (no function overloading)
-      - name: Patch toolchain math.h
-        run: |
-          MATH_H="${ORBISDEV}/include/math.h"
-          if [ -f "$MATH_H" ]; then
-            echo "Patching $MATH_H..."
-            # Backup original
-            cp "$MATH_H" "$MATH_H.bak"
-            # Fix: wrap each conflicting function in #ifndef guard
-            # This prevents multiple declarations of the same function name
-            sed -i '/^static __inline int signbit/,/^}/ { /^static __inline int signbit/ { i\#ifndef __signbit_defined\n#define __signbit_defined 1 }; /^}/ { a\#endif } }' "$MATH_H"
-            sed -i '/^static __inline int fpclassify/,/^}/ { /^static __inline int fpclassify/ { i\#ifndef __fpclassify_defined\n#define __fpclassify_defined 1 }; /^}/ { a\#endif } }' "$MATH_H"
-            sed -i '/^static __inline int isfinite/,/^}/ { /^static __inline int isfinite/ { i\#ifndef __isfinite_defined\n#define __isfinite_defined 1 }; /^}/ { a\#endif } }' "$MATH_H"
-            sed -i '/^static __inline int isinf/,/^}/ { /^static __inline int isinf/ { i\#ifndef __isinf_defined\n#define __isinf_defined 1 }; /^}/ { a\#endif } }' "$MATH_H"
-            sed -i '/^static __inline int isnan/,/^}/ { /^static __inline int isnan/ { i\#ifndef __isnan_defined\n#define __isnan_defined 1 }; /^}/ { a\#endif } }' "$MATH_H"
-            echo "Patched math.h"
-          else
-            echo "Warning: math.h not found at $MATH_H"
-            find "${ORBISDEV}" -name "math.h" 2>/dev/null | head -5
-          fi
-
       # Setup environment
       - name: Setup environment
         run: |
@@ -207,24 +184,6 @@ jobs:
           echo "Toolchain extracted to: ${ORBISDEV}"
           ls -la "${ORBISDEV}/bin/"
 
-      # Patch OpenOrbis toolchain math.h to fix conflicting static inline declarations
-      - name: Patch toolchain math.h
-        run: |
-          MATH_H="${ORBISDEV}/include/math.h"
-          if [ -f "$MATH_H" ]; then
-            echo "Patching $MATH_H..."
-            cp "$MATH_H" "$MATH_H.bak"
-            sed -i '/^static __inline int signbit/,/^}/ { /^static __inline int signbit/ { i\#ifndef __signbit_defined\n#define __signbit_defined 1 }; /^}/ { a\#endif } }' "$MATH_H"
-            sed -i '/^static __inline int fpclassify/,/^}/ { /^static __inline int fpclassify/ { i\#ifndef __fpclassify_defined\n#define __fpclassify_defined 1 }; /^}/ { a\#endif } }' "$MATH_H"
-            sed -i '/^static __inline int isfinite/,/^}/ { /^static __inline int isfinite/ { i\#ifndef __isfinite_defined\n#define __isfinite_defined 1 }; /^}/ { a\#endif } }' "$MATH_H"
-            sed -i '/^static __inline int isinf/,/^}/ { /^static __inline int isinf/ { i\#ifndef __isinf_defined\n#define __isinf_defined 1 }; /^}/ { a\#endif } }' "$MATH_H"
-            sed -i '/^static __inline int isnan/,/^}/ { /^static __inline int isnan/ { i\#ifndef __isnan_defined\n#define __isnan_defined 1 }; /^}/ { a\#endif } }' "$MATH_H"
-            echo "Patched math.h"
-          else
-            echo "Warning: math.h not found at $MATH_H"
-            find "${ORBISDEV}" -name "math.h" 2>/dev/null | head -5
-          fi
-
       - name: Setup environment
         run: |
           echo "ORBISDEV=${ORBISDEV}" >> $GITHUB_ENV
@@ -273,24 +232,6 @@ jobs:
 
           echo "Toolchain extracted to: ${ORBISDEV}"
           ls -la "${ORBISDEV}/bin/"
-
-      # Patch OpenOrbis toolchain math.h to fix conflicting static inline declarations
-      - name: Patch toolchain math.h
-        run: |
-          MATH_H="${ORBISDEV}/include/math.h"
-          if [ -f "$MATH_H" ]; then
-            echo "Patching $MATH_H..."
-            cp "$MATH_H" "$MATH_H.bak"
-            sed -i '/^static __inline int signbit/,/^}/ { /^static __inline int signbit/ { i\#ifndef __signbit_defined\n#define __signbit_defined 1 }; /^}/ { a\#endif } }' "$MATH_H"
-            sed -i '/^static __inline int fpclassify/,/^}/ { /^static __inline int fpclassify/ { i\#ifndef __fpclassify_defined\n#define __fpclassify_defined 1 }; /^}/ { a\#endif } }' "$MATH_H"
-            sed -i '/^static __inline int isfinite/,/^}/ { /^static __inline int isfinite/ { i\#ifndef __isfinite_defined\n#define __isfinite_defined 1 }; /^}/ { a\#endif } }' "$MATH_H"
-            sed -i '/^static __inline int isinf/,/^}/ { /^static __inline int isinf/ { i\#ifndef __isinf_defined\n#define __isinf_defined 1 }; /^}/ { a\#endif } }' "$MATH_H"
-            sed -i '/^static __inline int isnan/,/^}/ { /^static __inline int isnan/ { i\#ifndef __isnan_defined\n#define __isnan_defined 1 }; /^}/ { a\#endif } }' "$MATH_H"
-            echo "Patched math.h"
-          else
-            echo "Warning: math.h not found at $MATH_H"
-            find "${ORBISDEV}" -name "math.h" 2>/dev/null | head -5
-          fi
 
       - name: Setup environment
         run: |
