@@ -1,0 +1,191 @@
+name: Build Itemzflow PS5 Fork
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+  release:
+    types: [ published ]
+
+# Environment variables
+env:
+  ORBISDEV: /opt/orbisdev
+  ORBIS_SDK: /opt/orbisdev
+
+jobs:
+  build:
+    name: Build PS4 ELF/SELF/PKG
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      # Checkout repository
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # Setup PS4 SDK (using pre-built Docker image)
+      - name: Setup PS4 SDK
+        uses: ./.github/actions/setup-ps4sdk
+
+      # Cache build artifacts
+      - name: Cache build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.ccache
+            build/
+          key: ${{ runner.os }}-itemzflow-ps5-${{ hashFiles('**/Makefile', '**/*.cpp', '**/*.h', '**/*.hpp') }}
+          restore-keys: |
+            ${{ runner.os }}-itemzflow-ps5-
+
+      # Install dependencies
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            cmake \
+            pkg-config \
+            python3 \
+            python3-pip \
+            git \
+            wget \
+            curl \
+            libssl-dev \
+            ccache
+
+      # Set up ccache
+      - name: Configure ccache
+        run: |
+          ccache --max-size=1G
+          ccache --set-config=compression=true
+          ccache --set-config=compression_level=6
+
+      # Build Itemzflow PS5 Fork
+      - name: Build Itemzflow PS5 Fork
+        run: |
+          cd itemzflow
+          make -j$(nproc) 2>&1 | tee build.log
+
+      # Verify build outputs
+      - name: Verify build outputs
+        run: |
+          ls -la itemzflow/bin/
+          if [ -f itemzflow/bin/homebrew.elf ]; then
+            echo "ELF built successfully"
+            file itemzflow/bin/homebrew.elf
+          else
+            echo "ERROR: ELF not found"
+            exit 1
+          fi
+          if [ -f itemzflow/bin/homebrew.self ]; then
+            echo "SELF built successfully"
+          else
+            echo "WARNING: SELF not found (may need manual fself creation)"
+          fi
+          if [ -f itemzflow/bin/ItemzCore.self ]; then
+            echo "ItemzCore.self built successfully"
+          else
+            echo "WARNING: ItemzCore.self not found"
+          fi
+
+      # Create PKG
+      - name: Create PKG
+        run: |
+          cd itemzflow
+          make pkg_build 2>&1 | tee pkg_build.log
+          if [ -f ../App-Media-Assets/itemzflow.pkg ]; then
+            echo "PKG created successfully"
+            ls -la ../App-Media-Assets/itemzflow.pkg
+          else
+            echo "WARNING: PKG not found"
+          fi
+
+      # Upload artifacts
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: itemzflow-ps5-build-${{ github.sha }}
+          path: |
+            itemzflow/bin/homebrew.elf
+            itemzflow/bin/homebrew.self
+            itemzflow/bin/ItemzCore.self
+            App-Media-Assets/itemzflow.pkg
+            itemzflow/build.log
+          retention-days: 30
+
+      # Create release assets on tag push
+      - name: Create Release Assets
+        if: github.event_name == 'release' && github.event.action == 'published'
+        run: |
+          echo "Release assets will be uploaded automatically"
+          # The upload-artifact step above handles this
+
+      # Upload to release
+      - name: Upload to Release
+        if: github.event_name == 'release' && github.event.action == 'published'
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            itemzflow/bin/homebrew.elf
+            itemzflow/bin/homebrew.self
+            itemzflow/bin/ItemzCore.self
+            App-Media-Assets/itemzflow.pkg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Code quality checks
+  lint:
+    name: Code Quality (Clang-Tidy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PS4 SDK
+        uses: ./.github/actions/setup-ps4sdk
+
+      - name: Run clang-tidy
+        run: |
+          cd itemzflow
+          # Generate compile_commands.json for clang-tidy
+          bear -- make -j$(nproc) 2>&1 | tail -20
+          # Run clang-tidy on source files
+          find source include -name "*.cpp" -o -name "*.h" -o -name "*.hpp" | \
+            xargs clang-tidy -p . --checks='-*,readability-*,performance-*,modernize-*,bugprone-*,clang-analyzer-*' 2>&1 | head -100 || true
+
+  # Test build on different configurations
+  test-build:
+    name: Test Build Configurations
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        config: [Debug, Release]
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PS4 SDK
+        uses: ./.github/actions/setup-ps4sdk
+
+      - name: Build ${{ matrix.config }}
+        run: |
+          cd itemzflow
+          if [ "${{ matrix.config }}" = "Debug" ]; then
+            make CFLAGS="-g -O0" CXXFLAGS="-g -O0" -j$(nproc)
+          else
+            make -j$(nproc)
+          fi
+
+      - name: Verify ${{ matrix.config }} build
+        run: |
+          ls -la itemzflow/bin/
+          test -f itemzflow/bin/homebrew.elf

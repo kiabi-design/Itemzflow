@@ -1,0 +1,104 @@
+#
+# Itemzflow PS5 Fork - Makefile
+# Modified from original to include PS5 UI sources
+#
+
+ifndef ORBISDEV
+$(error ORBISDEV, is not set)
+endif
+
+target ?= ps4_elf_sce
+TargetFile=homebrew.elf
+AUTH_INFO = 000000000000000000000000001C004000FF000000000080000000000000000000000000000000000000008000400040000000000000008000000000000000080040FFFF000000F00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+
+include $(ORBISDEV)/make/ps4sdk.mk
+
+# Linker flags - same as original + any new libraries
+LinkerFlags +=  -ltag -lSceShellCoreUtil_stub  -ldumper -lc++ -lc++abi -lc++experimental -luser_mem_sys  -lkernel_sys_stub -lSceLibcInternal_stub -lSceSysmodule_stub -lSceSystemService_stub -lSceNet_stub -lSceUserService_stub -lScePigletv2VSH_stub -lSceVideoOut_stub  -lSceImeDialog_stub -lSceGnmDriver_stub  -lorbis -lorbisGl -lScePad_stub -lSceCommonDialog_stub -lSceMsgDialog_stub -lSceAudioOut_stub -lSceIme_stub -lSceAppInstUtil_stub -lSceBgft_stub -lSceSysUtil_stub -lSceHttp_stub -lSceSsl_stub -lSceNetCtl_stub -lfreetype-gl -lSceFreeTypeOl_stub -lkernel_sys_stub -lSceLncUtil_stub -lSQLite -lSceSaveData_stub  -lSceShellUIUtil_stub -lSceSysCore_stub
+
+# Compiler flags
+CompilerFlagsCpp += -fstack-protector-all -Wall -Werror  -Wno-excess-initializers -DFMT_HEADER_ONLY  # -DHAVE_SHADER_COMPILER
+CompilerFlagsCpp += -std=c++17 -D_FILE_OFFSET_BITS=64 -Wno-c++11-narrowing  -DHAVE_CONFIG_H -D_U_="__attribute__((unused))" -D__ORBIS__=1 -D_ORBIS_ -DNDEBUG -D_BSD_SOURCE -fno-exceptions -frtti
+CompilerFlags += -D_FILE_OFFSET_BITS=64
+
+# Include paths
+IncludePath += -I$(ORBISDEV)/usr/include -I$(ORBISDEV)/usr/include/c++/v1 -I$(ORBISDEV)/usr/include/orbis
+IncludePath += -I$(ORBISDEV)/usr/include/orbis/freetype-gl
+IncludePath += -Iinclude
+
+# Source files - ORIGINAL + PS5 UI
+SourceFiles = source/main.cpp \
+              source/GLES2_common.cpp \
+              source/GLES2_rects.cpp \
+              source/GLES2_ani.cpp \
+              source/GLES2_menu.cpp \
+              source/GLES2_panel.cpp \
+              source/GLES2_itemzflow.cpp \
+              source/GLES2_filemanager.cpp \
+              source/GLES2_dump_frame.cpp \
+              source/GLES2_textures.cpp \
+              source/GLES2_fonts.cpp \
+              source/GLES2_badges.cpp \
+              source/GLES2_ps5_background.cpp \
+              source/GLES2_ps5_tiles.cpp \
+              source/ps5_icons.cpp \
+              source/ps5_ui.cpp \
+              source/demo-font.cpp \
+              source/http.cpp \
+              source/ini.cpp \
+              source/installpkg.cpp \
+              source/itemzcore_init.cpp \
+              source/lang.cpp \
+              source/log.cpp \
+              source/ls_dir.cpp \
+              source/md5.cpp \
+              source/patcher.cpp \
+              source/png.cpp \
+              source/shader_common.cpp \
+              source/sig_handler.cpp \
+              source/sql.cpp \
+              source/utils.cpp \
+              source/zip.cpp \
+              source/asm.s
+
+# Object files
+ObjectFiles = $(SourceFiles:.cpp=.o)
+ObjectFiles := $(ObjectFiles:.s=.o)
+
+# Build rules
+all: $(OutPath)/homebrew.elf
+
+$(OutPath)/homebrew.elf: $(ObjectFiles)
+	@mkdir -p $(OutPath)
+	$(CXX) $(CompilerFlagsCpp) $(IncludePath) -o $@ $^ $(LinkerFlags)
+
+%.o: %.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(CompilerFlagsCpp) $(IncludePath) -c $< -o $@
+
+%.o: %.s
+	@mkdir -p $(dir $@)
+	$(CC) $(CompilerFlags) $(IncludePath) -c $< -o $@
+
+# Install
+install:
+	@cp $(OutPath)/homebrew.self /hostapp/homebrew.self
+	@echo "Installed!"
+
+# Create OELF
+oelf:
+	orbis-elf-create bin/homebrew.elf bin/homebrew.oelf >/dev/null 2>&1
+
+# Create SELF
+eboot:
+	python2 $(ORBISDEV)/bin/make_fself.py --auth-info $(AUTH_INFO) bin/homebrew.oelf bin/ItemzCore.self
+
+# Build PKG
+pkg_build:
+	pkgTool pkg_build ../App-Media-Assets/itemzflow.gp4 .
+
+# Clean
+clean:
+	rm -rf $(OutPath) bin/obj
+
+.PHONY: all install oelf eboot pkg_build clean

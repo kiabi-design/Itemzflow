@@ -1,0 +1,108 @@
+name: 'Setup PS4 SDK'
+description: 'Install and configure PS4 SDK (ORBISDEV) for building homebrew'
+author: 'Itemzflow PS5 Fork'
+
+inputs:
+  orbisdev-version:
+    description: 'Version of ORBISDEV to install (tag/branch/commit)'
+    required: false
+    default: 'main'
+  cache-key:
+    description: 'Cache key suffix for ORBISDEV installation'
+    required: false
+    default: ''
+
+runs:
+  using: 'composite'
+  steps:
+    # Check if ORBISDEV is already cached
+    - name: Check ORBISDEV cache
+      id: orbisdev-cache
+      uses: actions/cache@v4
+      with:
+        path: /opt/orbisdev
+        key: orbisdev-${{ inputs.orbisdev-version }}-${{ inputs.cache-key }}-${{ runner.os }}-${{ hashFiles('**/Makefile') }}
+        restore-keys: |
+          orbisdev-${{ inputs.orbisdev-version }}-${{ runner.os }}-
+          orbisdev-
+
+    # Install ORBISDEV if not cached
+    - name: Install ORBISDEV
+      if: steps.orbisdev-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        set -e
+
+        # Install dependencies
+        sudo apt-get update
+        sudo apt-get install -y \
+          build-essential \
+          cmake \
+          ninja-build \
+          python3 \
+          python3-pip \
+          git \
+          wget \
+          curl \
+          libssl-dev \
+          libelf-dev \
+          zlib1g-dev \
+          pkg-config \
+          ccache \
+          patchelf
+
+        # Clone ORBISDEV
+        cd /tmp
+        git clone --depth 1 --branch ${{ inputs.orbisdev-version }} https://github.com/PS4SDK/PS4SDK.git
+        cd PS4SDK
+
+        # Build and install ORBISDEV
+        mkdir build && cd build
+        cmake .. -DCMAKE_INSTALL_PREFIX=/opt/orbisdev
+        make -j$(nproc)
+        sudo make install
+
+        # Verify installation
+        /opt/orbisdev/bin/orbis-clang --version
+        ls /opt/orbisdev/usr/include/orbis/
+
+    # Setup environment variables
+    - name: Setup environment
+      shell: bash
+      run: |
+        echo "ORBISDEV=/opt/orbisdev" >> $GITHUB_ENV
+        echo "ORBIS_SDK=/opt/orbisdev" >> $GITHUB_ENV
+        echo "/opt/orbisdev/bin" >> $GITHUB_PATH
+
+        # Verify
+        orbis-clang --version
+        orbis-elf-create --help 2>&1 | head -5
+
+    # Install additional tools
+    - name: Install pkgTool
+      shell: bash
+      run: |
+        # pkgTool is usually included in ORBISDEV
+        which pkgTool || echo "pkgTool not found, may need manual install"
+
+        # Install make_fself.py dependencies
+        pip3 install --user cryptography pycryptodome
+
+        # Verify make_fself.py exists
+        ls /opt/orbisdev/bin/make_fself.py 2>/dev/null || echo "make_fself.py location varies"
+
+    # Configure ccache for ORBISDEV
+    - name: Configure ccache for cross-compilation
+      shell: bash
+      run: |
+        ccache --max-size=2G
+        ccache --set-config=compression=true
+        ccache --set-config=compiler_check=content
+
+        # Create symlinks for ccache with orbis compilers
+        mkdir -p ~/.ccache/bin
+        ln -sf $(which ccache) ~/.ccache/bin/orbis-clang
+        ln -sf $(which ccache) ~/.ccache/bin/orbis-clang++
+        ln -sf $(which ccache) ~/.ccache/bin/orbis-gcc
+        ln -sf $(which ccache) ~/.ccache/bin/orbis-g++
+        echo "$HOME/.ccache/bin" >> $GITHUB_PATH

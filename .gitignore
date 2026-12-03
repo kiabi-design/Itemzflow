@@ -1,0 +1,29 @@
+# Build outputs
+bin/
+build/
+*.o
+*.elf
+*.self
+*.pkg
+*.log
+
+# IDE
+.vscode/
+*.code-workspace
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Cache
+*.cache
+ccache/
+
+# Local config
+*.local
+.local/
+
+# ORBISDEV (should be in environment)
+/opt/orbisdev/
