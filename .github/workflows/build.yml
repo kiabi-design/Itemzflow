@@ -52,7 +52,7 @@ jobs:
           # Clone PS4SDK using actions/checkout for authentication
           # This is done inline to avoid extra step
           cd /tmp
-          git clone --depth 1 --branch main https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/PS4SDK/PS4SDK.git
+          git clone --depth 1 --branch main https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/ps4dev/ps4sdk.git
           cd PS4SDK
 
           # Build and install ORBISDEV
@@ -200,7 +200,7 @@ jobs:
             bear
 
           cd /tmp
-          git clone --depth 1 --branch main https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/PS4SDK/PS4SDK.git
+          git clone --depth 1 --branch main https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/ps4dev/ps4sdk.git
           cd PS4SDK
           mkdir -p build && cd build
           cmake .. -DCMAKE_INSTALL_PREFIX=/opt/orbisdev -GNinja
@@ -255,7 +255,7 @@ jobs:
             patchelf
 
           cd /tmp
-          git clone --depth 1 --branch main https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/PS4SDK/PS4SDK.git
+          git clone --depth 1 --branch main https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/ps4dev/ps4sdk.git
           cd PS4SDK
           mkdir -p build && cd build
           cmake .. -DCMAKE_INSTALL_PREFIX=/opt/orbisdev -GNinja
