@@ -9,13 +9,18 @@
 
 /*
  * OpenOrbis toolchain workaround: The toolchain's math.h declares conflicting
- * static inline signbit(float), signbit(double), signbit(long double) functions.
+ * static inline functions for float/double/long double variants of:
+ *   signbit, fpclassify, isfinite, isinf, isnan
  * In C this causes "conflicting declaration" errors since C doesn't support overloading.
- * We work around this by defining signbit as a macro before <cmath> gets included
- * via <unordered_map> or other standard headers.
+ * We work around this by defining these as macros using compiler builtins before
+ * <cmath> gets included via <unordered_map> or other standard headers.
  */
 #if defined(__ORBIS__) && defined(__clang__)
-#define signbit(x) __builtin_signbit(x)
+#define signbit(x)      __builtin_signbit(x)
+#define fpclassify(x)   __builtin_fpclassify(x)
+#define isfinite(x)     __builtin_isfinite(x)
+#define isinf(x)        __builtin_isinf(x)
+#define isnan(x)        __builtin_isnan(x)
 #endif
 
 #include <unordered_map>
