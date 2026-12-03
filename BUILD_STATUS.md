@@ -102,10 +102,13 @@ OrbisPadConfig, ScePadData, scePadRead, atomic_bool
     - C++-style функции: `mat4_ortho`, `mat4_identity`, `mat4_translate_new`, `mat4_mul` (для PS5 UI кода)
     - `ORBIS_CreateProgram` wrapper, вызывающий `BuildProgram` из shader_common.cpp
     - Forward declaration для `BuildProgram` для решения зависимости inline функции
+- **Исправление 5 (commit 9b96294)**: GLuint не определён при forward declaration
+  - Проблема: Forward declaration `BuildProgram` и inline `ORBIS_CreateProgram` были размещены ДО подключения `orbisGl.h` / `GLES2/gl2.h` (через defines.h), из-за чего компилятор не знал тип `GLuint`.
+  - Решение: Перенесены forward declaration и wrapper в конец GLES2_common.h, после всех OpenGL инклудов.
 
 ## Следующие шаги (Next Steps)
 
-1. **Дождаться завершения новой сборки** (после push 35f2388)
+1. **Дождаться завершения новой сборки** (после push 9b96294)
 2. **Если сборка пройдет**: Проверить артефакты (ELF, SELF, PKG)
 3. **Если будут новые ошибки**:
    - Проверить логи компиляции на undefined references (linker errors)
