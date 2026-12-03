@@ -1522,7 +1522,7 @@ void  GLES2_render_layout_v2(view_t vw)
         /* destroy VBO */
         if (l.vbo_s == ASK_REFRESH)
         {
-            l.vbo.clear();
+            if (l.vbo) l.vbo->clear();
         }
     }
 
@@ -1707,7 +1707,7 @@ if (!l.f_rect.empty() && !is_file_browser)
                     pen.x = p.x + l.bound_box.z - tl - b2.x - 22;
                     // append to VBO
                     vec4 c = col * .75f;
-                    l.vbo.add_text( main_font, out, c, pen);
+                    if (l.vbo) l.vbo->add_text( main_font, out, c, pen);
                 }
             }
         }
@@ -1733,7 +1733,7 @@ if (!l.f_rect.empty() && !is_file_browser)
              GLES2_render_selector(vw, r);
         }
 
-        l.vbo.render_vbo(NULL);
+        if (l.vbo) l.vbo->render_vbo(NULL);
 
         //  log_info("%s %p", __FUNCTION__, l);
 }

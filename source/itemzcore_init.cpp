@@ -270,9 +270,9 @@ void GLES2_UpdateVboForLayout(layout_t& l)
 {
    // skip until we ask to refresh VBO
    if (l.vbo_s < ASK_REFRESH) return;
-   l.vbo .clear();
+   if (l.vbo) l.vbo->clear();
    l.vbo_s = EMPTY;
-    
+
 }
 
 

@@ -908,7 +908,7 @@ static void O_action_settings(layout_t & l)
     
 
     /* DELETE SETTINGS view_main */
-    setting_p.vbo.clear();
+    if (setting_p.vbo) setting_p.vbo->clear();
     setting_p.f_rect.clear();
     setting_p.item_d.clear();
 
@@ -2958,7 +2958,7 @@ void fw_action_to_cf(int button)
            }
 
            /* DELETE SETTINGS view_main */
-           setting_p.vbo.clear();
+           if (setting_p.vbo) setting_p.vbo->clear();
            setting_p.f_rect.clear();
            title_vbo.clear();
 
@@ -2990,7 +2990,7 @@ void fw_action_to_cf(int button)
         case CIR:
         {
 back_05905:
-            setting_p.vbo.clear();
+            if (setting_p.vbo) setting_p.vbo->clear();
             setting_p.is_active = false;
             O_action_settings(setting_p);
             break;
@@ -3002,7 +3002,7 @@ back_05905:
 #ifdef __ORBIS__
                 Stop_Music();
 #endif
-                setting_p.vbo.clear();
+                if (setting_p.vbo) setting_p.vbo->clear();
             }
             else if(numb_of_settings > NUMBER_OF_SETTINGS) {
                 log_debug("Killing daemon ...");

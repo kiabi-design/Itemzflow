@@ -3,6 +3,7 @@
  * Provides vector types and stubs for font rendering functions
  * Original freetype-gl: https://github.com/rougier/freetype-gl
  * Extended with swizzle support (.xy, .zw, etc.) and r,g,b,a aliases
+ * C++ operators for vector arithmetic
  */
 
 #ifndef FREETYPE_GL_H
@@ -12,7 +13,7 @@
 #include <stdint.h>
 
 // vec2 with swizzle support (.xy, .rgba, .st, .uv)
-typedef struct vec2 {
+struct vec2 {
     union {
         struct { float x, y; };
         struct { float r, g; };
@@ -20,20 +21,46 @@ typedef struct vec2 {
         struct { float u, v; };
         float data[2];
     };
-} vec2;
+
+    vec2() : x(0), y(0) {}
+    vec2(float x_, float y_) : x(x_), y(y_) {}
+    vec2(float v) : x(v), y(v) {}
+
+    vec2 operator+(const vec2& other) const { return vec2(x + other.x, y + other.y); }
+    vec2 operator-(const vec2& other) const { return vec2(x - other.x, y - other.y); }
+    vec2 operator*(float scalar) const { return vec2(x * scalar, y * scalar); }
+    vec2 operator/(float scalar) const { return vec2(x / scalar, y / scalar); }
+    vec2& operator+=(const vec2& other) { x += other.x; y += other.y; return *this; }
+    vec2& operator-=(const vec2& other) { x -= other.x; y -= other.y; return *this; }
+    vec2& operator*=(float scalar) { x *= scalar; y *= scalar; return *this; }
+    vec2& operator/=(float scalar) { x /= scalar; y /= scalar; return *this; }
+};
 
 // vec3 with swizzle support
-typedef struct vec3 {
+struct vec3 {
     union {
         struct { float x, y, z; };
         struct { float r, g, b; };
         struct { float s, t, p; };
         float data[3];
     };
-} vec3;
+
+    vec3() : x(0), y(0), z(0) {}
+    vec3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+    vec3(float v) : x(v), y(v), z(v) {}
+
+    vec3 operator+(const vec3& other) const { return vec3(x + other.x, y + other.y, z + other.z); }
+    vec3 operator-(const vec3& other) const { return vec3(x - other.x, y - other.y, z - other.z); }
+    vec3 operator*(float scalar) const { return vec3(x * scalar, y * scalar, z * scalar); }
+    vec3 operator/(float scalar) const { return vec3(x / scalar, y / scalar, z / scalar); }
+    vec3& operator+=(const vec3& other) { x += other.x; y += other.y; z += other.z; return *this; }
+    vec3& operator-=(const vec3& other) { x -= other.x; y -= other.y; z -= other.z; return *this; }
+    vec3& operator*=(float scalar) { x *= scalar; y *= scalar; z *= scalar; return *this; }
+    vec3& operator/=(float scalar) { x /= scalar; y /= scalar; z /= scalar; return *this; }
+};
 
 // vec4 with full swizzle support (.xy, .zw, .xyzw, .rgba, .xyz, etc.)
-typedef struct vec4 {
+struct vec4 {
     union {
         struct { float x, y, z, w; };
         struct { float r, g, b, a; };
@@ -42,27 +69,50 @@ typedef struct vec4 {
         struct { vec2 rgba; };          // Alternative: .rgba (first two components)
         float data[4];
     };
-} vec4;
+
+    vec4() : x(0), y(0), z(0), w(0) {}
+    vec4(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
+    vec4(float v) : x(v), y(v), z(v), w(v) {}
+    vec4(const vec3& v, float w_) : x(v.x), y(v.y), z(v.z), w(w_) {}
+    vec4(const vec2& v, float z_, float w_) : x(v.x), y(v.y), z(z_), w(w_) {}
+
+    vec4 operator+(const vec4& other) const { return vec4(x + other.x, y + other.y, z + other.z, w + other.w); }
+    vec4 operator-(const vec4& other) const { return vec4(x - other.x, y - other.y, z - other.z, w - other.w); }
+    vec4 operator*(float scalar) const { return vec4(x * scalar, y * scalar, z * scalar, w * scalar); }
+    vec4 operator/(float scalar) const { return vec4(x / scalar, y / scalar, z / scalar, w / scalar); }
+    vec4& operator+=(const vec4& other) { x += other.x; y += other.y; z += other.z; w += other.w; return *this; }
+    vec4& operator-=(const vec4& other) { x -= other.x; y -= other.y; z -= other.z; w -= other.w; return *this; }
+    vec4& operator*=(float scalar) { x *= scalar; y *= scalar; z *= scalar; w *= scalar; return *this; }
+    vec4& operator/=(float scalar) { x /= scalar; y /= scalar; z /= scalar; w /= scalar; return *this; }
+};
 
 // ivec2 with swizzle support
-typedef struct ivec2 {
+struct ivec2 {
     union {
         struct { int x, y; };
         struct { int r, g; };
         struct { int s, t; };
         int data[2];
     };
-} ivec2;
+
+    ivec2() : x(0), y(0) {}
+    ivec2(int x_, int y_) : x(x_), y(y_) {}
+    ivec2(int v) : x(v), y(v) {}
+};
 
 // ivec4 with swizzle support
-typedef struct ivec4 {
+struct ivec4 {
     union {
         struct { int x, y, z, w; };
         struct { int r, g, b, a; };
         struct { ivec2 xy; ivec2 zw; };
         int data[4];
     };
-} ivec4;
+
+    ivec4() : x(0), y(0), z(0), w(0) {}
+    ivec4(int x_, int y_, int z_, int w_) : x(x_), y(y_), z(z_), w(w_) {}
+    ivec4(int v) : x(v), y(v), z(v), w(v) {}
+};
 
 // Vertex buffer opaque type
 typedef struct vertex_buffer_t vertex_buffer_t;
