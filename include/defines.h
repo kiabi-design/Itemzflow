@@ -46,9 +46,8 @@
 #include <libkernel.h>
 #include <orbis/libkernel.h>
 #include <orbislink.h>
-#include <sys/mman.h> 
+#include <sys/mman.h>
 #include "dialog.h"
-#include <sys/_types.h>
 #include <sys/fcntl.h> //O_CEAT
 #include "md5.h"
 #include "lang.h"

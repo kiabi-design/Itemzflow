@@ -62,7 +62,6 @@ LibraryPath += -L$(ORBISDEV)/lib
 
 # Source files - ORIGINAL + PS5 UI
 SourceFiles = source/main.cpp \
-              source/GLES2_common.cpp \
               source/GLES2_rects.cpp \
               source/GLES2_ani.cpp \
               source/GLES2_menu.cpp \
@@ -72,7 +71,6 @@ SourceFiles = source/main.cpp \
               source/GLES2_dump_frame.cpp \
               source/GLES2_textures.cpp \
               source/GLES2_fonts.cpp \
-              source/GLES2_badges.cpp \
               source/GLES2_ps5_background.cpp \
               source/GLES2_ps5_tiles.cpp \
               source/ps5_icons.cpp \
