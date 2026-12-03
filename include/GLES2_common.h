@@ -9,10 +9,10 @@
 #include <string>
 #include <atomic>
 
-// Forward declaration for ItemExtraData (defined in item_extra_data.h)
-// This avoids including <unordered_map> in this header which pulls in <cmath>
-// and causes conflicts with OpenOrbis toolchain's math.h
-struct ItemExtraData;
+// Include ItemExtraData definition (needed for std::unique_ptr<ItemExtraData> in item_t)
+// This was previously a forward declaration but unique_ptr requires complete type
+// when the containing struct is destroyed (e.g., in ThreadSafeVector destructor)
+#include "item_extra_data.h"
 
 // Forward declaration for layout_t (defined below, used in defines.h)
 struct layout_t;
