@@ -8,6 +8,8 @@
 #include <dumper.h>
 #endif
 #include "GLES2_common.h"
+#include <GLES2/gl2.h>
+#include <EGL/egl.h>
 #include <atomic>
 #include <string>
 #include <vector>

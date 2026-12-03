@@ -132,7 +132,8 @@ public:
 		return T();
 	}
 
-	template<> u64 GetValueFor(const std::string key)
+	// Use separate functions instead of template specializations to avoid overload conflict
+	inline u64 GetValueForU64(const std::string key)
 	{
 		for (u32 i=0; i<hdr->entryCount; i++) {
 			SfoEntry *e = _ent(i); // &entries[i];
@@ -144,8 +145,7 @@ public:
 		return ~0;
 	}
 
-	// yet same specialization works fine here 
-	template<> std::string GetValueFor(const std::string key)
+	inline std::string GetValueForString(const std::string key)
 	{
 		for (u32 i=0; i<hdr->entryCount; i++) {
 			SfoEntry *e = _ent(i); // &entries[i];

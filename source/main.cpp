@@ -11,6 +11,7 @@
 #include "utils.h"
 #include "log.h"
 #include "ps5_ui.h"
+#include "libScePad.h"
 
 #include <atomic>
 #include <thread>
@@ -54,8 +55,7 @@ typedef struct UtiltiyPadConfig
     ScePadData padDataLast;
 } UtiltiyPadConfig;
 
-#include <stdatomic.h>
-atomic_bool is_inilized = false;
+std::atomic_bool is_inilized = false;
 
 // Forward declarations for original functions
 extern void GLES2_RenderFillRects_init(int width, int height);
