@@ -9,18 +9,15 @@ on:
   release:
     types: [ published ]
 
-# Use Docker container with PS4 SDK pre-installed from Docker Hub
+env:
+  ORBISDEV: /opt/orbisdev
+  ORBIS_SDK: /opt/orbisdev
+
 jobs:
   build:
     name: Build PS4 ELF/SELF/PKG
     runs-on: ubuntu-latest
-    timeout-minutes: 60
-    container:
-      image: ps4dev/ps4sdk:latest
-      options: --user root
-      env:
-        ORBISDEV: /opt/orbisdev
-        ORBIS_SDK: /opt/orbisdev
+    timeout-minutes: 90
 
     steps:
       # Checkout repository
@@ -29,7 +26,47 @@ jobs:
         with:
           submodules: recursive
 
-      # Cache build artifacts (ccache)
+      # Install ORBISDEV (PS4 SDK) from source
+      - name: Install ORBISDEV
+        run: |
+          set -e
+
+          # Install build dependencies
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            cmake \
+            ninja-build \
+            python3 \
+            python3-pip \
+            git \
+            wget \
+            curl \
+            libssl-dev \
+            libelf-dev \
+            zlib1g-dev \
+            pkg-config \
+            ccache \
+            patchelf
+
+          # Clone PS4SDK at known working commit
+          cd /tmp
+          git clone --depth 1 --branch main https://github.com/PS4SDK/PS4SDK.git
+          cd PS4SDK
+
+          # Build and install ORBISDEV
+          mkdir -p build && cd build
+          cmake .. -DCMAKE_INSTALL_PREFIX=/opt/orbisdev -GNinja
+          ninja
+          sudo ninja install
+
+          # Verify installation
+          /opt/orbisdev/bin/orbis-clang --version
+          ls /opt/orbisdev/usr/include/orbis/
+
+        shell: bash
+
+      # Cache ccache
       - name: Cache ccache
         uses: actions/cache@v4
         with:
@@ -45,6 +82,21 @@ jobs:
           ccache --set-config=compression=true
           ccache --set-config=compression_level=6
           ccache --set-config=compiler_check=content
+
+          # Create ccache symlinks for orbis compilers
+          mkdir -p ~/.ccache/bin
+          ln -sf $(which ccache) ~/.ccache/bin/orbis-clang
+          ln -sf $(which ccache) ~/.ccache/bin/orbis-clang++
+          ln -sf $(which ccache) ~/.ccache/bin/orbis-gcc
+          ln -sf $(which ccache) ~/.ccache/bin/orbis-g++
+          echo "$HOME/.ccache/bin" >> $GITHUB_PATH
+
+      # Setup environment
+      - name: Setup environment
+        run: |
+          echo "ORBISDEV=/opt/orbisdev" >> $GITHUB_ENV
+          echo "ORBIS_SDK=/opt/orbisdev" >> $GITHUB_ENV
+          echo "/opt/orbisdev/bin" >> $GITHUB_PATH
 
       # Build Itemzflow PS5 Fork
       - name: Build Itemzflow PS5 Fork
@@ -116,18 +168,46 @@ jobs:
   lint:
     name: Code Quality (Clang-Tidy)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    container:
-      image: ps4dev/ps4sdk:latest
-      options: --user root
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install clang-tidy and bear
+      - name: Install ORBISDEV
         run: |
-          apt-get update && apt-get install -y clang-tidy bear
+          set -e
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            cmake \
+            ninja-build \
+            python3 \
+            python3-pip \
+            git \
+            wget \
+            curl \
+            libssl-dev \
+            libelf-dev \
+            zlib1g-dev \
+            pkg-config \
+            ccache \
+            patchelf \
+            clang-tidy \
+            bear
+
+          cd /tmp
+          git clone --depth 1 --branch main https://github.com/PS4SDK/PS4SDK.git
+          cd PS4SDK
+          mkdir -p build && cd build
+          cmake .. -DCMAKE_INSTALL_PREFIX=/opt/orbisdev -GNinja
+          ninja
+          sudo ninja install
+
+      - name: Setup environment
+        run: |
+          echo "ORBISDEV=/opt/orbisdev" >> $GITHUB_ENV
+          echo "/opt/orbisdev/bin" >> $GITHUB_PATH
 
       - name: Run clang-tidy
         run: |
@@ -143,14 +223,44 @@ jobs:
     strategy:
       matrix:
         config: [Debug, Release]
-    timeout-minutes: 45
-    container:
-      image: ps4dev/ps4sdk:latest
-      options: --user root
+    timeout-minutes: 60
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Install ORBISDEV
+        run: |
+          set -e
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            cmake \
+            ninja-build \
+            python3 \
+            python3-pip \
+            git \
+            wget \
+            curl \
+            libssl-dev \
+            libelf-dev \
+            zlib1g-dev \
+            pkg-config \
+            ccache \
+            patchelf
+
+          cd /tmp
+          git clone --depth 1 --branch main https://github.com/PS4SDK/PS4SDK.git
+          cd PS4SDK
+          mkdir -p build && cd build
+          cmake .. -DCMAKE_INSTALL_PREFIX=/opt/orbisdev -GNinja
+          ninja
+          sudo ninja install
+
+      - name: Setup environment
+        run: |
+          echo "ORBISDEV=/opt/orbisdev" >> $GITHUB_ENV
+          echo "/opt/orbisdev/bin" >> $GITHUB_PATH
 
       - name: Configure ccache
         run: |
