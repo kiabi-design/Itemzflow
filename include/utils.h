@@ -28,6 +28,9 @@
 #include "secrets.h"
 #endif
 #include "ipc_client.hpp"
+
+// Forward declaration for Favorites class (defined in feature_classes.hpp)
+class Favorites;
 #define DIM(x)  (sizeof(x)/sizeof(*(x)))
 #define KB(x)   ((size_t) (x) << 10)
 #define MB(x)   ((size_t) (x) << 20)

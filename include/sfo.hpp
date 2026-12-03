@@ -82,16 +82,9 @@ public:
 		return rv;
 	}
 
-	// apparently doesn't work 
-	template<> inline std::string operator[](SfoEntry* e)
-	{
-		std::string s;
-		std::vector<u8> eData;
-		if(e && getEntryData(e,eData)) {
-			s= std::string((char*)&eData[0]);
-		}
-		return s;
-	}
+	// String specialization - declared here, defined outside class scope
+	template<>
+	inline std::string operator[]<std::string>(SfoEntry* e);
 
 
 	inline SfoEntry* _ent(u32 index)	//  operator[]
@@ -271,3 +264,14 @@ public:
 
 
 };
+// String specialization definition outside class scope
+template<>
+inline std::string SfoReader::operator[]<std::string>(SfoEntry* e)
+{
+    std::string s;
+    std::vector<u8> eData;
+    if(e && getEntryData(e,eData)) {
+        s= std::string((char*)&eData[0]);
+    }
+    return s;
+}
