@@ -1,0 +1,132 @@
+# Itemzflow PS5 Fork - Build Status Documentation
+
+## Цель (Goal)
+Создать форк Itemzflow (PS4 homebrew home menu от LightningMods) с дизайном в стиле PS5 Home Menu и настроить GitHub Actions CI/CD для автоматической сборки ELF/SELF/PKG файлов.
+
+## Что реализовано (Implemented)
+
+### PS5 UI System (source/)
+- **GLES2_ps5_background.cpp** - Динамичный фон: слои радиальных градиентов, 4 анимированных волновых кольца, 12 частиц боке, виньета, зернистость пленки, гамма-коррекция
+- **GLES2_ps5_tiles.cpp** - Рендерер горизонтальной полосы приложений: стеклянные пилюлевидные кнопки, подсказки DualSense, toast-уведомления (slide-in из правого верхнего угла, 3с отображение), lerp factor 0.15 для плавной анимации выбора
+- **ps5_icons.cpp** - 10 процедурных иконок (DrawCircle, DrawLine, DrawRoundedRect, DrawTriangle) - без ассет-пайплайна
+- **ps5_ui.cpp** - State machine PS5 UI: обработка ввода, выбор приложений, hero-секция, модальные окна поиска/настроек, toasts, информация о хранилище, переключение видов
+- **main.cpp** - Modified entry point calling PS5UI_Render()
+
+### Shaders (shaders/)
+- ps5_background.vert/frag - Фон с анимированными градиентами и волнами
+- ps5_tile.vert/frag - Тайлы приложений с эффектом стекла
+- ps5_pill_button.vert/frag - Стеклянные пилюлевидные кнопки
+- ps5_button_prompt.vert/frag - Подсказки кнопок DualSense
+- ps5_toast.vert/frag - Toast-уведомления
+
+### GitHub Actions Workflow (.github/workflows/build.yml)
+- Multi-job: build, lint (clang-tidy), test-build matrix (Debug/Release)
+- OpenOrbis toolchain v0.5.4 (toolchain-llvm-18) загрузка из GitHub Releases
+- ccache кэширование
+- Автоматическое создание PKG через pkgTool
+
+### Stub Headers (include/)
+Созданы заглушки для PS4 SDK типов, отсутствующих в OpenOrbis:
+- libScePad.h, orbisPad.h - типы OrbisPadConfig, ScePadData, функции scePadRead
+- freetype-gl.h - векторные типы vec2/vec3/vec4, ivec2/ivec4
+- orbisGl.h, orbisNfs.h, orbislink.h, libkernel.h, dialog.h, user_mem.h, и др.
+
+## Процесс и ошибки (Process & Errors)
+
+### Попытка 1-3: ps4dev/ps4sdk Docker образы
+- Ошибка: Docker образы `ghcr.io/ps4dev/ps4sdk:latest` и `ps4dev/ps4sdk:latest` не найдены
+- CMake сборка ps4sdk из исходников падала (ps4sdk использует make, не CMake)
+
+### Попытка 4: OpenOrbis toolchain (текущий подход)
+- Toolchain загружается из GitHub Releases OpenOrbis/OpenOrbis-PS4-Toolchain
+- Структура toolchain: `linux/`, `macos/`, `windows/` поддиректории
+
+### Текущие ошибки сборки (Build Errors)
+
+#### Ошибка 1: sys/_types.h конфликт
+```
+include/defines.h:51:10: fatal error: sys/_types.h: No such file or directory
+```
+**Причина**: defines.h включал `<sys/_types.h>`, но OpenOrbis toolchain имеет свой собственный этот заголовок. Мой созданный stub конфликтовал с toolchain headers (__mbstate_t, fd_set typedefs).
+**Исправление**: Убран `#include <sys/_types.h>` из defines.h (commit 9a696af)
+
+#### Ошибка 2: Отсутствующие source файлы в Makefile
+```
+make: *** No rule to make target 'source/GLES2_common.o', needed by 'bin/homebrew.elf'. Stop.
+```
+**Причина**: Makefile перечислял `source/GLES2_common.cpp` и `source/GLES2_badges.cpp`, которых не существует в репозитории.
+**Исправление**: Убраны из SourceFiles в Makefile (commit 9a696af)
+
+#### Ошибка 3: Неправильный путь к toolchain в workflow
+```
+g++ ... (вместо orbis-clang++)
+```
+**Причина**: Workflow добавлял `${ORBISDEV}/bin` в PATH, но toolchain имеет структуру `${ORBISDEV}/linux/bin/`
+**Исправление**: Изменено на `${ORBISDEV}/linux/bin` во всех трех jobs (build, lint, test-build) (commit 9a696af)
+
+#### Ошибка 4: Template overload в sfo.hpp (исправлено ранее)
+```
+template specialization conflict: GetValueFor<std::string> vs GetValueFor<u64>
+```
+**Исправление**: Заменены explicit specializations на отдельные функции `GetValueForU64()` и `GetValueForString()`
+
+#### Ошибка 5: GLuint не объявлен в utils.h (исправлено ранее)
+```
+void render_button(GLuint btn, ...)
+```
+**Исправление**: Добавлен `#include <GLES2/gl2.h>` и `#include <EGL/egl.h>` в utils.h
+
+#### Ошибка 6: Отсутствующие типы pad/input в main.cpp (исправлено ранее)
+```
+OrbisPadConfig, ScePadData, scePadRead, atomic_bool
+```
+**Исправление**: Созданы libScePad.h и orbisPad.h stubs, добавлен include в main.cpp
+
+## Где остановились (Current State)
+
+Последний коммит: **9a696af** - "Fix build issues"
+- Запущена новая сборка GitHub Actions: **Run #47083880278** (in progress)
+- Исправлены: sys/_types.h include, отсутствующие source файлы, toolchain PATH
+
+## Следующие шаги (Next Steps)
+
+1. **Дождаться завершения текущей сборки** (Run #47083880278)
+2. **Если сборка пройдет**: Проверить артефакты (ELF, SELF, PKG)
+3. **Если будут новые ошибки**:
+   - Проверить логи компиляции на undefined references (linker errors)
+   - Возможно понадобятся дополнительные stub функции для PS4 SDK
+   - Проверить линковку с PS4 системными библиотеками (-lScePad_stub и т.д.)
+4. **После успешной сборки**: Протестировать на реальном PS4 / эмуляторе
+5. **Опционально**: Добавить release workflow для автоматического создания релизов
+
+## Архитектура решения
+
+```
+Itemzflow-PS5-Fork/
+├── source/
+│   ├── main.cpp                 # Entry point с PS5 UI loop
+│   ├── GLES2_ps5_background.cpp # PS5-style dynamic background
+│   ├── GLES2_ps5_tiles.cpp      # App strip, glass buttons, toasts
+│   ├── ps5_icons.cpp            # 10 procedural icons
+│   ├── ps5_ui.cpp               # UI state machine
+│   └── ... (original sources)
+├── shaders/
+│   ├── ps5_background.vert/frag
+│   ├── ps5_tile.vert/frag
+│   ├── ps5_pill_button.vert/frag
+│   ├── ps5_button_prompt.vert/frag
+│   └── ps5_toast.vert/frag
+├── include/
+│   ├── *.h (stubs для PS4 SDK)
+│   └── GLES2_common.h, defines.h, utils.h, etc.
+├── .github/workflows/build.yml  # CI/CD pipeline
+└── Makefile                     # OpenOrbis-compatible build
+```
+
+## Ключевые технические детали
+
+- **Toolchain**: OpenOrbis v0.5.4 (LLVM 18) - cross-compiler для PS4 (orbis-clang++)
+- **Graphics**: OpenGL ES 2.0 via orbisGl, GLSL ES 1.0 shaders
+- **Math**: freetype-gl vector types (vec2/vec3/vec4, ivec2/ivec4)
+- **PKG Creation**: pkgTool + make_fself.py с auth info
+- **No asset pipeline**: Все иконки и UI элементы рендерятся процедурно через GLES2 primitives

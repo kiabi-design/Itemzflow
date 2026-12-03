@@ -4,8 +4,8 @@
 */
 
 #include "ps5_ui.h"
-#include "GLES2_ps5_background.cpp"
-#include "GLES2_ps5_tiles.cpp"
+#include "GLES2_ps5_background.h"
+#include "GLES2_ps5_tiles.h"
 #include "utils.h"
 #include "log.h"
 #include <string.h>

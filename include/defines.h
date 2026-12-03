@@ -319,3 +319,19 @@ void GLES2_render_queue(layout_t& l, int used);
 vec4 get_rect_from_index(const int idx, const layout_t& l, vec4* io);
 bool filter_entry_on_IDs(const char* entry);
 bool patch_sfo(const char* in_file_path, sfo_patch_t* patches);
+
+/// from GLES2_ps5_background
+void GLES2_PS5Background_Init(int width, int height);
+void GLES2_PS5Background_Fini(void);
+void GLES2_PS5Background_Render(int width, int height);
+
+/// from GLES2_ps5_tiles
+void GLES2_PS5Tiles_Init(void);
+void GLES2_PS5Tiles_Fini(void);
+void GLES2_PS5Tiles_SetTile(int index, int appIndex, const vec4& rect, const vec3& accent, GLuint iconTex);
+void GLES2_PS5Tiles_Select(int index);
+void GLES2_PS5Tiles_Hover(int index, bool hover);
+void GLES2_PS5Tiles_Render(int width, int height, int selectedIndex);
+void GLES2_PS5PillButton_Render(const vec4& rect, const vec3& accent, bool hover, bool active, bool focused, const char* text);
+void GLES2_PS5ButtonPrompt_Render(const vec4& rect, const vec3& glyphColor, GLuint glyphTexture, bool hover);
+void GLES2_PS5Toast_Render(const vec4& rect, const vec3& iconColor, float progress);
