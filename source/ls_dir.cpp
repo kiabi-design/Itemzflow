@@ -691,6 +691,7 @@ void index_items_from_dir(ThreadSafeVector<item_t> &out_vec, std::string dirpath
     entCt++;
 
     item_t if_app;
+    if_app.extra_data = std::make_unique<ItemExtraData>();
     if_app.info.picpath = no_icon_path;
     if_app.info.name = "ItemzCore_ls_dir";
     if_app.info.id = "ITEM99999";
@@ -701,6 +702,7 @@ void index_items_from_dir(ThreadSafeVector<item_t> &out_vec, std::string dirpath
     for (int not_used = 1; not_used < entCt; not_used++)
     {
         item_t item;
+        item.extra_data = std::make_unique<ItemExtraData>();
         // we use just those token_data
         std::string fname = cvEntries[not_used - 1];
         if (!is_vapp(fname.c_str()))
@@ -745,7 +747,7 @@ void index_items_from_dir(ThreadSafeVector<item_t> &out_vec, std::string dirpath
         // dynalloc for user tokens
         item.count.token_c = TOTAL_NUM_OF_TOKENS;
         item.info.name= item.info.id = fname;
-        item.extra_data.extra_sfo_data.clear();
+        item.extra_data->extra_sfo_data.clear();
         item.flags.is_ph = false;
 #if defined(__ORBIS__)
 
@@ -823,7 +825,7 @@ void index_items_from_dir(ThreadSafeVector<item_t> &out_vec, std::string dirpath
             }
 
             item.info.version = "0.00";
-            item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>("CATEGORY", "gde"));
+            item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>("CATEGORY", "gde"));
             item.flags.is_vapp = true;
 
             log_info("[XMB OP] SFO Name: %s", item.info.name.c_str());
@@ -859,47 +861,47 @@ void index_items_from_dir(ThreadSafeVector<item_t> &out_vec, std::string dirpath
             }
 
             //    log_info("[XMB OP] %s is a favorite", item.info.id.c_str());
-            item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>("CONTENT_ID", sfo.GetValueFor<std::string>("CONTENT_ID")));
-            item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>("VERSION", sfo.GetValueFor<std::string>("VERSION")));
-            item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>("ATTRIBUTE_INTERNAL", std::to_string(sfo.GetValueFor<int>("ATTRIBUTE_INTERNAL"))));
+            item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>("CONTENT_ID", sfo.GetValueFor<std::string>("CONTENT_ID")));
+            item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>("VERSION", sfo.GetValueFor<std::string>("VERSION")));
+            item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>("ATTRIBUTE_INTERNAL", std::to_string(sfo.GetValueFor<int>("ATTRIBUTE_INTERNAL"))));
             for (int z = 1; z <= 7; z++){ // SERVICE_ID_ADDCONT_ADD_1
                 std::string s = sfo.GetValueFor<std::string>(fmt::format("SERVICE_ID_ADDCONT_ADD_{0:d}", z)); 
                 if (!s.empty()){
-                    item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>(fmt::format("SERVICE_ID_ADDCONT_APPINFO_ADD_{0:d}", z), s));
+                    item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>(fmt::format("SERVICE_ID_ADDCONT_APPINFO_ADD_{0:d}", z), s));
                     std::string sub = s.substr(s.find("-")+1); sub.pop_back(), sub.pop_back(), sub.pop_back();
-                    item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>(fmt::format("SERVICE_ID_ADDCONT_ADD_{0:d}", z), sub));
+                    item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>(fmt::format("SERVICE_ID_ADDCONT_ADD_{0:d}", z), sub));
                 }
             }
             for (int z = 1; z <= 4; z++) // USER_DEFINED_PARAM_
-                item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>(fmt::format("USER_DEFINED_PARAM_{0:d}", z), std::to_string(sfo.GetValueFor<int>(fmt::format("USER_DEFINED_PARAM_{0:d}", z)))));
+                item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>(fmt::format("USER_DEFINED_PARAM_{0:d}", z), std::to_string(sfo.GetValueFor<int>(fmt::format("USER_DEFINED_PARAM_{0:d}", z)))));
 
             for (int z = 0; z <= 30; z++) { // TITLE_
                 std::string key = fmt::format("TITLE_{0:}{1:d}", (z < 10) ? "0" : "", z);
-                item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>(key, sfo.GetValueFor<std::string>(key)));
+                item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>(key, sfo.GetValueFor<std::string>(key)));
             }
            // log_info("tid: %s, cat: %s", fname.c_str(), sfo.GetValueFor<std::string>("CATEGORY").c_str());
             // if its a patch just set it to GD
             if (sfo.GetValueFor<std::string>("CATEGORY") == "gp")
-               item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>("CATEGORY", "gd"));
+               item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>("CATEGORY", "gd"));
             else
-                item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>("CATEGORY", sfo.GetValueFor<std::string>("CATEGORY")));
+                item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>("CATEGORY", sfo.GetValueFor<std::string>("CATEGORY")));
 
-            if (item.extra_data.extra_sfo_data["CATEGORY"] == "gd")
+            if (item.extra_data->extra_sfo_data["CATEGORY"] == "gd")
                 item.flags.is_dumpable = true;
 
-            item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>("APP_TYPE", std::to_string(sfo.GetValueFor<int>("APP_TYPE"))));
-            item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>("APP_VER", sfo.GetValueFor<std::string>("APP_VER")));
-            item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>("SYSTEM_VER",  std::to_string(sfo.GetValueFor<int>("SYSTEM_VER"))));
-            item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>("PARENTAL_LEVEL", std::to_string(sfo.GetValueFor<int>("PARENTAL_LEVEL"))));
-            item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>("DOWNLOAD_DATA_SIZE", std::to_string(sfo.GetValueFor<int>("DOWNLOAD_DATA_SIZE"))));
-            item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>("ATTRIBUTE", std::to_string(sfo.GetValueFor<int>("ATTRIBUTE"))));
-            item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>("ATTRIBUTE2", std::to_string(sfo.GetValueFor<int>("ATTRIBUTE2"))));
-            item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>("REMOTE_PLAY_KEY_ASSIGN", std::to_string(sfo.GetValueFor<int>("REMOTE_PLAY_KEY_ASSIGN"))));
-            item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>("PT_PARAM", std::to_string(sfo.GetValueFor<int>("PT_PARAM"))));
-            item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>("INSTALL_DIR_SAVEDATA", sfo.GetValueFor<std::string>("INSTALL_DIR_SAVEDATA")));
-            item.extra_data.extra_sfo_data.insert(std::pair<std::string, std::string>("IRO_TAG", std::to_string(sfo.GetValueFor<int>("IRO_TAG"))));
+            item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>("APP_TYPE", std::to_string(sfo.GetValueFor<int>("APP_TYPE"))));
+            item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>("APP_VER", sfo.GetValueFor<std::string>("APP_VER")));
+            item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>("SYSTEM_VER",  std::to_string(sfo.GetValueFor<int>("SYSTEM_VER"))));
+            item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>("PARENTAL_LEVEL", std::to_string(sfo.GetValueFor<int>("PARENTAL_LEVEL"))));
+            item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>("DOWNLOAD_DATA_SIZE", std::to_string(sfo.GetValueFor<int>("DOWNLOAD_DATA_SIZE"))));
+            item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>("ATTRIBUTE", std::to_string(sfo.GetValueFor<int>("ATTRIBUTE"))));
+            item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>("ATTRIBUTE2", std::to_string(sfo.GetValueFor<int>("ATTRIBUTE2"))));
+            item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>("REMOTE_PLAY_KEY_ASSIGN", std::to_string(sfo.GetValueFor<int>("REMOTE_PLAY_KEY_ASSIGN"))));
+            item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>("PT_PARAM", std::to_string(sfo.GetValueFor<int>("PT_PARAM"))));
+            item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>("INSTALL_DIR_SAVEDATA", sfo.GetValueFor<std::string>("INSTALL_DIR_SAVEDATA")));
+            item.extra_data->extra_sfo_data.insert(std::pair<std::string, std::string>("IRO_TAG", std::to_string(sfo.GetValueFor<int>("IRO_TAG"))));
            
-            item.info.version = item.extra_data.extra_sfo_data["APP_VER"];
+            item.info.version = item.extra_data->extra_sfo_data["APP_VER"];
 
 ///IRO_TAG
 
@@ -909,7 +911,7 @@ void index_items_from_dir(ThreadSafeVector<item_t> &out_vec, std::string dirpath
             log_debug("[F3] Filtered out %s, not a dumpable game, LIKELY MEDIA APP", fname.c_str());
             continue;
         }
-        //log_info("added %s, cat: %s", fname.c_str(), item.extra_data.extra_sfo_data["CATEGORY"].c_str());
+        //log_info("added %s, cat: %s", fname.c_str(), item.extra_data->extra_sfo_data["CATEGORY"].c_str());
         out_vec.push_back(item);
     }
 #if defined(__ORBIS__)
@@ -924,12 +926,13 @@ void index_items_from_dir(ThreadSafeVector<item_t> &out_vec, std::string dirpath
         for (int j = out_size; j < MIN_NUMBER_OF_IF_APPS; j++)
         {
             item_t pc_app;
+            pc_app.extra_data = std::make_unique<ItemExtraData>();
             log_info("[XMB OP] Adding Placeholder Game %d", j);
             pc_app.info.name= getLangSTR(LANG_STR::PLACEHOLDER);
             pc_app.info.id = "ITEM0000" + std::to_string(j);
             pc_app.info.picpath = no_icon_path;
             pc_app.info.version = "9.99";
-            pc_app.extra_data.extra_sfo_data.clear();
+            pc_app.extra_data->extra_sfo_data.clear();
             pc_app.flags.is_ph = true;
             out_vec.push_back(pc_app);
         }

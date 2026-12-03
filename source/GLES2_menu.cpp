@@ -386,7 +386,7 @@ static void print_option_info(layout_t& l, vec2 &pen, std::string line_1, std::s
     }
 
     if (!line_1.empty())
-         l.vbo.add_text( sub_font, fmt::format("{0:.80}", line_1), c, info_text);
+         l.vbo->add_text( sub_font, fmt::format("{0:.80}", line_1), c, info_text);
     
     if (!line_2.empty())
     {
@@ -398,7 +398,7 @@ static void print_option_info(layout_t& l, vec2 &pen, std::string line_1, std::s
             info_text.x = 90.;
             info_text.y = 170.;
         }
-        l.vbo.add_text(sub_font, fmt::format("{0:.80}", line_2), c, info_text);
+        l.vbo->add_text(sub_font, fmt::format("{0:.80}", line_2), c, info_text);
     }
 }
 std::pair<std::string, std::string> GetBasePathAndFolderName(const std::string& fullPath) {
@@ -438,7 +438,7 @@ static void game_vapp_compose_text(view_t vw, int idx, vec2& pen, bool save_text
         bk.y += 50;
     vec2 sub_ops = { bk.x, bk.y };
 
-    l.vbo.add_text(sub_font, li.info.name, col, bk);
+    l.vbo->add_text(sub_font, li.info.name, col, bk);
 
     /* special option */
     vec2 tp = pen;
@@ -493,17 +493,17 @@ static void game_vapp_compose_text(view_t vw, int idx, vec2& pen, bool save_text
         }
         if (li.multi_sel.is_active && li.multi_sel.pos.x == FIRST_MULTI_LINE)
         {
-            item_t item = all_apps[g_idx];
+            const item_t& item = all_apps[g_idx];
 
             // Use item details to fill in the text information
             auto [basePath, folderName] = GetBasePathAndFolderName(item.info.vapp_path);
             TextInfo textInfo[] = {
                 {"VAPP Path: ", fmt::format("{:.28}{}", item.info.vapp_path, item.info.vapp_path.size() > 28 ? " ..." : ""), 790., 740.},
                 {"Title ID: ", item.info.id, 790., 710.},
-                {"Required SDK Version: ", item.extra_data.extra_sfo_data["SYSTEM_VER"].empty() ? "Unknown" : FWString(std::stoi(item.extra_data.extra_sfo_data["SYSTEM_VER"])), 790., 680.},
+                {"Required SDK Version: ", item.extra_data->extra_sfo_data["SYSTEM_VER"].empty() ? "Unknown" : FWString(std::stoi(item.extra_data->extra_sfo_data["SYSTEM_VER"])), 790., 680.},
                 {"en-US Name: ", fmt::format("{:.28}{}", item.info.name, item.info.name.size() > 28 ? "..." : ""), 790., 650.}, // 650
                 {"version: ", item.info.version, 790., 620.}, // 
-                {"Content ID: ", item.extra_data.extra_sfo_data["CONTENT_ID"], 790., 590.}, // 590
+                {"Content ID: ", item.extra_data->extra_sfo_data["CONTENT_ID"], 790., 590.}, // 590
                 {"Param File: ", fmt::format("{:.28}{}", item.info.sfopath, item.info.sfopath.size() > 28 ? "..." : ""), 790., 560.},
                 {"Base Directory: ", basePath, 790., 530.},
                 {"App folder: ", folderName, 790., 500.} //
@@ -524,11 +524,11 @@ static void game_vapp_compose_text(view_t vw, int idx, vec2& pen, bool save_text
                 for (int j = 0; j < 3; j++) { 
                     pen.x = info.x; // reset positions as 
                     pen.y = info.y; // they are modified by the add_text function
-                    l.vbo.add_text(main_font, info.label, color, pen);
+                    l.vbo->add_text(main_font, info.label, color, pen);
                 }
 
                 // Add the value next to the label
-                l.vbo.add_text(main_font, info.value, color, pen);
+                l.vbo->add_text(main_font, info.value, color, pen);
 
             }
             tmp = "Hide App Info";
@@ -543,7 +543,7 @@ static void game_vapp_compose_text(view_t vw, int idx, vec2& pen, bool save_text
     if (tmp.size() > 3)
     {
         sub_ops.y -= 40;
-        l.vbo.add_text(main_font, tmp, c, sub_ops);
+        l.vbo->add_text(main_font, tmp, c, sub_ops);
     }
 
     if (idx == 0 || (li.multi_sel.is_active && li.multi_sel.pos.x == FIRST_MULTI_LINE))
@@ -602,7 +602,7 @@ static void vapp_not_found_compose_text(view_t vw, int idx, vec2& pen, bool save
         bk.y += 50;
    // vec2 sub_ops = { bk.x, bk.y };
 
-    l.vbo.add_text(sub_font, li.info.name, col, bk);
+    l.vbo->add_text(sub_font, li.info.name, col, bk);
 
     /* special option */
    // vec2 tp = pen;
@@ -645,7 +645,7 @@ static void layout_compose_text(view_t vw, int idx, vec2 &pen, bool save_text)
             bk.y += 50;
         vec2 sub_ops = { bk.x, bk.y };
 
-        l.vbo.add_text( sub_font, li.info.name, col, bk);
+        l.vbo->add_text( sub_font, li.info.name, col, bk);
 
         /* special option */
         vec2 tp = pen;
@@ -748,10 +748,10 @@ static void layout_compose_text(view_t vw, int idx, vec2 &pen, bool save_text)
                         vec2 pen;
                         pen.x = 800., pen.y = 750.;
                         tmp = fmt::format("{0:} {1:}", numb_of_updates, (numb_of_updates > 1) ? getLangSTR(LANG_STR::FOUND_MORE_THAN_1_PATCH) : getLangSTR(LANG_STR::ONE_PATCH_FOUND) );
-                        l.vbo.add_text( sub_font, tmp, color, pen);
+                        l.vbo->add_text( sub_font, tmp, color, pen);
 
                         pen.y = 710., pen.x = 1040.;
-                        l.vbo.add_text( main_font, update_info.update_title, color, pen);
+                        l.vbo->add_text( main_font, update_info.update_title, color, pen);
                         // ONLY CONTINUE IF SAVE IS LOADED
                         #if defined(__ORBIS__)
                         bool is_fpkg = all_apps[g_idx].flags.is_fpkg;
@@ -761,7 +761,7 @@ static void layout_compose_text(view_t vw, int idx, vec2 &pen, bool save_text)
                         if (!numb_of_updates || is_fpkg) {
                           pen.y = 680., pen.x = 1040.;
                           tmp = is_fpkg ? getLangSTR(LANG_STR::FEATURE_DOES_NOT_SUPPORT_FPKGS) :  getLangSTR(LANG_STR::NO_PATCHES_FOUND) ;
-                          l.vbo.add_text(main_font, tmp, color, pen);
+                          l.vbo->add_text(main_font, tmp, color, pen);
                           // tmp = fmt::format(" < {} >", getLangSTR(LANG_STR::IMPORT_SAVE));
                           // li.multi_sel.pos.y = RESTORE_GAME_SAVE;
                            tmp = fmt::format("< {} >", getLangSTR(LANG_STR::NO_PATCHES_FOUND));
@@ -774,15 +774,15 @@ static void layout_compose_text(view_t vw, int idx, vec2 &pen, bool save_text)
                         }
 
                         pen.y = 680., pen.x = 1040.;
-                        l.vbo.add_text(main_font, fmt::format("TID {}", update_info.update_tid), color, pen);
+                        l.vbo->add_text(main_font, fmt::format("TID {}", update_info.update_tid), color, pen);
                         pen.y = 650., pen.x = 1040.;
-                         l.vbo.add_text( main_font, fmt::format("{} {}", getLangSTR(LANG_STR::PATCH_VERSION), update_info.update_version[update_current_index]), color, pen);
+                         l.vbo->add_text( main_font, fmt::format("{} {}", getLangSTR(LANG_STR::PATCH_VERSION), update_info.update_version[update_current_index]), color, pen);
                         pen.y = 620., pen.x = 1040.; //KB to Bytes to String
                         tmp = fmt::format("{} {}", getLangSTR(LANG_STR::PATCH_SIZE), calculateSize(std::stol(update_info.update_size[update_current_index])));
-                        l.vbo.add_text(main_font, tmp, color, pen);
+                        l.vbo->add_text(main_font, tmp, color, pen);
 
                         pen.y = 590., pen.x = 1040.;
-                        l.vbo.add_text(main_font, fmt::format("FW: {}", (update_info.required_fw.at(update_current_index) == 0 || update_current_index >=  update_info.required_fw.size() )? "Unknown": FWString(update_info.required_fw.at(update_current_index))), color, pen);
+                        l.vbo->add_text(main_font, fmt::format("FW: {}", (update_info.required_fw.at(update_current_index) == 0 || update_current_index >=  update_info.required_fw.size() )? "Unknown": FWString(update_info.required_fw.at(update_current_index))), color, pen);
                         pen.y = 530., pen.x = 820.;
                         update_is_supported = update_info.required_fw.at(update_current_index) <= ps4_fw_version();
                         vec4 comp_color = {0.0, 0.8, 0.0, 1.0};
@@ -792,14 +792,14 @@ static void layout_compose_text(view_t vw, int idx, vec2 &pen, bool save_text)
 
 
                         if(update_info.required_fw.at(update_current_index) != 0 )
-                           l.vbo.add_text(main_font, update_is_supported ? "This Update supports your FW" : fmt::format("NOT Compatible with your current System Firmware ({})", FWString(ps4_fw_version())), comp_color, pen);
+                           l.vbo->add_text(main_font, update_is_supported ? "This Update supports your FW" : fmt::format("NOT Compatible with your current System Firmware ({})", FWString(ps4_fw_version())), comp_color, pen);
                         else{
                            vec4 gray = {0.5, 0.5, 0.5, 1.0};
-                           l.vbo.add_text(main_font, "Unable to obtain the required FW for this update, use with caution", gray, pen);
+                           l.vbo->add_text(main_font, "Unable to obtain the required FW for this update, use with caution", gray, pen);
                         }
 
                         pen.y = 500., pen.x = 1265.;
-                        l.vbo.add_text( main_font, fmt::format("{}/{}", (int)li.multi_sel.pos.y+1, numb_of_updates), color, pen);
+                        l.vbo->add_text( main_font, fmt::format("{}/{}", (int)li.multi_sel.pos.y+1, numb_of_updates), color, pen);
 
                         tmp = fmt::format("< {} v{} >", getLangSTR(LANG_STR::DOWNLOAD_PATCH), update_info.update_version[update_current_index]); 
                         break;
@@ -823,21 +823,21 @@ static void layout_compose_text(view_t vw, int idx, vec2 &pen, bool save_text)
                         vec4 color = (vec4){.8164, .8164, .8125, 1.};
                         vec2 pen;
                         pen.x = 800., pen.y = 750.;
-                        l.vbo.add_text( sub_font, fmt::format("{0}", trs.patcher_title.at(patch_current_index)), color, pen);
+                        l.vbo->add_text( sub_font, fmt::format("{0}", trs.patcher_title.at(patch_current_index)), color, pen);
                         pen.y = 710., pen.x = 790.;
-                        l.vbo.add_text( main_font, fmt::format("{1} {0}", trs.patcher_name.at(patch_current_index), getLangSTR(LANG_STR::PATCH_NAME)), color, pen);
+                        l.vbo->add_text( main_font, fmt::format("{1} {0}", trs.patcher_name.at(patch_current_index), getLangSTR(LANG_STR::PATCH_NAME)), color, pen);
                         pen.y = 680., pen.x = 790.;
-                        l.vbo.add_text( main_font, fmt::format("{1} {0}", trs.patcher_app_ver.at(patch_current_index), getLangSTR(LANG_STR::PATCH_APP_VER)), color, pen);
+                        l.vbo->add_text( main_font, fmt::format("{1} {0}", trs.patcher_app_ver.at(patch_current_index), getLangSTR(LANG_STR::PATCH_APP_VER)), color, pen);
                         pen.y = 650., pen.x = 790.;
-                        l.vbo.add_text( main_font, fmt::format("{1} {0}", trs.patcher_author.at(patch_current_index), getLangSTR(LANG_STR::PATCH_AUTHOR)), color, pen);
+                        l.vbo->add_text( main_font, fmt::format("{1} {0}", trs.patcher_author.at(patch_current_index), getLangSTR(LANG_STR::PATCH_AUTHOR)), color, pen);
                         pen.y = 620., pen.x = 790.;
-                        l.vbo.add_text( main_font, fmt::format("{1} {0:.40}", trs.patcher_note.at(patch_current_index), getLangSTR(LANG_STR::PATCH_NOTE)), color, pen);
+                        l.vbo->add_text( main_font, fmt::format("{1} {0:.40}", trs.patcher_note.at(patch_current_index), getLangSTR(LANG_STR::PATCH_NOTE)), color, pen);
                         pen.y = 590., pen.x = 790.;
-                        l.vbo.add_text( main_font, fmt::format("{1} {0}", trs.patcher_patch_ver.at(patch_current_index), getLangSTR(LANG_STR::PATCH_VER)), color, pen);
+                        l.vbo->add_text( main_font, fmt::format("{1} {0}", trs.patcher_patch_ver.at(patch_current_index), getLangSTR(LANG_STR::PATCH_VER)), color, pen);
                         pen.y = 560., pen.x = 790.;
-                        l.vbo.add_text( main_font, fmt::format("{1} {0}", trs.patcher_app_elf.at(patch_current_index), getLangSTR(LANG_STR::PATCH_APP_ELF)), color, pen);
+                        l.vbo->add_text( main_font, fmt::format("{1} {0}", trs.patcher_app_elf.at(patch_current_index), getLangSTR(LANG_STR::PATCH_APP_ELF)), color, pen);
                         pen.y = 530., pen.x = 790.;
-                        l.vbo.add_text( main_font, fmt::format("{1} {0}", trs.patcher_enablement.at(patch_current_index), getLangSTR(LANG_STR::PATCH_ENABLED)), color, pen);
+                        l.vbo->add_text( main_font, fmt::format("{1} {0}", trs.patcher_enablement.at(patch_current_index), getLangSTR(LANG_STR::PATCH_ENABLED)), color, pen);
                         log_debug("index: %i size: %i state %i ", patch_current_index, trs.controls_text.size(), trs.patcher_enablement.at(patch_current_index));
                         tmp = fmt::format("< {0:.20} / {1} >", trainer_get_str(patch_current_index), trs.controls_text.size());
                         break;
@@ -868,7 +868,7 @@ static void layout_compose_text(view_t vw, int idx, vec2 &pen, bool save_text)
             if (tmp.size() > 3)
             {
                 sub_ops.y -= 40;
-                l.vbo.add_text( main_font, tmp, c, sub_ops);
+                l.vbo->add_text( main_font, tmp, c, sub_ops);
             }
 
             if (idx == 0 || (li.multi_sel.is_active && li.multi_sel.pos.x == FIRST_MULTI_LINE))
@@ -980,7 +980,7 @@ static void layout_compose_text(view_t vw, int idx, vec2 &pen, bool save_text)
         // append to vbo
         vec2 tp = pen;
         tp.y += 40.;
-        l.vbo.add_text( sub_font, li.info.name, col, tp);
+        l.vbo->add_text( sub_font, li.info.name, col, tp);
 
         /*
            DUMPER_PATH_OPTION,
@@ -1101,7 +1101,7 @@ static void layout_compose_text(view_t vw, int idx, vec2 &pen, bool save_text)
         default: break;
         }
              // append to vbo
-            l.vbo.add_text( main_font, tmp, c, pen);
+            l.vbo->add_text( main_font, tmp, c, pen);
             if (idx == 0 || (li.multi_sel.is_active && li.multi_sel.pos.x == FIRST_MULTI_LINE))
             {
                 // print options info
@@ -1187,7 +1187,7 @@ static void layout_compose_text(view_t vw, int idx, vec2 &pen, bool save_text)
             }
     }
     else
-        l.vbo.add_text( sub_font, tmp, col, pen);
+        l.vbo->add_text( sub_font, tmp, col, pen);
 }
 /* default way to deal with text, for layout_t */
 static void hostapp_vapp_compose_text(view_t vw, int idx, vec2& pen, bool save_text)
@@ -1210,7 +1210,7 @@ static void hostapp_vapp_compose_text(view_t vw, int idx, vec2& pen, bool save_t
             bk.y += 50;
         vec2 sub_ops = { bk.x, bk.y };
 
-        l.vbo.add_text( sub_font, li.info.name, col, bk);
+        l.vbo->add_text( sub_font, li.info.name, col, bk);
 
         /* special option */
         vec2 tp = pen;
@@ -1254,7 +1254,7 @@ static void hostapp_vapp_compose_text(view_t vw, int idx, vec2& pen, bool save_t
             if (tmp.size() > 3)
             {
                 sub_ops.y -= 40;
-                l.vbo.add_text( main_font, tmp, c, sub_ops);
+                l.vbo->add_text( main_font, tmp, c, sub_ops);
             }
 
             if (idx == 0 || (li.multi_sel.is_active && li.multi_sel.pos.x == FIRST_MULTI_LINE))
@@ -1311,7 +1311,7 @@ static void usbvapp_compose_text(view_t vw, int idx, vec2 &pen,
   bk.x += 10, bk.y += 50;
   vec2 sub_ops = {bk.x, bk.y};
 
-  l.vbo.add_text(sub_font, li.info.name, col, bk);
+  l.vbo->add_text(sub_font, li.info.name, col, bk);
 
   /* special option */
   vec2 tp = pen;
@@ -1402,7 +1402,7 @@ static void usbvapp_compose_text(view_t vw, int idx, vec2 &pen,
   if (tmp.size() > 3) {
     sub_ops.y -= 40;
 
-    l.vbo.add_text(main_font, tmp, c, sub_ops);
+    l.vbo->add_text(main_font, tmp, c, sub_ops);
   }
 
   if (idx == 0 ||
@@ -1528,7 +1528,7 @@ void  GLES2_render_layout_v2(view_t vw)
 
 if (!l.vbo) // we cleaned vbo ?
 {
-    l.vbo = VertexBuffer("vertex:3f,tex_coord:2f,color:4f");
+    l.vbo.reset(new VertexBuffer("vertex:3f,tex_coord:2f,color:4f"));
     l.vbo_s = EMPTY;
 }
     /* compute normalized rectangle we will draw, once! */

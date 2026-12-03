@@ -536,11 +536,11 @@ void InitScene_4(int width, int height)
 {
     // compile, link and use custom shaders
     if (!sh_prog1)
-        sh_prog1 = BuildProgram(coverflow_vs0, coverflow_fs0, coverflow_vs0_length, coverflow_fs0_length);
+        sh_prog1 = BuildProgram(reinterpret_cast<const char*>(coverflow_vs0), coverflow_fs0, coverflow_vs0_length, coverflow_fs0_length);
 
     // default one
     if (!sh_prog2)
-        sh_prog2 = BuildProgram(coverflow_vs1, coverflow_fs1, coverflow_vs1_length, coverflow_fs1_length);
+        sh_prog2 = BuildProgram(reinterpret_cast<const char*>(coverflow_vs1), coverflow_fs1, coverflow_vs1_length, coverflow_fs1_length);
 
     // for reflection
     if (!sh_prog3)
@@ -548,7 +548,7 @@ void InitScene_4(int width, int height)
 
     // for fake disc shadow
     if (!sh_prog4)
-        sh_prog4 = BuildProgram(coverflow_vs1, coverflow_fs3, coverflow_vs1_length, coverflow_fs3_length);
+        sh_prog4 = BuildProgram(reinterpret_cast<const char*>(coverflow_vs1), coverflow_fs3, coverflow_vs1_length, coverflow_fs3_length);
 
     // for fake disc shadow
     if (!sh_prog5)
@@ -2514,7 +2514,7 @@ static void game_vapp_X_dispatch(layout_t &l) {
   // SET SO THE FUNC KNOWS WHICH OPTION WE WERE ON
   fs_ret.curr_opt = l.curr_item;
   std::string titleID = all_apps[g_idx].info.id;
-  std::string contentID = all_apps[g_idx].extra_data.extra_sfo_data["CONTENT_ID"];
+  std::string contentID = all_apps[g_idx].extra_data->extra_sfo_data["CONTENT_ID"];
   std::string AppTitle = all_apps[g_idx].info.name;
 
   std::string sys_path = "/system_ex/app/" + all_apps[g_idx].info.id;
