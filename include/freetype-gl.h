@@ -2,7 +2,7 @@
  * Minimal freetype-gl replacement for OpenOrbis toolchain
  * Provides vector types and stubs for font rendering functions
  * Original freetype-gl: https://github.com/rougier/freetype-gl
- * Extended with swizzle support (.xy, .zw, etc.) and r,g,b,a aliases
+ * Extended with swizzle support (.xy, .zw, .yw, .wy, etc.) and r,g,b,a aliases
  * C++ operators for vector arithmetic
  */
 
@@ -36,12 +36,15 @@ struct vec2 {
     vec2& operator/=(float scalar) { x /= scalar; y /= scalar; return *this; }
 };
 
-// vec3 with swizzle support
+// vec3 with swizzle support (.xy, .xz, .yz, etc.)
 struct vec3 {
     union {
         struct { float x, y, z; };
         struct { float r, g, b; };
         struct { float s, t, p; };
+        struct { vec2 xy; };  // Swizzle: .xy
+        struct { vec2 xz; };  // Swizzle: .xz (overlaps, use carefully)
+        struct { vec2 yz; };  // Swizzle: .yz (overlaps, use carefully)
         float data[3];
     };
 
@@ -59,14 +62,17 @@ struct vec3 {
     vec3& operator/=(float scalar) { x /= scalar; y /= scalar; z /= scalar; return *this; }
 };
 
-// vec4 with full swizzle support (.xy, .zw, .xyzw, .rgba, .xyz, etc.)
+// vec4 with full swizzle support (.xy, .zw, .xyzw, .rgba, .yw, .wy, etc.)
 struct vec4 {
     union {
         struct { float x, y, z, w; };
         struct { float r, g, b, a; };
         struct { float s, t, p, q; };
         struct { vec2 xy; vec2 zw; };  // Swizzle: .xy, .zw
-        struct { vec2 rgba; };          // Alternative: .rgba (first two components)
+        struct { vec2 yw; };           // Swizzle: .yw (y, w)
+        struct { vec2 wy; };           // Swizzle: .wy (w, y)
+        struct { vec2 xz; };           // Swizzle: .xz (x, z)
+        struct { vec2 zx; };           // Swizzle: .zx (z, x)
         float data[4];
     };
 
@@ -143,9 +149,7 @@ texture_font_t* texture_font_new_from_file(void* atlas, const char* filename, fl
 void texture_font_delete(texture_font_t* font);
 texture_glyph_t* texture_font_get_glyph(texture_font_t* font, const char* codepoint);
 float texture_glyph_get_kerning(texture_glyph_t* glyph, const char* codepoint);
-void texture_font_load_glyphs(texture_font_t* font, const char* codepoints);
-
-// Inline stub implementation for texture_font_load_glyphs
+// texture_font_load_glyphs - inline stub implementation
 static inline void texture_font_load_glyphs(texture_font_t* font, const char* codepoints) {
     (void)font; (void)codepoints; // unused in stub
 }
