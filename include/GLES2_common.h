@@ -16,6 +16,96 @@
 #include "log.h"
 #include <mutex>
 #include <string>
+#include <math.h>
+
+// ============================================================================
+// Matrix math (mat4) - compatible with original codebase C-style API
+// and PS5 UI C++ style API
+// ============================================================================
+
+typedef struct mat4 {
+    float m[16];
+} mat4;
+
+// C-style API (used by original Itemzflow code)
+static inline void mat4_set_identity(mat4* mat) {
+    float* m = mat->m;
+    m[0] = 1.0f;  m[1] = 0.0f;  m[2] = 0.0f;  m[3] = 0.0f;
+    m[4] = 0.0f;  m[5] = 1.0f;  m[6] = 0.0f;  m[7] = 0.0f;
+    m[8] = 0.0f;  m[9] = 0.0f;  m[10] = 1.0f; m[11] = 0.0f;
+    m[12] = 0.0f; m[13] = 0.0f; m[14] = 0.0f; m[15] = 1.0f;
+}
+
+static inline void mat4_set_orthographic(mat4* mat, float left, float right, float bottom, float top, float near, float far) {
+    float* m = mat->m;
+    float rl = right - left;
+    float tb = top - bottom;
+    float fn = far - near;
+
+    mat4_set_identity(mat);
+    m[0] = 2.0f / rl;
+    m[5] = 2.0f / tb;
+    m[10] = -2.0f / fn;
+    m[12] = -(right + left) / rl;
+    m[13] = -(top + bottom) / tb;
+    m[14] = -(far + near) / fn;
+}
+
+static inline void mat4_translate(mat4* mat, float x, float y, float z) {
+    float* m = mat->m;
+    m[12] += m[0] * x + m[4] * y + m[8] * z;
+    m[13] += m[1] * x + m[5] * y + m[9] * z;
+    m[14] += m[2] * x + m[6] * y + m[10] * z;
+    m[15] += m[3] * x + m[7] * y + m[11] * z;
+}
+
+static inline void mat4_multiply(mat4* result, const mat4* a, const mat4* b) {
+    float* r = result->m;
+    const float* am = a->m;
+    const float* bm = b->m;
+
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 4; j++) {
+            r[i * 4 + j] = 0;
+            for (int k = 0; k < 4; k++) {
+                r[i * 4 + j] += am[i * 4 + k] * bm[k * 4 + j];
+            }
+        }
+    }
+}
+
+// C++ style API (used by PS5 UI code)
+static inline mat4 mat4_ortho(float left, float right, float bottom, float top, float near, float far) {
+    mat4 result;
+    mat4_set_orthographic(&result, left, right, bottom, top, near, far);
+    return result;
+}
+
+static inline mat4 mat4_identity() {
+    mat4 result;
+    mat4_set_identity(&result);
+    return result;
+}
+
+static inline mat4 mat4_translate_new(float x, float y, float z) {
+    mat4 result = mat4_identity();
+    mat4_translate(&result, x, y, z);
+    return result;
+}
+
+static inline mat4 mat4_mul(const mat4& a, const mat4& b) {
+    mat4 result;
+    mat4_multiply(&result, &a, &b);
+    return result;
+}
+
+// Forward declaration for BuildProgram (defined in shader_common.cpp)
+GLuint BuildProgram(const char* vShader, const char* fShader, int vs_size, int fs_size);
+
+// ORBIS_CreateProgram wrapper for PS5 UI code (uses BuildProgram from shader_common.cpp)
+static inline GLuint ORBIS_CreateProgram(const char* vShader, const char* fShader) {
+    return BuildProgram(vShader, fShader, (int)strlen(vShader), (int)strlen(fShader));
+}
 
 
 typedef enum vbo_status
