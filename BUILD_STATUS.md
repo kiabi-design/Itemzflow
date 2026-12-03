@@ -84,20 +84,28 @@ OrbisPadConfig, ScePadData, scePadRead, atomic_bool
 
 ## Где остановились (Current State)
 
-Последний коммит: **9a696af** - "Fix build issues"
-- Запущена новая сборка GitHub Actions: **Run #47083880278** (in progress)
+Последний коммит: **5e6d2f8** - "Fix PS5 UI headers and function declarations"
+- Запущена новая сборка GitHub Actions (автоматически после push)
 - Исправлены: sys/_types.h include, отсутствующие source файлы, toolchain PATH
+- **Новое исправление (commit 5e6d2f8)**: Duplicate symbol errors при линковке
+  - Проблема: ps5_ui.cpp включал .cpp файлы напрямую (`#include "GLES2_ps5_background.cpp"`), что вызывало дублирование символов при линковке (функции компилировались дважды: в отдельных .o файлах и в ps5_ui.o)
+  - Решение: Созданы правильные заголовочные файлы (GLES2_ps5_background.h, GLES2_ps5_tiles.h), добавлены декларации функций в defines.h, изменены include в ps5_ui.cpp на заголовочные файлы
 
 ## Следующие шаги (Next Steps)
 
-1. **Дождаться завершения текущей сборки** (Run #47083880278)
+1. **Дождаться завершения новой сборки** (после push 5e6d2f8)
 2. **Если сборка пройдет**: Проверить артефакты (ELF, SELF, PKG)
 3. **Если будут новые ошибки**:
    - Проверить логи компиляции на undefined references (linker errors)
    - Возможно понадобятся дополнительные stub функции для PS4 SDK
    - Проверить линковку с PS4 системными библиотеками (-lScePad_stub и т.д.)
+   - Проверить конфликт с -lfreetype-gl (stub vs toolchain library)
 4. **После успешной сборки**: Протестировать на реальном PS4 / эмуляторе
 5. **Опционально**: Добавить release workflow для автоматического создания релизов
+6. **Известные runtime issues (не блокируют сборку)**:
+   - Процедурные иконки не рендерятся (TODO в GLES2_PS5Tiles_Render)
+   - Pill buttons и button prompts не интегрированы в рендеринг
+   - Модальные окна поиска/настроек не рендерятся (заглушки)
 
 ## Архитектура решения
 
