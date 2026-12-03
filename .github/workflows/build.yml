@@ -49,9 +49,10 @@ jobs:
             ccache \
             patchelf
 
-          # Clone PS4SDK at known working commit
+          # Clone PS4SDK using actions/checkout for authentication
+          # This is done inline to avoid extra step
           cd /tmp
-          git clone --depth 1 --branch main https://github.com/PS4SDK/PS4SDK.git
+          git clone --depth 1 --branch main https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/PS4SDK/PS4SDK.git
           cd PS4SDK
 
           # Build and install ORBISDEV
@@ -65,6 +66,8 @@ jobs:
           ls /opt/orbisdev/usr/include/orbis/
 
         shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # Cache ccache
       - name: Cache ccache
@@ -197,7 +200,7 @@ jobs:
             bear
 
           cd /tmp
-          git clone --depth 1 --branch main https://github.com/PS4SDK/PS4SDK.git
+          git clone --depth 1 --branch main https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/PS4SDK/PS4SDK.git
           cd PS4SDK
           mkdir -p build && cd build
           cmake .. -DCMAKE_INSTALL_PREFIX=/opt/orbisdev -GNinja
@@ -205,6 +208,8 @@ jobs:
           sudo ninja install
 
       - name: Setup environment
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "ORBISDEV=/opt/orbisdev" >> $GITHUB_ENV
           echo "/opt/orbisdev/bin" >> $GITHUB_PATH
@@ -250,7 +255,7 @@ jobs:
             patchelf
 
           cd /tmp
-          git clone --depth 1 --branch main https://github.com/PS4SDK/PS4SDK.git
+          git clone --depth 1 --branch main https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/PS4SDK/PS4SDK.git
           cd PS4SDK
           mkdir -p build && cd build
           cmake .. -DCMAKE_INSTALL_PREFIX=/opt/orbisdev -GNinja
@@ -258,6 +263,8 @@ jobs:
           sudo ninja install
 
       - name: Setup environment
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "ORBISDEV=/opt/orbisdev" >> $GITHUB_ENV
           echo "/opt/orbisdev/bin" >> $GITHUB_PATH
