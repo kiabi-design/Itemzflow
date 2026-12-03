@@ -185,9 +185,9 @@ static void render_ani(NOTIFI::NOTI_LEVELS level, int text_num, int type_num )
     glBlendFunc    ( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
     {
         glUniform1i       ( glGetUniformLocation( program, "texture" ),    0 );
-        glUniformMatrix4fv( glGetUniformLocation( program, "model" ),      1, 0, model_ani.data);
-        glUniformMatrix4fv( glGetUniformLocation( program, "view" ),       1, 0, view_ani.data);
-        glUniformMatrix4fv( glGetUniformLocation( program, "projection" ), 1, 0, projection_ani.data);
+        glUniformMatrix4fv( glGetUniformLocation( program, "model" ),      1, 0, model_ani.data());
+        glUniformMatrix4fv( glGetUniformLocation( program, "view" ),       1, 0, view_ani.data());
+        glUniformMatrix4fv( glGetUniformLocation( program, "projection" ), 1, 0, projection_ani.data());
         glUniform4f       ( glGetUniformLocation( program, "meta"), 
                 ani->t_now,
                 ani->status /10., // we use float on SL, switching fx state

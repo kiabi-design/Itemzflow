@@ -50,9 +50,9 @@ void ftgl_render_vbo( vertex_buffer_t *vbo, vec3 *offset )
     glDisable      ( GL_CULL_FACE );
     {
         glUniform1i       ( glGetUniformLocation( shader, "texture" ),    0 );
-        glUniformMatrix4fv( glGetUniformLocation( shader, "model" ),      1, 0, model.data);
-        glUniformMatrix4fv( glGetUniformLocation( shader, "view" ),       1, 0, view.data);
-        glUniformMatrix4fv( glGetUniformLocation( shader, "projection" ), 1, 0, projection.data);
+        glUniformMatrix4fv( glGetUniformLocation( shader, "model" ),      1, 0, model.data());
+        glUniformMatrix4fv( glGetUniformLocation( shader, "view" ),       1, 0, view.data());
+        glUniformMatrix4fv( glGetUniformLocation( shader, "projection" ), 1, 0, projection.data());
         /* draw whole VBO item array */
         vertex_buffer_render( vbo, GL_TRIANGLES );
     }

@@ -1897,8 +1897,8 @@ void GLES2_render_list(view_t v)
             }
 
 
-            fm_lp.vbo.clear();
-            fm_rp.vbo.clear();
+            if (fm_lp.vbo) fm_lp.vbo->clear();
+            if (fm_rp.vbo) fm_rp.vbo->clear();
             fm_lp.item_d.clear(), fm_rp.item_d.clear();
             fm_rp.fs_is_active = fm_lp.fs_is_active = fm_lp.is_shown = fm_rp.is_shown = fm_lp.is_active = fm_rp.is_active = false;
             //active_p = fs_ret.last_layout;
@@ -1963,9 +1963,9 @@ void pixelshader_render()
         glUniform2f(glGetUniformLocation(curr_Program, "mouse"), p1_pos.x, p1_pos.y);
         glUniform1f(glGetUniformLocation(curr_Program, "time"), u_t); // notify shader about elapsed time
         // ft-gl style: MVP
-        glUniformMatrix4fv(glGetUniformLocation(curr_Program, "model"), 1, 0, model_menu.data);
-        glUniformMatrix4fv(glGetUniformLocation(curr_Program, "view"), 1, 0, view_menu.data);
-        glUniformMatrix4fv(glGetUniformLocation(curr_Program, "projection"), 1, 0, projection_menu.data);
+        glUniformMatrix4fv(glGetUniformLocation(curr_Program, "model"), 1, 0, model_menu.data());
+        glUniformMatrix4fv(glGetUniformLocation(curr_Program, "view"), 1, 0, view_menu.data());
+        glUniformMatrix4fv(glGetUniformLocation(curr_Program, "projection"), 1, 0, projection_menu.data());
 
         //vertex_buffer_render2(rects_buffer, GL_TRIANGLES);
         rects_buffer.render(GL_TRIANGLES);

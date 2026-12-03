@@ -202,9 +202,9 @@ void text_gl_extra( vertex_buffer_t* buffer,int num, GLuint texture, int idx, ve
     glBindTexture(GL_TEXTURE_2D, texture);
     {
         glUniform1i(glGetUniformLocation(sh_prog, "texture"), num);
-        glUniformMatrix4fv(glGetUniformLocation(sh_prog, "model"), 1, 0, model_main.data);
-        glUniformMatrix4fv(glGetUniformLocation(sh_prog, "view"), 1, 0, view_main.data);
-        glUniformMatrix4fv(glGetUniformLocation(sh_prog, "projection"), 1, 0, projection_main.data);
+        glUniformMatrix4fv(glGetUniformLocation(sh_prog, "model"), 1, 0, model_main.data());
+        glUniformMatrix4fv(glGetUniformLocation(sh_prog, "view"), 1, 0, view_main.data());
+        glUniformMatrix4fv(glGetUniformLocation(sh_prog, "projection"), 1, 0, projection_main.data());
 
         glUniform4f(glGetUniformLocation(sh_prog, "Color"), col.r, col.g, col.b, col.a);
 
@@ -3475,9 +3475,9 @@ void DrawScene_4(void)
 
             /* don't USE */ // glEnable( GL_DEPTH_TEST );
             {
-                glUniformMatrix4fv(glGetUniformLocation(sh_prog1, "model"), 1, 0, model_main.data);
-                glUniformMatrix4fv(glGetUniformLocation(sh_prog1, "view"), 1, 0, view_main.data);
-                glUniformMatrix4fv(glGetUniformLocation(sh_prog1, "projection"), 1, 0, projection_main.data);
+                glUniformMatrix4fv(glGetUniformLocation(sh_prog1, "model"), 1, 0, model_main.data());
+                glUniformMatrix4fv(glGetUniformLocation(sh_prog1, "view"), 1, 0, view_main.data());
+                glUniformMatrix4fv(glGetUniformLocation(sh_prog1, "projection"), 1, 0, projection_main.data());
                 glUniform4f(glGetUniformLocation(sh_prog1, "Color"), colo.r, colo.g, colo.b, colo.a);
             }
             cover_o.render(GL_TRIANGLES);
@@ -3623,7 +3623,7 @@ void DrawScene_4(void)
 
             // draw objects
             glUseProgram(sh_prog1);
-            glUniformMatrix4fv(glGetUniformLocation(sh_prog1, "model"), 1, 0, model_main.data);
+            glUniformMatrix4fv(glGetUniformLocation(sh_prog1, "model"), 1, 0, model_main.data());
             glUniform4f(glGetUniformLocation(sh_prog1, "Color"), .3, .3, .3, .1 * colo.a);
             cover_o.render(GL_TRIANGLES);
 
