@@ -84,16 +84,20 @@ OrbisPadConfig, ScePadData, scePadRead, atomic_bool
 
 ## Где остановились (Current State)
 
-Последний коммит: **5e6d2f8** - "Fix PS5 UI headers and function declarations"
+Последний коммит: **347254a** - "Fix Makefile: use correct toolchain path for make_fself.py and pkgTool"
 - Запущена новая сборка GitHub Actions (автоматически после push)
 - Исправлены: sys/_types.h include, отсутствующие source файлы, toolchain PATH
-- **Новое исправление (commit 5e6d2f8)**: Duplicate symbol errors при линковке
-  - Проблема: ps5_ui.cpp включал .cpp файлы напрямую (`#include "GLES2_ps5_background.cpp"`), что вызывало дублирование символов при линковке (функции компилировались дважды: в отдельных .o файлах и в ps5_ui.o)
+- **Исправление 1 (commit 5e6d2f8)**: Duplicate symbol errors при линковке
+  - Проблема: ps5_ui.cpp включал .cpp файлы напрямую (`#include "GLES2_ps5_background.cpp"`), что вызывало дублирование символов при линковке
   - Решение: Созданы правильные заголовочные файлы (GLES2_ps5_background.h, GLES2_ps5_tiles.h), добавлены декларации функций в defines.h, изменены include в ps5_ui.cpp на заголовочные файлы
+- **Исправление 2 (commit 759d05b)**: Workflow не ловил ошибки make из-за отсутствия `set -o pipefail`
+  - Добавлен `set -o pipefail` в build, lint и test-build jobs
+- **Исправление 3 (commit 347254a)**: Makefile использует неправильный путь к toolchain инструментам
+  - `$(ORBISDEV)/bin/make_fself.py` и `$(ORBISDEV)/bin/pkgTool` изменены на `$(ORBISDEV)/linux/bin/...`
 
 ## Следующие шаги (Next Steps)
 
-1. **Дождаться завершения новой сборки** (после push 5e6d2f8)
+1. **Дождаться завершения новой сборки** (после push 347254a)
 2. **Если сборка пройдет**: Проверить артефакты (ELF, SELF, PKG)
 3. **Если будут новые ошибки**:
    - Проверить логи компиляции на undefined references (linker errors)
