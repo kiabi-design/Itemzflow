@@ -1,56 +1,32 @@
 #pragma once
+#include "thread_safe_vector.h"
 #include "GLES2_common.h"
 #include "log.h"
 #include <csignal>
-#include <freetype-gl.h> // links against libfreetype-gl
+#include "freetype-gl.h" // links against libfreetype-gl
 #include <fstream>
 #include <iostream>
-#include <math.h>
 #include <memory>
 #include <mutex>
 #include <string>
 #include <unordered_set>
 #include <vector>
 
+// Forward declarations for types from GLES2_common.h
+struct item_t;
+struct vertex_buffer_t;
+
+// text_gl_extra is defined in feature_classes.cpp
 void text_gl_extra(vertex_buffer_t *buffer, int num, GLuint texture, int idx,
                    vec4 col, GLuint sh_prog);
 
 class Favorites {
 public:
-  void addFavorite(const std::string &game) { favorites_.insert(game); }
-
-  void removeFavorite(const std::string &tid) { favorites_.erase(tid); }
-
-  bool isFavorite(const item_t &game)
-      const { // THIS FUNCTION IS NOT USED AFTER LOADING THE INI GAMES LIST
-    return favorites_.find(game.info.id) != favorites_.end();
-  }
-
-  bool saveToFile(const std::string &filename) const {
-    std::ofstream file(filename);
-    if (!file) {
-      log_error("Error writing file: %s", filename.c_str());
-      return false;
-    }
-    for (const auto &game_name : favorites_) {
-      file << game_name << std::endl;
-    }
-    return true;
-  }
-
-  bool loadFromFile(const std::string &filename) {
-    std::ifstream file(filename);
-    if (!file) {
-      log_error("Error opening file for reading: %s", filename.c_str());
-      return false;
-    }
-    favorites_.clear();
-    std::string line;
-    while (std::getline(file, line)) {
-      favorites_.insert(line);
-    }
-    return true;
-  }
+  void addFavorite(const std::string &game);
+  void removeFavorite(const std::string &tid);
+  bool isFavorite(const item_t &game) const;
+  bool saveToFile(const std::string &filename) const;
+  bool loadFromFile(const std::string &filename);
 
 private:
   std::unordered_set<std::string> favorites_;
@@ -58,15 +34,8 @@ private:
 
 class SafeString {
 public:
-  void set(const std::string &value) {
-    std::lock_guard<std::mutex> lock(mutex_);
-    value_ = value;
-  }
-
-  std::string get() const {
-    std::lock_guard<std::mutex> lock(mutex_);
-    return value_;
-  }
+  void set(const std::string &value);
+  std::string get() const;
 
 private:
   mutable std::mutex mutex_;
@@ -369,136 +338,6 @@ public:
   }
 };
 
-template <typename T> class ThreadSafeVector {
-private:
-  std::vector<T> data;
-  mutable std::mutex mtx;
-
-public:
-  ThreadSafeVector() = default;
-  ThreadSafeVector(size_t n) {
-    std::lock_guard<std::mutex> lock(mtx);
-    data.resize(n);
-  }
-  void push_back(const T &value) {
-    std::lock_guard<std::mutex> lock(mtx);
-    data.push_back(value);
-  }
-
-  bool empty() const {
-    std::lock_guard<std::mutex> lock(mtx);
-    return data.empty();
-  }
-
-  T &operator[](size_t i) {
-    static T default_value;
-    std::lock_guard<std::mutex> lock(mtx);
-    if (data.empty() || i >= data.size() || i < 0) {
-      log_error("ThreadSafeVector: Out of bounds");
-      return default_value; // Return the default value if the index is out of
-                            // bounds
-    }
-    //log_info("ThreadSafeVector: %i, size %i", i, data.size());
-    return data.at(i);
-  }
-
-  const T &operator[](size_t i) const {
-    static T default_value;
-    std::lock_guard<std::mutex> lock(mtx);
-    if (data.empty() || i >= data.size() || i < 0) {
-      log_error("ThreadSafeVector: Out of bounds");
-      return default_value; // Return the default value if the index is out of
-                            // bounds
-    }
-    return data.at(i);
-  }
-
-  size_t size() const {
-    std::lock_guard<std::mutex> lock(mtx);
-    return data.size();
-  }
-
-  ThreadSafeVector(const ThreadSafeVector &other) {
-    std::lock_guard<std::mutex> lock_other(other.mtx);
-    data = other.data;
-  }
-
-  ThreadSafeVector &operator=(const ThreadSafeVector &other) {
-    if (&other == this) {
-      return *this;
-    }
-
-    std::unique_lock<std::mutex> lock(mtx, std::defer_lock);
-    std::unique_lock<std::mutex> lock_other(other.mtx, std::defer_lock);
-    std::lock(lock, lock_other);
-    data = other.data;
-
-    return *this;
-  }
-  operator std::vector<T>() const {
-    std::lock_guard<std::mutex> lock(mtx);
-    return data;
-  }
-
-  ThreadSafeVector &operator=(const std::vector<T> &other) {
-    std::lock_guard<std::mutex> lock(mtx);
-    data = other;
-    return *this;
-  }
-
-  typename std::vector<T>::iterator begin() {
-    std::lock_guard<std::mutex> lock(mtx);
-    return data.begin();
-  }
-
-  typename std::vector<T>::iterator end() {
-    std::lock_guard<std::mutex> lock(mtx);
-    return data.end();
-  }
-
-  typename std::vector<T>::const_iterator begin() const {
-    std::lock_guard<std::mutex> lock(mtx);
-    return data.begin();
-  }
-
-  typename std::vector<T>::const_iterator end() const {
-    std::lock_guard<std::mutex> lock(mtx);
-    return data.end();
-  }
-
-  T &at(size_t i) {
-    static T default_value;
-    std::lock_guard<std::mutex> lock(mtx);
-    if (data.size() < i) {
-      log_error("ThreadSafeVector: Out of bounds");
-      return default_value; // Return the default value if the index is out of
-                            // bounds
-    }
-    return data.at(i);
-  }
-
-  const T &at(size_t i) const {
-    static T default_value;
-    std::lock_guard<std::mutex> lock(mtx);
-    if (data.size() < i) {
-      log_error("ThreadSafeVector: Out of bounds");
-      return default_value; // Return the default value if the index is out of
-                            // bounds
-    }
-    return data.at(i);
-  }
-
-  void resize(size_t new_size) {
-    // log_info("resize to %i", new_size);
-    std::lock_guard<std::mutex> lock(mtx);
-    data.resize(new_size);
-  }
-
-  void clear() {
-    std::lock_guard<std::mutex> lock(mtx);
-    data.clear();
-  }
-};
 
 class Timer {
 public:

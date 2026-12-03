@@ -246,7 +246,7 @@ struct item_t {
     ItemFlags flags;
 };
 
-#include "feature_classes.hpp"
+#include "thread_safe_vector.h"
 
 struct layout_t
 {
