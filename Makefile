@@ -77,6 +77,7 @@ SourceFiles = source/main.cpp \
               source/GLES2_ps5_tiles.cpp \
               source/ps5_icons.cpp \
               source/ps5_ui.cpp \
+              source/freetype_gl_stub.cpp \
               source/demo-font.cpp \
               source/http.cpp \
               source/ini.cpp \
