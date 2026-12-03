@@ -12,13 +12,14 @@
 #include <orbisNfs.h>
 #endif
 
-#include "GLES2_common.h"
+// Forward declaration to break circular include with GLES2_common.h
+struct layout_t;
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
 #include <stdbool.h>
-#include <utils.h>
 #include <unistd.h>
 #include <stdarg.h>
 #include <sys/stat.h>
@@ -26,6 +27,9 @@
 #include <math.h>
 #include <time.h>
 #include "log.h"
+
+// Need freetype-gl for vec4, vec3 types used in function declarations
+#include "freetype-gl.h"
 
 #define ITEMZFLOW_TID "ITEM00001"
 #define GL_NULL 0

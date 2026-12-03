@@ -4,15 +4,18 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdint.h>
-#include <freetype-gl.h>
-#include <defines.h>
+#include <string.h>
 #include <memory>
 #include <string>
+#include <atomic>
 
 // Forward declaration for ItemExtraData (defined in item_extra_data.h)
 // This avoids including <unordered_map> in this header which pulls in <cmath>
 // and causes conflicts with OpenOrbis toolchain's math.h
 struct ItemExtraData;
+
+// Forward declaration for layout_t (defined below, used in defines.h)
+struct layout_t;
 
 // Required for STBIImageDeleter and AppIcon::ImageData::load
 #include "stb_image.h"
@@ -24,6 +27,9 @@ struct ItemExtraData;
 #else
 #include <GLES2/gl2.h>
 #endif
+
+// freetype-gl (local header, use quotes)
+#include "freetype-gl.h"
 
 // ============================================================================
 // Matrix math (mat4) - compatible with original codebase C-style API
@@ -106,6 +112,13 @@ static inline mat4 mat4_mul(const mat4& a, const mat4& b) {
     return result;
 }
 
+
+// Forward declaration for VertexBuffer (defined in feature_classes.hpp)
+// Needed before layout_t uses it, avoids circular include with feature_classes.hpp
+class VertexBuffer;
+
+// Custom deleter for VertexBuffer unique_ptr (defined in feature_classes.cpp)
+void vertex_buffer_delete_unique(VertexBuffer* ptr);
 
 typedef enum vbo_status
 {
@@ -266,13 +279,14 @@ struct layout_t
     //vec4 f_rect;    // field rectangle array
     // each layout will hold its ft-gl vertex buffer object
     //vertex_buffer_t* vbo = NULL;
-    VertexBuffer vbo;
+    std::unique_ptr<VertexBuffer, void(*)(VertexBuffer*)> vbo;
     vbo_status   vbo_s;
     bool is_shown, is_active, fs_is_active;
     std::recursive_mutex mtx;
 
     layout_t() : retries(0), item_c(0), curr_item(0), f_size(0), f_sele(0),
-             vbo_s(EMPTY), is_shown(false), is_active(false), fs_is_active(false)
+             vbo_s(EMPTY), is_shown(false), is_active(false), fs_is_active(false),
+             vbo(nullptr, vertex_buffer_delete_unique)
     {
         bound_box = {0, 0, 0, 0};
         fieldsize = {0, 0};

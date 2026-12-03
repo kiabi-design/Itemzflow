@@ -93,6 +93,7 @@ SourceFiles = source/main.cpp \
               source/sql.cpp \
               source/utils.cpp \
               source/zip.cpp \
+              source/feature_classes.cpp \
               source/asm.s
 
 # Object files

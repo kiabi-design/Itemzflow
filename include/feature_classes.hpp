@@ -1,16 +1,11 @@
 #pragma once
-#include "thread_safe_vector.h"
 #include "GLES2_common.h"
 #include "log.h"
-#include <csignal>
-#include "freetype-gl.h" // links against libfreetype-gl
-#include <fstream>
-#include <iostream>
+#include <cmath>
 #include <memory>
 #include <mutex>
 #include <string>
 #include <unordered_set>
-#include <vector>
 
 // Forward declarations for types from GLES2_common.h
 struct item_t;
@@ -129,7 +124,7 @@ public:
 
     // log_info("message: %s", text.c_str());
     size_t i;
-    float r = color.r, g = color.g, b = color.b, a = color.a;
+    float r = color.x, g = color.y, b = color.z, a = color.w;
 
     for (i = 0; i < text.length(); ++i) {
       texture_glyph_t *glyph =
@@ -204,19 +199,19 @@ public:
     v3f2f4f_t vtx[4];
 
     vtx[0].position = (xyz){(v + 0)->x, (v + 0)->y, (v + 0)->z};
-    vtx[0].color = (rgba){c[0].r, c[0].g, c[0].b, c[0].a};
+    vtx[0].color = (rgba){c[0].x, c[0].y, c[0].z, c[0].w};
     vtx[0].tex_uv = (st){s1, t0};
 
     vtx[1].position = (xyz){(v + 1)->x, (v + 1)->y, (v + 1)->z};
-    vtx[1].color = (rgba){c[1].r, c[1].g, c[1].b, c[1].a};
+    vtx[1].color = (rgba){c[1].x, c[1].y, c[1].z, c[1].w};
     vtx[1].tex_uv = (st){s0, t0};
 
     vtx[2].position = (xyz){(v + 2)->x, (v + 2)->y, (v + 2)->z};
-    vtx[2].color = (rgba){c[2].r, c[2].g, c[2].b, c[2].a};
+    vtx[2].color = (rgba){c[2].x, c[2].y, c[2].z, c[2].w};
     vtx[2].tex_uv = (st){s0, t1};
 
     vtx[3].position = (xyz){(v + 3)->x, (v + 3)->y, (v + 3)->z};
-    vtx[3].color = (rgba){c[3].r, c[3].g, c[3].b, c[3].a};
+    vtx[3].color = (rgba){c[3].x, c[3].y, c[3].z, c[3].w};
     vtx[3].tex_uv = (st){s1, t1};
 
     vertex_buffer_push_back(buffer.get(), vtx, 4, idx, 6);

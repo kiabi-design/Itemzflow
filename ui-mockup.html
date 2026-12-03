@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Itemzflow PS5 Fork — Current UI Mockup</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0d0d0d;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .header {
+      padding: 24px 32px;
+      border-bottom: 1px solid #2a2a2a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header h1 {
+      font-size: 28px;
+      font-weight: 300;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #fff 0%, #8a8a8a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header .version { color: #666; font-size: 13px; font-family: monospace; }
+    .main {
+      flex: 1;
+      display: flex;
+      padding: 32px;
+      gap: 48px;
+      overflow: hidden;
+    }
+    /* Sidebar - game list */
+    .sidebar {
+      width: 380px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #141414 0%, #0d0d0d 100%);
+      border: 1px solid #222;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid #2a2a2a;
+      font-size: 14px;
+      font-weight: 500;
+      color: #aaa;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .game-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+    .game-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      border: 1px solid transparent;
+    }
+    .game-item:hover, .game-item.selected {
+      background: #1e1e1e;
+      border-color: #333;
+    }
+    .game-item.selected {
+      border-color: #00d9a5;
+      box-shadow: inset 2px 0 0 #00d9a5;
+    }
+    .game-cover {
+      width: 64px;
+      height: 90px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+      border: 1px solid #2a2a2a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: #444;
+      flex-shrink: 0;
+      /* Procedural placeholder - no actual image loading */
+    }
+    .game-cover::before { content: "■"; }
+    .game-info { flex: 1; min-width: 0; }
+    .game-title {
+      font-size: 15px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .game-id {
+      font-size: 11px;
+      color: #666;
+      font-family: monospace;
+      margin-top: 2px;
+    }
+    .game-fav {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #555;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .game-fav.active { border-color: #ff6b6b; color: #ff6b6b; }
+
+    /* Main content area - game detail */
+    .detail {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .detail-cover {
+      width: 240px;
+      height: 338px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1a1a1a 0%, #252525 100%);
+      border: 1px solid #2a2a2a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      color: #333;
+      align-self: flex-start;
+    }
+    .detail-cover::before { content: "▲"; }
+    .detail-info {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .detail-title {
+      font-size: 36px;
+      font-weight: 300;
+      letter-spacing: -0.5px;
+    }
+    .detail-meta {
+      display: flex;
+      gap: 24px;
+      color: #888;
+      font-size: 14px;
+    }
+    .detail-desc {
+      color: #aaa;
+      line-height: 1.6;
+      max-width: 600px;
+    }
+    .pill-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 28px;
+      border-radius: 999px;
+      background: #1e1e1e;
+      border: 1px solid #333;
+      color: #ddd;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill-btn:hover { background: #2a2a2a; border-color: #444; }
+    .pill-btn.primary { background: #00d9a5; border-color: #00d9a5; color: #0d0d0d; }
+    .pill-btn.primary:hover { background: #00e8b0; }
+    .pill-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Status bar */
+    .status {
+      padding: 12px 32px;
+      border-top: 1px solid #222;
+      display: flex;
+      justify-content: space-between;
+      color: #666;
+      font-size: 12px;
+      font-family: monospace;
+    }
+
+    /* Animation: subtle pulse on selected */
+    @keyframes pulse {
+      0%, 100% { box-shadow: inset 2px 0 0 #00d9a5; }
+      50% { box-shadow: inset 2px 0 0 #00d9a5, 0 0 20px rgba(0,217,165,0.15); }
+    }
+    .game-item.selected { animation: pulse 2.5s ease-in-out infinite; }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #444; }
+
+    .note {
+      padding: 16px 32px;
+      background: #1a1a1a;
+      border-top: 1px solid #2a2a2a;
+      color: #777;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .note strong { color: #aaa; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1>Itemzflow PS5 Fork</h1>
+    <span class="version">v0.0.1-dev · procedural UI mockup</span>
+  </header>
+
+  <main class="main">
+    <aside class="sidebar">
+      <div class="sidebar-header">Игры (INI список)</div>
+      <nav class="game-list" id="gameList"></nav>
+    </aside>
+
+    <section class="detail">
+      <div class="detail-cover" id="detailCover"></div>
+      <div class="detail-info">
+        <h2 class="detail-title" id="detailTitle">Выберите игру</h2>
+        <div class="detail-meta" id="detailMeta"></div>
+        <p class="detail-desc" id="detailDesc">Навигация: ↑/↓ или клик. Enter — запуск.</p>
+        <div class="pill-buttons">
+          <button class="pill-btn primary" id="btnLaunch" disabled>▶ Запустить</button>
+          <button class="pill-btn" id="btnFav">♡ В избранное</button>
+          <button class="pill-btn" id="btnSettings">⚙ Настройки</button>
+          <button class="pill-btn" id="btnSearch">🔍 Поиск</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="status">
+    <span>OpenGL ES 2.0 · freetype-gl · orbisGl</span>
+    <span>Vector rendering only · No assets loaded</span>
+  </footer>
+
+  <div class="note">
+    <strong>Что это:</strong> визуализация текущего кода (GLES2_rects.cpp, GLES2_menu.cpp, GLES2_fonts.cpp, shaders.h).
+    <br><strong>Что работает в коде:</strong> векторные прямоугольники со скруглёнками (vbo_from_rect), векторный текст (freetype-gl), базовые анимации (fx_entry_t), список игр из INI.
+    <br><strong>Чего НЕТ (placeholder'ы выше):</strong> загрузка PNG/JPG каверов (нет stb_image/png интеграции), pill-кнопки не подключены к меню, модалки поиска/настроек — только классы без рендера, фон/волны/блум, темизация, звук.
+  </div>
+
+  <script>
+    // Mock game data from INI structure (item_t)
+    const games = [
+      { id: "CUSA00001", title: "Bloodborne", titleId: "CUSA00001", fav: true },
+      { id: "CUSA00002", title: "God of War", titleId: "CUSA00002", fav: false },
+      { id: "CUSA00003", title: "Horizon Zero Dawn", titleId: "CUSA00003", fav: true },
+      { id: "CUSA00004", title: "Spider-Man", titleId: "CUSA00004", fav: false },
+      { id: "CUSA00005", title: "The Last of Us Part II", titleId: "CUSA00005", fav: true },
+      { id: "CUSA00006", title: "Ghost of Tsushima", titleId: "CUSA00006", fav: false },
+      { id: "CUSA00007", title: "Days Gone", titleId: "CUSA00007", fav: false },
+      { id: "CUSA00008", title: "Death Stranding", titleId: "CUSA00008", fav: true },
+    ];
+
+    const listEl = document.getElementById('gameList');
+    let selectedIdx = 0;
+
+    function renderList() {
+      listEl.innerHTML = '';
+      games.forEach((g, i) => {
+        const el = document.createElement('div');
+        el.className = 'game-item' + (i === selectedIdx ? ' selected' : '');
+        el.innerHTML = `
+          <div class="game-cover" title="${g.title}"></div>
+          <div class="game-info">
+            <div class="game-title">${g.title}</div>
+            <div class="game-id">${g.titleId}</div>
+          </div>
+          <div class="game-fav${g.fav ? ' active' : ''}">${g.fav ? '★' : ''}</div>
+        `;
+        el.addEventListener('click', () => select(i));
+        listEl.appendChild(el);
+      });
+      updateDetail();
+    }
+
+    function select(i) {
+      selectedIdx = i;
+      renderList();
+    }
+
+    function updateDetail() {
+      const g = games[selectedIdx];
+      document.getElementById('detailTitle').textContent = g.title;
+      document.getElementById('detailMeta').innerHTML = `
+        <span>Title ID: ${g.titleId}</span>
+        <span>${g.fav ? '★ В избранном' : '☆ Не в избранном'}</span>
+      `;
+      document.getElementById('detailDesc').textContent =
+        `Процедурный рендер: прямоугольник (vbo_from_rect) + векторный текст (freetype-gl).
+         Кавер — заглушка (нет загрузки PNG). Анимация выбора — fx_entry_t интерполяция.`;
+      document.getElementById('btnLaunch').disabled = false;
+      document.getElementById('btnFav').textContent = g.fav ? '♡ Убрать из избранного' : '♡ В избранное';
+    }
+
+    // Keyboard navigation (mimics PS4 d-pad)
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowUp') { e.preventDefault(); select((selectedIdx - 1 + games.length) % games.length); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); select((selectedIdx + 1) % games.length); }
+      if (e.key === 'Enter') { alert(`Запуск: ${games[selectedIdx].title} (${games[selectedIdx].titleId})`); }
+    });
+
+    renderList();
+  </script>
+</body>
+</html>

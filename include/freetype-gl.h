@@ -20,9 +20,17 @@ typedef struct { int x, y, z, w; } ivec4;
 // Vertex buffer opaque type
 typedef struct vertex_buffer_t vertex_buffer_t;
 
-// Font rendering opaque types
+// Font rendering types
 typedef struct texture_font_t texture_font_t;
-typedef struct texture_glyph_t texture_glyph_t;
+
+typedef struct texture_glyph_t {
+    int offset_x;
+    int offset_y;
+    int width;
+    int height;
+    float s0, t0, s1, t1;
+    float advance_x;
+} texture_glyph_t;
 
 // Vertex buffer functions
 vertex_buffer_t* vertex_buffer_new(const char* format);

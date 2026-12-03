@@ -62,3 +62,8 @@ void text_gl_extra(vertex_buffer_t *buffer, int num, GLuint texture, int idx,
                    vec4 col, GLuint sh_prog) {
     // Empty implementation - moved from feature_classes.hpp
 }
+
+// Custom deleter for VertexBuffer unique_ptr (forward declared in GLES2_common.h)
+void vertex_buffer_delete_unique(VertexBuffer* ptr) {
+    delete ptr;
+}
