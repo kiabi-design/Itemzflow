@@ -53,7 +53,7 @@ jobs:
           # This is done inline to avoid extra step
           cd /tmp
           git clone --depth 1 --branch master https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/ps4dev/ps4sdk.git
-          cd PS4SDK
+          cd ps4sdk
 
           # Build and install ORBISDEV
           mkdir -p build && cd build
@@ -201,7 +201,7 @@ jobs:
 
           cd /tmp
           git clone --depth 1 --branch master https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/ps4dev/ps4sdk.git
-          cd PS4SDK
+          cd ps4sdk
           mkdir -p build && cd build
           cmake .. -DCMAKE_INSTALL_PREFIX=/opt/orbisdev -GNinja
           ninja
@@ -256,7 +256,7 @@ jobs:
 
           cd /tmp
           git clone --depth 1 --branch master https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/ps4dev/ps4sdk.git
-          cd PS4SDK
+          cd ps4sdk
           mkdir -p build && cd build
           cmake .. -DCMAKE_INSTALL_PREFIX=/opt/orbisdev -GNinja
           ninja
