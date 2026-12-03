@@ -6,6 +6,18 @@
 #include <stdint.h>
 #include <freetype-gl.h>
 #include <defines.h>
+
+/*
+ * OpenOrbis toolchain workaround: The toolchain's math.h declares conflicting
+ * static inline signbit(float), signbit(double), signbit(long double) functions.
+ * In C this causes "conflicting declaration" errors since C doesn't support overloading.
+ * We work around this by defining signbit as a macro before <cmath> gets included
+ * via <unordered_map> or other standard headers.
+ */
+#if defined(__ORBIS__) && defined(__clang__)
+#define signbit(x) __builtin_signbit(x)
+#endif
+
 #include <unordered_map>
 #ifdef __ORBIS__
 #include <user_mem.h>
