@@ -1,0 +1,85 @@
+/*
+ * Minimal libkernel.h stub for OpenOrbis toolchain
+ * Provides kernel system call wrappers
+ */
+
+#ifndef LIBKERNEL_H
+#define LIBKERNEL_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// Kernel functions
+int sceKernelSleep(uint64_t microseconds);
+int sceKernelUsleep(uint64_t microseconds);
+int sceKernelNanosleep(const struct timespec* rqtp, struct timespec* rmtp);
+
+// Process/thread functions
+int sceKernelCreateThread(const char* name, void* entry, int priority, size_t stack_size, uint32_t flags, void* arg, int* thread_id);
+int sceKernelStartThread(int thread_id, size_t arg_size, void* arg);
+int sceKernelWaitThreadEnd(int thread_id, int* status, void* timeout);
+int sceKernelExitThread(int status);
+int sceKernelDeleteThread(int thread_id);
+
+// Mutex functions
+int sceKernelCreateMutex(const char* name, int attr, int init_val, void* options, int* mutex_id);
+int sceKernelLockMutex(int mutex_id, int count, void* timeout);
+int sceKernelUnlockMutex(int mutex_id, int count);
+int sceKernelDeleteMutex(int mutex_id);
+
+// Semaphore functions
+int sceKernelCreateSema(const char* name, int attr, int init_val, int max_val, void* options, int* sema_id);
+int sceKernelWaitSema(int sema_id, int count, void* timeout);
+int sceKernelSignalSema(int sema_id, int count);
+int sceKernelDeleteSema(int sema_id);
+
+// Event flag functions
+int sceKernelCreateEventFlag(const char* name, int attr, int init_val, void* options, int* evf_id);
+int sceKernelSetEventFlag(int evf_id, int bits);
+int sceKernelClearEventFlag(int evf_id, int bits);
+int sceKernelWaitEventFlag(int evf_id, int bits, int wait_mode, int* result, void* timeout);
+int sceKernelDeleteEventFlag(int evf_id);
+
+// Message queue functions
+int sceKernelCreateMsgPipe(const char* name, int attr, int num_msgs, size_t msg_size, void* options, int* msg_pipe_id);
+int sceKernelSendMsgPipe(int msg_pipe_id, const void* msg, size_t msg_size, int priority, void* timeout);
+int sceKernelReceiveMsgPipe(int msg_pipe_id, void* msg, size_t msg_size, void* timeout);
+int sceKernelDeleteMsgPipe(int msg_pipe_id);
+
+// Timer functions
+int sceKernelCreateTimer(const char* name, int attr, void* options, int* timer_id);
+int sceKernelSetTimer(int timer_id, uint64_t initial, uint64_t interval);
+int sceKernelStartTimer(int timer_id);
+int sceKernelStopTimer(int timer_id);
+int sceKernelDeleteTimer(int timer_id);
+
+// Module functions
+int sceKernelLoadModule(const char* path, int flags, void* options, int* module_id);
+int sceKernelStartModule(int module_id, size_t arg_size, void* arg, int* status, void* options);
+int sceKernelStopModule(int module_id, size_t arg_size, void* arg, int* status, void* options);
+int sceKernelUnloadModule(int module_id);
+
+// Memory functions
+void* sceKernelAlloc(size_t size, int alignment, int flags, void* options);
+void sceKernelFree(void* ptr);
+
+// System functions
+int sceKernelReboot(void);
+int sceKernelPowerOff(void);
+int sceKernelGetProcessId(void);
+int sceKernelGetThreadId(void);
+
+// Time functions
+uint64_t sceKernelGetProcessTime(void);
+uint64_t sceKernelGetSystemTime(void);
+int sceKernelGetTime(struct timespec* ts);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif // LIBKERNEL_H
