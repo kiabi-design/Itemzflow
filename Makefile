@@ -125,11 +125,11 @@ oelf:
 
 # Create SELF
 eboot:
-	$(ORBISDEV)/bin/make_fself.py --auth-info $(AUTH_INFO) bin/homebrew.oelf bin/ItemzCore.self
+	$(ORBISDEV)/linux/bin/make_fself.py --auth-info $(AUTH_INFO) bin/homebrew.oelf bin/ItemzCore.self
 
 # Build PKG
 pkg_build:
-	$(ORBISDEV)/bin/pkgTool pkg_build ../App-Media-Assets/itemzflow.gp4 .
+	$(ORBISDEV)/linux/bin/pkgTool pkg_build ../App-Media-Assets/itemzflow.gp4 .
 
 # Clean
 clean:
