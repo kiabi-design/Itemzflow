@@ -13,6 +13,17 @@
 // and causes conflicts with OpenOrbis toolchain's math.h
 struct ItemExtraData;
 
+// Required for STBIImageDeleter and AppIcon::ImageData::load
+#include "stb_image.h"
+// Required for log_debug macro used in AppIcon::ImageData::load
+#include "log.h"
+// Required for GLuint type used in AppIcon::texture
+#ifdef __ORBIS__
+#include <orbisGl.h>
+#else
+#include <GLES2/gl2.h>
+#endif
+
 // ============================================================================
 // Matrix math (mat4) - compatible with original codebase C-style API
 // and PS5 UI C++ style API
