@@ -12,10 +12,14 @@
  * static inline functions for float/double/long double variants of:
  *   signbit, fpclassify, isfinite, isinf, isnan
  * In C this causes "conflicting declaration" errors since C doesn't support overloading.
- * We work around this by defining these as macros using compiler builtins before
- * <cmath> gets included via <unordered_map> or other standard headers.
+ * Workaround: Define macros to replace these functions, and use pragmas to suppress errors.
+ * The pragmas are pushed before including standard headers that pull in math.h,
+ * and popped after.
  */
 #if defined(__ORBIS__) && defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wbuiltin-declaration-mismatch"
+#pragma GCC diagnostic ignored "-Wconflicting-declaration"
 #define signbit(x)      __builtin_signbit(x)
 #define fpclassify(x)   __builtin_fpclassify(x)
 #define isfinite(x)     __builtin_isfinite(x)
@@ -34,6 +38,15 @@
 #include <mutex>
 #include <string>
 #include <math.h>
+
+#if defined(__ORBIS__) && defined(__clang__)
+#pragma GCC diagnostic pop
+#undef signbit
+#undef fpclassify
+#undef isfinite
+#undef isinf
+#undef isnan
+#endif
 
 // ============================================================================
 // Matrix math (mat4) - compatible with original codebase C-style API
