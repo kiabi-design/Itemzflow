@@ -11,11 +11,13 @@
 #include <utils.h>
 #include <errno.h>
 #include <sys/socket.h>
-#include <user_mem.h> 
+#include <user_mem.h>
 #include "lang.h"
 #include <sqlite3.h>
 #include <signal.h>
 #include <sys/mount.h>
+#include <dirent.h>
+#include <sys/stat.h>
 extern multi_select_options::Dump_Multi_Sels dump;
 extern std::vector<std::string> gm_p_text;
 #if defined (__ORBIS__)
@@ -38,6 +40,8 @@ extern std::vector<std::string> gm_p_text;
 #include <sys/mount.h>
 extern "C" void loadModulesVanilla();
 
+// Forward declaration for OrbisGlobalConf (defined elsewhere in the codebase)
+struct OrbisGlobalConf;
 extern OrbisGlobalConf globalConf;
 int total_pages;
 
@@ -149,14 +153,14 @@ vec3 offset;
 /* normalized rgba colors */
 vec4 sele, // default for selection (blue)
 grey, // rect fg
-white = (vec4)(1.),
-col = (vec4){ .8164, .8164, .8125, 1. }, // text fg
+white = vec4(1.0f, 1.0f, 1.0f, 1.0f),
+col = vec4(0.8164f, 0.8164f, 0.8125f, 1.0f), // text fg
 t_sel;
 
 extern double u_t;
 extern int    selected_icon;
-ivec4  menu_pos = (0),
-rela_pos = (0);
+ivec4  menu_pos = ivec4(0, 0, 0, 0),
+rela_pos = ivec4(0, 0, 0, 0);
 
 extern texture_font_t* main_font, // small
 * sub_font, // left panel
@@ -208,12 +212,12 @@ bool is_Installed_Apps = false;
 // no page 0, start from 1
 void init_ItemzCore(int w, int h)
 {
-    resolution = (vec2){ w, h };
+    resolution = vec2((float)w, (float)h);
     // reset player pos
-    p1_pos = (vec2)(0);
+    p1_pos = vec2(0.0f, 0.0f);
     // normalize colors
-    sele = (vec4){ 29, 134, 240, 256 } / 256, // blue
-        grey = (vec4){ 66,  66,  66, 256 } / 256; // fg
+    sele = vec4(29.0f/256.0f, 134.0f/256.0f, 240.0f/256.0f, 1.0f), // blue
+        grey = vec4(66.0f/256.0f, 66.0f/256.0f, 66.0f/256.0f, 1.0f); // fg
 
     /* first, scan folder, populate Installed_Apps */
     loadmsg(getLangSTR(LANG_STR::LOADING_GAME_LIST));

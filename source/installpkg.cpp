@@ -8,6 +8,10 @@
 #include <stdio.h>
 #include <string>
 
+#if defined(__ORBIS__)
+#include <libkernel.h>
+#endif
+
 
 extern std::string tmp;
 extern bool update_is_supported;

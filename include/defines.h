@@ -78,6 +78,20 @@ struct layout_t;
 #define SCE_SYSMODULE_INTERNAL_BGFT 0x8000002A
 #define SCE_SYSMODULE_INTERNAL_PRECOMPILED_SHADERS 0x80000064
 
+// Additional internal system modules
+#define SCE_SYSMODULE_INTERNAL_PAD 0x80000028
+#define SCE_SYSMODULE_INTERNAL_COMMON_DIALOG 0x8000002B
+#define SCE_SYSMODULE_INTERNAL_SYSUTIL 0x8000002C
+
+// ORBIS system modules (non-internal)
+#define ORBIS_SYSMODULE_IME_DIALOG 0x000A
+#define ORBIS_SYSMODULE_MESSAGE_DIALOG 0x000B
+#define ORBIS_SYSMODULE_FREETYPE 0x009A
+
+// System module function declarations
+int sceSysmoduleLoadModule(int module);
+int sceSysmoduleLoadModuleInternal(int module);
+
 #define SCE_LNC_ERROR_APP_NOT_FOUND 0x80940031 // Usually happens if you to launch an app not in app.db
 #define SCE_LNC_UTIL_ERROR_ALREADY_INITIALIZED 0x80940018
 #define SCE_LNC_UTIL_ERROR_ALREADY_RUNNING 0x8094000c
