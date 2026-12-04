@@ -103,6 +103,33 @@ struct OrbisGlobalConf {
     OrbisPadConfig* confPad;
 };
 
+// Common Dialog status constants
+#define ORBIS_COMMON_DIALOG_STATUS_NONE 0
+#define ORBIS_COMMON_DIALOG_STATUS_RUNNING 1
+#define ORBIS_COMMON_DIALOG_STATUS_FINISHED 2
+
+// Mount/Unmount functions
+extern "C" int nmount(struct iovec *iov, unsigned long iovlen, int flags);
+extern "C" int sys_unmount(const char *path, int flags);
+
+// statfs structure
+struct statfs {
+    long f_type;
+    long f_bsize;
+    long f_blocks;
+    long f_bfree;
+    long f_bavail;
+    long f_files;
+    long f_ffree;
+    long f_fsid;
+    long f_namelen;
+    long f_spare[6];
+};
+extern "C" int statfs(const char *path, struct statfs *buf);
+
+// copy_dir function declaration
+bool copy_dir(const char* sourcedir, const char* destdir, bool silent);
+
 #define SCE_LNC_ERROR_APP_NOT_FOUND 0x80940031 // Usually happens if you to launch an app not in app.db
 #define SCE_LNC_UTIL_ERROR_ALREADY_INITIALIZED 0x80940018
 #define SCE_LNC_UTIL_ERROR_ALREADY_RUNNING 0x8094000c

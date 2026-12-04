@@ -1302,21 +1302,22 @@ bool copyFolder(const char* src, const char* dest, long size, long *bytes_done, 
             std::vector<char> buffer(MB(10));
             size_t bytes = 0;
 
-            int src = sceKernelOpen(srcPath, 0x0000, 0);
+            int src = open(srcPath, O_RDONLY);
             if (src < 0) {
                 return file_action(in, destPath, false);
             }
 
-            int out_file = sceKernelOpen(destPath, 0x0001 | 0x0200 | 0x0400, 0777);
+            int out_file = open(destPath, O_WRONLY | O_CREAT | O_TRUNC, 0777);
             if (out_file < 0) {
+                close(src);
                 return file_action(in, destPath, false);
             }
 
             if (buffer.size() > 0)
             {
-                while (0 < (bytes = sceKernelRead(src, &buffer[0], MB(10)))) {
+                while (0 < (bytes = read(src, &buffer[0], MB(10)))) {
 
-                    sceKernelWrite(out_file, &buffer[0], bytes);
+                    write(out_file, &buffer[0], bytes);
                     *bytes_done += bytes;
                     int status = sceMsgDialogUpdateStatus();
                     if (ORBIS_COMMON_DIALOG_STATUS_RUNNING == status) {

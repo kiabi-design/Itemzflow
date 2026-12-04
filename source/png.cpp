@@ -19,6 +19,10 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
+// Use stb_image_write for PNG writing
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#include "stb_image_write.h"
+
 /// png format
 GLuint load_texture(
     const GLsizei width, const GLsizei height,
@@ -91,7 +95,7 @@ GLuint load_png_data_into_texture(const char* data, int size)
     return tex;
 }
 // with int (u32)
-void setRGB(png_byte *ptr, int *val)
+void setRGB(unsigned char *ptr, int *val)
 {
     unsigned char *c = (unsigned char *)val;
 
@@ -100,63 +104,36 @@ void setRGB(png_byte *ptr, int *val)
 
 int writeImage(char* filename, int width, int height, int *buffer, const char* title)
 {
-    int code = 0;
-    FILE *fp = NULL;
-    png_structp png_ptr = NULL;
-    png_infop info_ptr = NULL;
-    png_bytep row = NULL;
+    (void)title; // unused with stb_image_write
 
-    // Open file for writing (binary mode)
-    fp = fopen(filename, "wb");
-    if (fp == NULL) { log_error( "Could not open file %s for writing", filename); code = 1; goto finalise; }
-
-    // Initialize write structure
-    png_ptr = png_create_write_struct(PNG_LIBPNG_VER_STRING, NULL, NULL, NULL);
-    if (png_ptr == NULL) { log_error( "Could not allocate write struct"); code = 1; goto finalise; }
-    // Initialize info structure
-    info_ptr = png_create_info_struct(png_ptr);
-    if (info_ptr == NULL) { log_error( "Could not allocate info struct"); code = 1; goto finalise; }
-    // Setup Exception handling
-    if (setjmp(png_jmpbuf(png_ptr))) { log_error( "Error during png creation"); code = 1; goto finalise; }
-
-    png_init_io(png_ptr, fp);
-    // Write header (8 bit colour depth)
-    png_set_IHDR(png_ptr, info_ptr, width, height,
-            8, PNG_COLOR_TYPE_RGB, PNG_INTERLACE_NONE,
-            PNG_COMPRESSION_TYPE_BASE, PNG_FILTER_TYPE_BASE);
-    // Set title
-    if (title != NULL) {
-        png_text title_text;
-        title_text.compression = PNG_TEXT_COMPRESSION_NONE;
-        title_text.key = (char*)"Title";
-        title_text.text = (char*) title;
-        png_set_text(png_ptr, info_ptr, &title_text, 1);
+    // Allocate memory for RGB data (3 bytes per pixel)
+    unsigned char *rgb_data = (unsigned char*)malloc(3 * width * height);
+    if (!rgb_data) {
+        log_error("Could not allocate memory for RGB data");
+        return 1;
     }
-    png_write_info(png_ptr, info_ptr);
 
-    // Allocate memory for one row (3 bytes per pixel - RGB)
-    row = (png_bytep)calloc(3 * width +1, sizeof(png_byte));
-
-    // Write image data
+    // Convert RGBA buffer to RGB (flipping vertically)
     int x, y;
-    // note we flip vertically here!
-    for (y=height ; y>-1 ; y--) {
-        for (x=0 ; x<width ; x++) {
-            setRGB(&(row[ x*3 ]), &buffer[y * width + x]); // converts RGBA to RGB
+    for (y = 0; y < height; y++) {
+        for (x = 0; x < width; x++) {
+            int src_idx = (height - 1 - y) * width + x; // flip vertically
+            int dst_idx = y * width + x;
+            setRGB(&rgb_data[dst_idx * 3], &buffer[src_idx]);
         }
-        png_write_row(png_ptr, row);
     }
-    // End write
-    png_write_end(png_ptr, NULL);
 
-finalise:
+    // Write PNG using stb_image_write
+    int result = stbi_write_png(filename, width, height, 3, rgb_data, width * 3);
 
-    if (fp) fclose(fp);
-    if (info_ptr) png_free_data(png_ptr, info_ptr, PNG_FREE_ALL, -1);
-    if (png_ptr) png_destroy_write_struct(&png_ptr, (png_infopp)NULL);
-    if (row) free(row);
+    free(rgb_data);
 
-    return code;
+    if (result == 0) {
+        log_error("Failed to write PNG file: %s", filename);
+        return 1;
+    }
+
+    return 0;
 }
 
 

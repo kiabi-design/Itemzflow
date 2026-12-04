@@ -61,8 +61,9 @@ static GLuint compile(GLenum type, const void* source, int size) {
         glShaderBinary(1, &handle, 0, (const GLvoid*)source, size);
     }
     else {
-        log_info("compile: glShaderSource: type: %s, handle = %i, size = %i", type == GL_VERTEX_SHADER ? "vertex" : "fragment", handle, strlen(source));
-        glShaderSource(handle, 1, &source, 0);
+        const char* src_str = static_cast<const char*>(source);
+        log_info("compile: glShaderSource: type: %s, handle = %i, size = %i", type == GL_VERTEX_SHADER ? "vertex" : "fragment", handle, strlen(src_str));
+        glShaderSource(handle, 1, &src_str, 0);
         glCompileShader(handle);
     }
 
