@@ -6,6 +6,7 @@
 
 #include "defines.h"
 #include "shaders.h"
+#include "GLES2_common.h"
 
 extern vec2 resolution;
 

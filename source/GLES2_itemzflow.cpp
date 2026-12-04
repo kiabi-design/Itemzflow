@@ -3305,6 +3305,8 @@ void DrawScene_4(void)
         ani_r;
     /* animation timing */
     double ani_ratio = 0.;
+    /* position and rotation for item rendering (used with goto draw_item) */
+    vec3 pos, rot;
 
     if(mins_played > 0 || mins_played == MIN_STATUS_NA 
     || mins_played == MIN_STATUS_VAPP){
@@ -3412,8 +3414,6 @@ void DrawScene_4(void)
     for (i = (all_apps[0].count.token_c > 1) ? pm_r : 0; i > 0; i--) // ...3, 2, 1
     {       
         j = i;
-
-        vec3 pos, rot;
 
         draw_item:
 
