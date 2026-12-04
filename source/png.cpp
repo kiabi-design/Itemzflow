@@ -4,12 +4,11 @@
 
 #include <GLES2/gl2.h>
 #ifdef __ORBIS__
-#include <user_mem.h> 
+#include <user_mem.h>
 #endif
 #include "defines.h"
 
 /////// png
-#include <png.h>
 #include <string.h>
 #include <stdlib.h>
 // Disable HDR and linear support in stb_image to avoid including math.h

@@ -95,6 +95,77 @@ int sceDialogUpdateProgress(int dialog_id, float progress);
 int sceDialogOpenKeyboard(const char* title, const char* initial_text, char* output_buffer, size_t buffer_size, int* dialog_id);
 int sceDialogOpenIME(const char* title, const char* initial_text, char* output_buffer, size_t buffer_size, int* dialog_id);
 
+// ============================================================
+// IME Dialog (On-screen Keyboard) - Orbis types used by Itemzflow
+// ============================================================
+
+// IME Dialog types
+typedef enum {
+    ORBIS_IME_TYPE_BASIC_LATIN = 0,
+    ORBIS_IME_TYPE_URL = 1,
+    ORBIS_IME_TYPE_MAIL = 2,
+    ORBIS_IME_TYPE_NUMBER = 3,
+    ORBIS_IME_TYPE_PASSWORD = 4,
+} OrbisImeType;
+
+// IME Dialog enter label types
+typedef enum {
+    ORBIS_IME_ENTER_LABEL_DEFAULT = 0,
+    ORBIS_IME_ENTER_LABEL_SEND = 1,
+    ORBIS_IME_ENTER_LABEL_SEARCH = 2,
+    ORBIS_IME_ENTER_LABEL_GO = 3,
+    ORBIS_IME_ENTER_LABEL_DONE = 4,
+    ORBIS_IME_ENTER_LABEL_NEXT = 5,
+} OrbisImeEnterLabel;
+
+// IME Dialog status
+typedef enum {
+    ORBIS_IME_DIALOG_STATUS_NONE = 0,
+    ORBIS_IME_DIALOG_STATUS_RUNNING = 1,
+    ORBIS_IME_DIALOG_STATUS_FINISHED = 2,
+} OrbisImeDialogStatus;
+
+// IME Dialog end status
+typedef enum {
+    ORBIS_IME_DIALOG_END_STATUS_OK = 0,
+    ORBIS_IME_DIALOG_END_STATUS_USER_CANCELED = 1,
+    ORBIS_IME_DIALOG_END_STATUS_ABORTED = 2,
+} OrbisImeDialogEndStatus;
+
+// IME Dialog parameter structure
+typedef struct {
+    int size;
+    int unk0;
+    int unk1;
+    int unk2;
+    int maxTextLength;
+    wchar_t* inputTextBuffer;
+    const wchar_t* title;
+    int userId;
+    OrbisImeType type;
+    OrbisImeEnterLabel enterLabel;
+    int unk3;
+    int unk4;
+    int unk5;
+    void* userData;
+} OrbisImeDialogParam;
+
+// IME Dialog result structure
+typedef struct {
+    int size;
+    int unk0;
+    int endstatus;
+    int unk1;
+    int unk2;
+} OrbisImeDialogResult;
+
+// IME Dialog functions
+int sceImeDialogInit(const OrbisImeDialogParam* param, void* unk);
+int sceImeDialogGetStatus(void);
+int sceImeDialogGetResult(OrbisImeDialogResult* result);
+int sceImeDialogTerm(void);
+void OrbisImeDialogParamInitialize(OrbisImeDialogParam* param);
+
 #ifdef __cplusplus
 }
 #endif

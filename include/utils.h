@@ -22,6 +22,8 @@
 // as static inline functions for float, double, long double - which conflicts
 // in C++ mode when included via <cmath> (used by fmt/format.h).
 // We undefine these before including fmt headers to avoid the conflict.
+// Also include stdlib.h BEFORE cmath to provide abs/labs/llabs in global namespace
+#include <stdlib.h>
 #if defined(__ORBIS__)
 #undef signbit
 #undef fpclassify

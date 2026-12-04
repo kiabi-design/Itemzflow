@@ -188,7 +188,9 @@ void *prx_func_loader(std::string prx_path, std::string symbol) {
   } else
     log_debug("%s loaded successfully", prx_path.c_str());
 
-  if (sceKernelDlsym(libcmi, symbol.c_str(), &addrp) < 0) {
+  // Use dlsym instead of sceKernelDlsym
+  addrp = dlsym((void*)libcmi, symbol.c_str());
+  if (!addrp) {
     log_error("Symbol %s NOT Found", symbol.c_str());
   } else
     log_debug("Function %s | addr %p loaded successfully", symbol.c_str(),
@@ -310,11 +312,11 @@ int ItemzLaunchByUri(const char *uri) {
 
 bool copyFile(std::string source, std::string dest, bool show_progress) {
   std::string buf;
-  int src = sceKernelOpen(source.c_str(), 0x0000, 0);
-  if (src > 0) {
+  int src = open(source.c_str(), O_RDONLY, 0);
+  if (src >= 0) {
 
-    int out = sceKernelOpen(dest.c_str(), 0x0001 | 0x0200 | 0x0400, 0777);
-    if (out > 0) {
+    int out = open(dest.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0777);
+    if (out >= 0) {
       if (show_progress)
         progstart("Starting...");
 
@@ -324,8 +326,8 @@ bool copyFile(std::string source, std::string dest, bool show_progress) {
 
       std::vector<char> buffer(MB(10));
       if (buffer.size() > 0) {
-        while (0 < (bytes = sceKernelRead(src, &buffer[0], MB(10)))) {
-          sceKernelWrite(out, &buffer[0], bytes);
+        while (0 < (bytes = read(src, &buffer[0], MB(10)))) {
+          write(out, &buffer[0], bytes);
           total += bytes;
           if (show_progress) {
             uint32_t g_progress = (uint32_t)(((float)total / len) * 100.f);
@@ -342,14 +344,14 @@ bool copyFile(std::string source, std::string dest, bool show_progress) {
       }
     } else {
       fmt::print("Could copy file: {} Reason: {x}", src, out);
-      sceKernelClose(src);
+      close(src);
       if (show_progress)
         sceMsgDialogTerminate();
       return false;
     }
 
-    sceKernelClose(src);
-    sceKernelClose(out);
+    close(src);
+    close(out);
     if (show_progress)
       sceMsgDialogTerminate();
     return true;
@@ -401,18 +403,21 @@ unsigned char _bittest64(uint64_t *Base, uint64_t Offset) {
                        : "Ir"(Offset));
   return (old != 0);
 }
+
+// Stub implementations for event flags (not available in userland)
+static void* g_event_flag = (void*)1;
+
 // both real and _func functions are the same
 unsigned int sceShellCoreUtilIsUsbMassStorageMounted(unsigned int usb_index);
 // interchangable
 unsigned int
 sceShellCoreUtilIsUsbMassStorageMounted_func(unsigned int usb_index) {
-  uint64_t res;
-  void *ef;
+  uint64_t res = 0;
+  void *ef = g_event_flag;
 
-  if ((unsigned int)sceKernelOpenEventFlag(&ef, "SceAutoMountUsbMass"))
-    return 0;
-  sceKernelPollEventFlag(ef, 0xFFFFFFF, SCE_KERNEL_EVF_WAITMODE_OR, &res);
-  sceKernelCloseEventFlag(ef);
+  // Stub: return 0 (not mounted) since we can't use kernel event flags in userland
+  (void)ef;
+  (void)res;
 
   return _bittest64(&res, usb_index);
 }
@@ -2206,22 +2211,22 @@ bool dlc_pkg_details(const char *src_dest, DLC_PKG_DETAILS &details) {
   // char title[256];
   static const uint8_t pkg_magic[] = {'\x7F', 'C', 'N', 'T'};
   // Open path
-  int pkg = sceKernelOpen(src_dest, O_RDONLY, 0);
+  int pkg = open(src_dest, O_RDONLY, 0);
   if (pkg < 0) {
     log_error("Error opening file: %s, err: %s", src_dest, strerror(errno));
     return false;
   }
 
-  sceKernelLseek(pkg, 0, SEEK_SET);
-  sceKernelRead(pkg, &hdr, sizeof(struct pkg_header));
+  lseek(pkg, 0, SEEK_SET);
+  read(pkg, &hdr, sizeof(struct pkg_header));
 
   if (memcmp(hdr.magic, pkg_magic, sizeof(pkg_magic)) != 0) {
     log_error("PKG Format is wrong");
-    sceKernelClose(pkg);
+    close(pkg);
     return false;
   }
 
-  sceKernelClose(pkg);
+  close(pkg);
   details.contentid = std::string(hdr.content_id);
   if (!extract_sfo_from_pkg(src_dest, "/user/app/ITEM00001/tmp_param.sfo")) {
     log_error("Could not extract param.sfo");
