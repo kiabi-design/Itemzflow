@@ -77,6 +77,10 @@ int scePadGetPortInfo(int port, int* state);
 int scePadSetLightBar(ScePadHandle handle, uint8_t r, uint8_t g, uint8_t b);
 int scePadSetVibration(ScePadHandle handle, uint8_t small_motor, uint8_t large_motor);
 
+// Get pad configuration
+OrbisPadConfig* scePadGetConf(void);
+#define orbisPadGetConf scePadGetConf
+
 // Shorthand aliases for common button names (without _BUTTON suffix)
 #define SCE_PAD_CROSS       SCE_PAD_BUTTON_CROSS
 #define SCE_PAD_CIRCLE      SCE_PAD_BUTTON_CIRCLE

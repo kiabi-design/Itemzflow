@@ -83,16 +83,16 @@ struct layout_t;
 #define SCE_SYSMODULE_INTERNAL_COMMON_DIALOG 0x8000002B
 #define SCE_SYSMODULE_INTERNAL_SYSUTIL 0x8000002C
 
-// ORBIS system modules (non-internal)
-#define ORBIS_SYSMODULE_IME_DIALOG 0x000A
-#define ORBIS_SYSMODULE_MESSAGE_DIALOG 0x000B
-#define ORBIS_SYSMODULE_FREETYPE 0x009A
+// ORBIS system modules (non-internal) - match SCE_SYSMODULE values from libSceSysmodule.h
+#define ORBIS_SYSMODULE_IME_DIALOG 0x2F
+#define ORBIS_SYSMODULE_MESSAGE_DIALOG 0x32
+#define ORBIS_SYSMODULE_FREETYPE 0x37
 
 // System module function declarations
 int sceSysmoduleLoadModule(int module);
 int sceSysmoduleLoadModuleInternal(int module);
 
-// Kernel module loading
+// Kernel module loading (matches actual usage in codebase)
 int sceKernelLoadStartModule(const char *path, int flags, void *argp, int argp_size, int *modid, int *ret);
 
 // Forward declaration for OrbisPadConfig (defined in orbisPad.h)
@@ -102,14 +102,6 @@ struct OrbisPadConfig;
 struct OrbisGlobalConf {
     OrbisPadConfig* confPad;
 };
-
-// Common Dialog functions
-int sceCommonDialogInitialize(void);
-int sceMsgDialogInitialize(void);
-
-// Audio constants
-#define ORBISAUDIO_CHANNEL_MAIN 0
-#define ORBISAUDIO_FORMAT_S16_STEREO 0x1100
 
 #define SCE_LNC_ERROR_APP_NOT_FOUND 0x80940031 // Usually happens if you to launch an app not in app.db
 #define SCE_LNC_UTIL_ERROR_ALREADY_INITIALIZED 0x80940018

@@ -32,7 +32,6 @@ extern std::vector<std::string> gm_p_text;
 #include <utils.h>
 #include <md5.h>
 #include <dialog.h>
-#include <common_dialog.h>
 #include <filesystem>
 #else // on linux
 

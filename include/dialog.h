@@ -47,7 +47,43 @@ typedef struct {
     void* user_data;
 } SceDialogParam;
 
-// Dialog functions
+// Message Dialog functions (sceMsgDialog*)
+typedef struct {
+    int unk0;
+    int unk1;
+    const char* message;
+    const char* title;
+    int button_type;
+    int unk2;
+    void* user_data;
+} SceMsgDialogParam;
+
+typedef enum {
+    SCE_MSG_DIALOG_BUTTON_TYPE_OK = 0,
+    SCE_MSG_DIALOG_BUTTON_TYPE_YESNO = 1,
+    SCE_MSG_DIALOG_BUTTON_TYPE_OK_CANCEL = 2,
+    SCE_MSG_DIALOG_BUTTON_TYPE_PROGRESSBAR = 3,
+} SceMsgDialogButtonType;
+
+typedef enum {
+    SCE_MSG_DIALOG_PROGRESSBAR_TARGET_BAR0 = 0,
+    SCE_MSG_DIALOG_PROGRESSBAR_TARGET_BAR1 = 1,
+} SceMsgDialogProgressBarTarget;
+
+int sceMsgDialogInitialize(void);
+void sceMsgDialogTerminate(void);
+int sceMsgDialogOpen(const SceMsgDialogParam* param);
+int sceMsgDialogClose(void);
+int sceMsgDialogUpdateStatus(void);
+int sceMsgDialogGetResult(int* result);
+int sceMsgDialogProgressBarSetValue(int target, int value);
+int sceMsgDialogProgressBarSetMsg(int target, const char* msg);
+
+// Common Dialog functions
+int sceCommonDialogInitialize(void);
+void sceCommonDialogTerminate(void);
+
+// Dialog functions (sceDialog*)
 int sceDialogInitialize(void);
 void sceDialogTerminate(void);
 int sceDialogOpen(const SceDialogParam* param, int* dialog_id);
