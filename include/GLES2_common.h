@@ -130,6 +130,43 @@ static inline mat4 mat4_mul(const mat4& a, const mat4& b) {
     return result;
 }
 
+static inline void mat4_rotate(mat4* mat, float angle, float x, float y, float z) {
+    float* m = mat->m;
+    float c = cosf(angle);
+    float s = sinf(angle);
+    float t = 1.0f - c;
+    float len = sqrtf(x*x + y*y + z*z);
+    if (len == 0.0f) return;
+    x /= len; y /= len; z /= len;
+
+    mat4 rot;
+    float* r = rot.m;
+    r[0] = t*x*x + c;
+    r[1] = t*x*y + s*z;
+    r[2] = t*x*z - s*y;
+    r[3] = 0.0f;
+    r[4] = t*x*y - s*z;
+    r[5] = t*y*y + c;
+    r[6] = t*y*z + s*x;
+    r[7] = 0.0f;
+    r[8] = t*x*z + s*y;
+    r[9] = t*y*z - s*x;
+    r[10] = t*z*z + c;
+    r[11] = 0.0f;
+    r[12] = 0.0f;
+    r[13] = 0.0f;
+    r[14] = 0.0f;
+    r[15] = 1.0f;
+    mat4_multiply(mat, mat, &rot);
+}
+
+static inline void mat4_scale(mat4* mat, float x, float y, float z) {
+    float* m = mat->m;
+    m[0] *= x;  m[1] *= x;  m[2] *= x;  m[3] *= x;
+    m[4] *= y;  m[5] *= y;  m[6] *= y;  m[7] *= y;
+    m[8] *= z;  m[9] *= z;  m[10] *= z; m[11] *= z;
+}
+
 
 // Forward declaration for VertexBuffer (defined in feature_classes.hpp)
 // Needed before layout_t uses it, avoids circular include with feature_classes.hpp
@@ -151,7 +188,7 @@ typedef enum vbo_status
 
 struct multi_t
 {
-    ivec4 pos = (ivec4){0, 0, 0, 0};
+    ivec4 pos = ivec4(0, 0, 0, 0);
     bool is_active = false;
 };
 struct STBIImageDeleter {

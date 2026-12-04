@@ -84,9 +84,12 @@ struct vec3 {
     vec3& operator*=(float scalar) { x *= scalar; y *= scalar; z *= scalar; return *this; }
     vec3& operator/=(float scalar) { x /= scalar; y /= scalar; z /= scalar; return *this; }
 
-    // Friend operators for double / vec3 and float / vec3
+    // Friend operators for scalar / vec3 and scalar * vec3
     friend vec3 operator/(double scalar, const vec3& v) { return vec3(scalar / v.x, scalar / v.y, scalar / v.z); }
     friend vec3 operator/(float scalar, const vec3& v) { return vec3(scalar / v.x, scalar / v.y, scalar / v.z); }
+    friend vec3 operator*(double scalar, const vec3& v) { return vec3(v.x * scalar, v.y * scalar, v.z * scalar); }
+    friend vec3 operator*(float scalar, const vec3& v) { return vec3(v.x * scalar, v.y * scalar, v.z * scalar); }
+    friend vec3 operator*(int scalar, const vec3& v) { return vec3(v.x * scalar, v.y * scalar, v.z * scalar); }
 };
 
 // vec4 with full swizzle support (.xy, .zw, .xyzw, .rgba, .yw, .wy, etc.)
@@ -120,9 +123,11 @@ struct vec4 {
     vec4& operator*=(float scalar) { x *= scalar; y *= scalar; z *= scalar; w *= scalar; return *this; }
     vec4& operator/=(float scalar) { x /= scalar; y /= scalar; z /= scalar; w /= scalar; return *this; }
 
-    // Friend operators for double / vec4 and float / vec4
+    // Friend operators for scalar / vec4 and scalar * vec4
     friend vec4 operator/(double scalar, const vec4& v) { return vec4(scalar / v.x, scalar / v.y, scalar / v.z, scalar / v.w); }
     friend vec4 operator/(float scalar, const vec4& v) { return vec4(scalar / v.x, scalar / v.y, scalar / v.z, scalar / v.w); }
+    friend vec4 operator*(double scalar, const vec4& v) { return vec4(v.x * scalar, v.y * scalar, v.z * scalar, v.w * scalar); }
+    friend vec4 operator*(float scalar, const vec4& v) { return vec4(v.x * scalar, v.y * scalar, v.z * scalar, v.w * scalar); }
 };
 
 // ivec2 with swizzle support
@@ -159,6 +164,20 @@ struct ivec4 {
     ivec4() : x(0), y(0), z(0), w(0) {}
     ivec4(int x_, int y_, int z_, int w_) : x(x_), y(y_), z(z_), w(w_) {}
     ivec4(int v) : x(v), y(v), z(v), w(v) {}
+};
+
+// ivec3 with swizzle support
+struct ivec3 {
+    union {
+        struct { int x, y, z; };
+        struct { int r, g, b; };
+        struct { int s, t, p; };
+        int data[3];
+    };
+
+    ivec3() : x(0), y(0), z(0) {}
+    ivec3(int x_, int y_, int z_) : x(x_), y(y_), z(z_) {}
+    ivec3(int v) : x(v), y(v), z(v) {}
 };
 
 // Vertex buffer opaque type

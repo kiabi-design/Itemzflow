@@ -1,5 +1,6 @@
 #include "utils.h"
 #include "defines.h"
+#include "feature_classes.hpp"
 #include <sys/stat.h>
 #include <sys/errno.h>
 #if defined(__ORBIS__)

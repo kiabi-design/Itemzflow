@@ -1137,7 +1137,7 @@ int FS_HA_Callback(const std::string filename, const std::string fullpath) {
       rmtree(metapath.c_str());
       unlink(metapath.c_str());
       mkdir(metapath.c_str(), 0777);
-      copy_dir(sce_sys, metapath);
+      copy_dir(sce_sys.c_str(), metapath.c_str());
 
       for (auto &app : all_apps) {
         if (app.info.id == WORKSPACE0_TID) {
@@ -1903,7 +1903,7 @@ X_action_dispatch(int action, layout_t & l)
                     // RESTORE the License files after reinstalling
                     dst = fmt::format("{}/itemzflow/licenses", usb);
                     // Reinstall PKG (Uninstalls app first) with progress bar
-                    if ((ret = pkginstall(src.c_str(), all_apps[g_idx].info.id.c_str(), true, true)) != ITEMZCORE_SUCCESS && copy_dir(dst, "/user/license")){
+                    if ((ret = pkginstall(src.c_str(), all_apps[g_idx].info.id.c_str(), true, true)) != ITEMZCORE_SUCCESS && copy_dir(dst.c_str(), "/user/license")){
                         if (ret == IS_DISC_GAME)
                             ani_notify(NOTIFI::WARNING, getLangSTR(LANG_STR::OPTION_DOESNT_SUPPORT_DISC), fmt::format("{0:#x}", ret));
                         else
@@ -2576,7 +2576,7 @@ static void game_vapp_X_dispatch(layout_t &l) {
 
     if (!if_exists(metapath.c_str())){
       mkdir(metapath.c_str(), 0777);
-      copy_dir(sce_sys, metapath);
+      copy_dir(sce_sys.c_str(), metapath.c_str());
     }
 
    // chmod_recursive(all_apps[g_idx].info.vapp_path.c_str(), 0777);
