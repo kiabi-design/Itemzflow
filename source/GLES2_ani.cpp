@@ -5,6 +5,8 @@
 */
 
 #include <stdio.h>
+#include <mutex>
+#include "GLES2_common.h"
 #include <string.h>
 #include "defines.h"
 #include <pthread.h>
