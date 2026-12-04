@@ -51,6 +51,41 @@ jobs:
           echo "Toolchain extracted to: ${ORBISDEV}"
           ls -la "${ORBISDEV}/bin/"
 
+      # Patch toolchain math.h to fix signbit/fpclassify/isfinite/isinf/isnan conflicts
+      # The toolchain's math.h declares these as static inline functions for float/double/long double
+      # with C linkage, which conflicts in C++ mode. We patch it to only declare the double version.
+      - name: Patch OpenOrbis toolchain math.h
+        run: |
+          MATH_H="${ORBISDEV}/include/math.h"
+          if [ -f "$MATH_H" ]; then
+            echo "Patching $MATH_H..."
+            # Backup original
+            cp "$MATH_H" "$MATH_H.bak"
+            # Fix signbit - keep only double version, remove float and long double
+            sed -i '/^static __inline int signbit (float/d' "$MATH_H"
+            sed -i '/^static __inline int signbit (long double/d' "$MATH_H"
+            # Fix fpclassify
+            sed -i '/^static __inline int fpclassify (float/d' "$MATH_H"
+            sed -i '/^static __inline int fpclassify (long double/d' "$MATH_H"
+            # Fix isfinite
+            sed -i '/^static __inline int isfinite (float/d' "$MATH_H"
+            sed -i '/^static __inline int isfinite (long double/d' "$MATH_H"
+            # Fix isinf
+            sed -i '/^static __inline int isinf (float/d' "$MATH_H"
+            sed -i '/^static __inline int isinf (long double/d' "$MATH_H"
+            # Fix isnan
+            sed -i '/^static __inline int isnan (float/d' "$MATH_H"
+            sed -i '/^static __inline int isnan (long double/d' "$MATH_H"
+            # Fix isnormal
+            sed -i '/^static __inline int isnormal (float/d' "$MATH_H"
+            sed -i '/^static __inline int isnormal (long double/d' "$MATH_H"
+            echo "math.h patched successfully"
+            # Show the relevant lines
+            grep -n "signbit\|fpclassify\|isfinite\|isinf\|isnan\|isnormal" "$MATH_H" | head -20
+          else
+            echo "WARNING: $MATH_H not found"
+          fi
+
       # Setup environment
       - name: Setup environment
         run: |
