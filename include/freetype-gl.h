@@ -100,6 +100,8 @@ struct vec4 {
         struct { vec2_swizzle wy; };           // Swizzle: .wy (w, y)
         struct { vec2_swizzle xz; };           // Swizzle: .xz (x, z)
         struct { vec2_swizzle zx; };           // Swizzle: .zx (z, x)
+        struct { vec2_swizzle xw; };           // Swizzle: .xw (x, w)
+        struct { vec2_swizzle zy; };           // Swizzle: .zy (z, y)
         float data[4];
     };
 
@@ -195,7 +197,7 @@ static inline void texture_font_load_glyphs(texture_font_t* font, const char* co
 
 // Atlas type (for font)
 typedef struct texture_atlas_t {
-    GLuint id;           // OpenGL texture ID
+    uint32_t id;         // OpenGL texture ID (using uint32_t to avoid GL dependency)
     size_t width;        // Atlas width
     size_t height;       // Atlas height
     int depth;           // Bit depth (1, 3, 4)
