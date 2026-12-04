@@ -256,35 +256,35 @@ bool Dump_w_opts(std::string tid, std::string d_p, std::string gtitle,
     if (count_dlc(tid, vaild_dlcs, avail_dlcs, false)) {
       log_info("Found DLC, trying to dump");
       options.opt = ADDITIONAL_CONTENT_DATA;
-      if (!Dumper(options)) {
+      if (!Dumper(&options)) {
         log_error("Dumping DLC failed");
       }
     }
 
     options.opt = BASE_GAME;
-    if (Dumper(options)) {
+    if (Dumper(&options)) {
       options.opt = GAME_PATCH;
       if (!does_patch_exist(title_id.get(), tmp)) {
         return true;
       }
       print_memory();
-      return Dumper(options);
+      return Dumper(&options);
     } else {
       log_debug("Dumping Base game failed, trying to dump as Remaster...");
       options.opt = REMASTER;
-      if (Dumper(options)) {
+      if (Dumper(&options)) {
         options.opt = GAME_PATCH;
         if (!does_patch_exist(title_id.get(), tmp)) {
           return true;
         }
         print_memory();
-        return Dumper(options);
+        return Dumper(&options);
       }
     }
 
   } else if (dump == SEL_BASE_GAME) {
     options.opt = BASE_GAME;
-    if (Dumper(options)) {
+    if (Dumper(&options)) {
       tmp = fmt::format("{}/{}.complete", d_p, tid);
       touch_file(tmp.c_str());
       tmp = fmt::format("{}/{}.dumping", d_p, tid);
@@ -293,13 +293,13 @@ bool Dump_w_opts(std::string tid, std::string d_p, std::string gtitle,
     }
   } else if (dump == SEL_GAME_PATCH) {
     options.opt = GAME_PATCH;
-    return Dumper(options);
+    return Dumper(&options);
   } else if (dump == SEL_REMASTER) {
     options.opt = REMASTER;
-    return Dumper(options);
+    return Dumper(&options);
   } else if (dump == SEL_DLC) {
     options.opt = ADDITIONAL_CONTENT_DATA;
-    return Dumper(options);
+    return Dumper(&options);
   }
 
   return false;
