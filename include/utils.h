@@ -53,7 +53,6 @@ class Favorites;
 #define B2MB(x)   ((size_t) (x) >> 20)
 
 
-#define ORBIS_SYSMODULE_MESSAGE_DIALOG 0x00A4 // libSceMsgDialog.sprx
 #define DUMPER_LOG "/user/app/ITEM00001/logs/dumper.log"
 #define ITEMZ_LOG "/user/app/ITEM00001/logs/itemzflow_app.log"
 #define ITEMZ_LOADER_LOG "/user/app/ITEM00001/logs/loader.log"

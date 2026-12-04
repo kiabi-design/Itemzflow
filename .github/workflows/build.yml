@@ -110,12 +110,18 @@ jobs:
             # Fix islessgreater
             sed -i -E '/^static __inline int islessgreater[[:space:]]*\(float/d' "$MATH_H"
             sed -i -E '/^static __inline int islessgreater[[:space:]]*\(long double/d' "$MATH_H"
-            # Add abs(int) for C++ cmath compatibility - only if not already declared
-            grep -E 'abs[[:space:]]*\(' "$MATH_H" >/dev/null || echo 'static __inline int abs(int x) { return x < 0 ? -x : x; }' >> "$MATH_H"
-            # Add labs for long
-            grep -E 'labs[[:space:]]*\(' "$MATH_H" >/dev/null || echo 'static __inline long labs(long x) { return x < 0 ? -x : x; }' >> "$MATH_H"
-            # Add llabs for long long
-            grep -E 'llabs[[:space:]]*\(' "$MATH_H" >/dev/null || echo 'static __inline long long llabs(long long x) { return x < 0 ? -x : x; }' >> "$MATH_H"
+            # Remove existing abs/labs/llabs declarations to avoid conflicts
+            sed -i -E '/^[[:space:]]*(extern[[:space:]]+)?(static[[:space:]]+)?__inline[[:space:]]+int[[:space:]]+abs[[:space:]]*\(/d' "$MATH_H"
+            sed -i -E '/^[[:space:]]*(extern[[:space:]]+)?(static[[:space:]]+)?__inline[[:space:]]+long[[:space:]]+labs[[:space:]]*\(/d' "$MATH_H"
+            sed -i -E '/^[[:space:]]*(extern[[:space:]]+)?(static[[:space:]]+)?__inline[[:space:]]+long[[:space:]]+long[[:space:]]+llabs[[:space:]]*\(/d' "$MATH_H"
+            # Also remove non-inline declarations
+            sed -i -E '/^[[:space:]]*(extern[[:space:]]+)?int[[:space:]]+abs[[:space:]]*\(/d' "$MATH_H"
+            sed -i -E '/^[[:space:]]*(extern[[:space:]]+)?long[[:space:]]+labs[[:space:]]*\(/d' "$MATH_H"
+            sed -i -E '/^[[:space:]]*(extern[[:space:]]+)?long[[:space:]]+long[[:space:]]+llabs[[:space:]]*\(/d' "$MATH_H"
+            # Add static inline versions
+            echo 'static __inline int abs(int x) { return x < 0 ? -x : x; }' >> "$MATH_H"
+            echo 'static __inline long labs(long x) { return x < 0 ? -x : x; }' >> "$MATH_H"
+            echo 'static __inline long long llabs(long long x) { return x < 0 ? -x : x; }' >> "$MATH_H"
             echo "math.h patched successfully"
             # Show the relevant lines
             grep -n "static __inline int signbit\|static __inline int fpclassify\|static __inline int isfinite\|static __inline int isinf\|static __inline int isnan\|static __inline int isnormal\|static __inline int isunordered\|static __inline int isgreater\|static __inline int isgreaterequal\|static __inline int isless\|static __inline int islessequal\|static __inline int islessgreater" "$MATH_H" | head -40
