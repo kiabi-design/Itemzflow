@@ -40,10 +40,10 @@ sqlite3 *SQLiteOpenDb(char *path)
     struct stat sb;
 
     // check if our sqlite db is already present in our path
-    ret = sceKernelStat(path, &sb);
+    ret = stat(path, &sb);
     if (ret != 0)
     {
-        log_error("[ERROR][SQLLDR][%s][%d] sceKernelStat(%s) failed: 0x%08X", __FUNCTION__, __LINE__, path, ret);
+        log_error("[ERROR][SQLLDR][%s][%d] stat(%s) failed: 0x%08X", __FUNCTION__, __LINE__, path, ret);
         goto sqlite_error_out;
     }
     ret = sqlite3_open_v2(path, &db, SQLITE_OPEN_READWRITE, NULL);

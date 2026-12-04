@@ -130,6 +130,31 @@ extern "C" int statfs(const char *path, struct statfs *buf);
 // copy_dir function declaration
 bool copy_dir(const char* sourcedir, const char* destdir, bool silent);
 
+// XOR key for encryption (used in sig_handler.cpp)
+#define XOR_KEY "ItemzflowXORKey2024"
+
+// Dump options (used in sig_handler.cpp)
+typedef enum {
+    ADDITIONAL_CONTENT_DATA = 0,
+    BASE_GAME = 1,
+    GAME_PATCH = 2,
+    REMASTER = 3
+} Dump_Options;
+
+typedef struct {
+    const char* dump_path;
+    const char* title_id;
+    Dump_Options opt;
+    const char* title;
+    bool sb_copy;
+} Dumper_Options;
+
+// Dumper function declaration
+extern "C" int Dumper(Dumper_Options* options);
+
+// Function to check if patch exists
+bool does_patch_exist(const char* title_id, const char* pfs_path);
+
 #define SCE_LNC_ERROR_APP_NOT_FOUND 0x80940031 // Usually happens if you to launch an app not in app.db
 #define SCE_LNC_UTIL_ERROR_ALREADY_INITIALIZED 0x80940018
 #define SCE_LNC_UTIL_ERROR_ALREADY_RUNNING 0x8094000c

@@ -8,6 +8,7 @@
 #include <unistd.h> // close
 #include <utils.h>
 // #include <sys/mount.h>
+#include <dirent.h>
 #include "feature_classes.hpp"
 #include "lang.h"
 #include "net.h"
