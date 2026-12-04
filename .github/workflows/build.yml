@@ -54,6 +54,7 @@ jobs:
       # Patch toolchain math.h to fix signbit/fpclassify/isfinite/isinf/isnan conflicts
       # The toolchain's math.h declares these as static inline functions for float/double/long double
       # with C linkage, which conflicts in C++ mode. We patch it to only declare the double version.
+      # Also patch isunordered, isgreater, isgreaterequal, isless, islessequal, islessgreater.
       - name: Patch OpenOrbis toolchain math.h
         run: |
           MATH_H="${ORBISDEV}/include/math.h"
@@ -80,9 +81,27 @@ jobs:
             # Fix isnormal
             sed -i -E '/^static __inline int isnormal[[:space:]]*\(float/d' "$MATH_H"
             sed -i -E '/^static __inline int isnormal[[:space:]]*\(long double/d' "$MATH_H"
+            # Fix isunordered
+            sed -i -E '/^static __inline int isunordered[[:space:]]*\(float/d' "$MATH_H"
+            sed -i -E '/^static __inline int isunordered[[:space:]]*\(long double/d' "$MATH_H"
+            # Fix isgreater
+            sed -i -E '/^static __inline int isgreater[[:space:]]*\(float/d' "$MATH_H"
+            sed -i -E '/^static __inline int isgreater[[:space:]]*\(long double/d' "$MATH_H"
+            # Fix isgreaterequal
+            sed -i -E '/^static __inline int isgreaterequal[[:space:]]*\(float/d' "$MATH_H"
+            sed -i -E '/^static __inline int isgreaterequal[[:space:]]*\(long double/d' "$MATH_H"
+            # Fix isless
+            sed -i -E '/^static __inline int isless[[:space:]]*\(float/d' "$MATH_H"
+            sed -i -E '/^static __inline int isless[[:space:]]*\(long double/d' "$MATH_H"
+            # Fix islessequal
+            sed -i -E '/^static __inline int islessequal[[:space:]]*\(float/d' "$MATH_H"
+            sed -i -E '/^static __inline int islessequal[[:space:]]*\(long double/d' "$MATH_H"
+            # Fix islessgreater
+            sed -i -E '/^static __inline int islessgreater[[:space:]]*\(float/d' "$MATH_H"
+            sed -i -E '/^static __inline int islessgreater[[:space:]]*\(long double/d' "$MATH_H"
             echo "math.h patched successfully"
             # Show the relevant lines
-            grep -n "static __inline int signbit\|static __inline int fpclassify\|static __inline int isfinite\|static __inline int isinf\|static __inline int isnan\|static __inline int isnormal" "$MATH_H" | head -20
+            grep -n "static __inline int signbit\|static __inline int fpclassify\|static __inline int isfinite\|static __inline int isinf\|static __inline int isnan\|static __inline int isnormal\|static __inline int isunordered\|static __inline int isgreater\|static __inline int isgreaterequal\|static __inline int isless\|static __inline int islessequal\|static __inline int islessgreater" "$MATH_H" | head -40
           else
             echo "WARNING: $MATH_H not found"
           fi
