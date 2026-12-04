@@ -3,7 +3,6 @@
 #include "net.h"
 #include "patcher.h"
 #include <atomic>
-#include <cmath>
 #include <cstring>
 #include <stdarg.h>
 #include <stdlib.h> // calloc

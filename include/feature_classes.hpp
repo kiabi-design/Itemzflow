@@ -10,7 +10,6 @@
 #include <mutex>
 #include <string>
 #include <unordered_set>
-#include <cmath>
 
 // Forward declarations
 struct item_t;
@@ -367,8 +366,8 @@ public:
 
   double GetFractionalMinutes() {
     Stop();
-    double wholeMinutes;
-    double fractionalMinutes = modf(minutes, &wholeMinutes);
+    double wholeMinutes = static_cast<long long>(minutes);
+    double fractionalMinutes = minutes - wholeMinutes;
     return fractionalMinutes *
            60.0; // Convert fractional minutes to seconds for display
   }

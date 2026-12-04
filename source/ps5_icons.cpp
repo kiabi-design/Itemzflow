@@ -6,8 +6,15 @@
 #include "ps5_icons.h"
 #include "GLES2_common.h"
 #include "utils.h"
-#include <math.h>
 #include <vector>
+
+// Math constants (avoid including math.h which has signbit conflicts in OpenOrbis toolchain)
+#ifndef M_PI
+#define M_PI 3.14159265358979323846f
+#endif
+#ifndef M_PI_2
+#define M_PI_2 1.57079632679489661923f
+#endif
 
 // Shader for icon drawing (simple colored geometry)
 static GLuint iconShader = GL_NULL;

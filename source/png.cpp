@@ -12,6 +12,10 @@
 #include <png.h>
 #include <string.h>
 #include <stdlib.h>
+// Disable HDR and linear support in stb_image to avoid including math.h
+// (OpenOrbis toolchain math.h has signbit conflicts)
+#define STBI_NO_HDR
+#define STBI_NO_LINEAR
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
