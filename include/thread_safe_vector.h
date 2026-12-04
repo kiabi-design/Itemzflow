@@ -8,6 +8,8 @@
 
 #include <vector>
 #include <mutex>
+#include <utility>
+#include <stddef.h>
 #include "log.h"
 
 template <typename T>
@@ -62,6 +64,11 @@ public:
     void resize(size_t n) {
         std::lock_guard<std::mutex> lock(mtx);
         data.resize(n);
+    }
+
+    bool empty() const {
+        std::lock_guard<std::mutex> lock(mtx);
+        return data.empty();
     }
 
     // Copy constructor

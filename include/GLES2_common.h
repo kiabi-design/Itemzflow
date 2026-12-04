@@ -1,18 +1,18 @@
 #pragma once
 #include <time.h>
+#include <math.h>
 /// from demo-font.c
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
-#include <math.h>
 #include <memory>
 #include <string>
 #include <atomic>
+#include <mutex>
+#include <vector>
 
-// Include ItemExtraData definition (needed for std::unique_ptr<ItemExtraData> in item_t)
-// This was previously a forward declaration but unique_ptr requires complete type
-// when the containing struct is destroyed (e.g., in ThreadSafeVector destructor)
+// ItemExtraData is stored by value in item_t, so it must be complete here
 #include "item_extra_data.h"
 
 // Forward declaration for layout_t (defined below, used in defines.h)
@@ -68,28 +68,6 @@ static inline void mat4_set_orthographic(mat4* mat, float left, float right, flo
     m[14] = -(far + near) / fn;
 }
 
-static inline void mat4_set_perspective(mat4* mat, float fovy, float aspect, float near, float far) {
-    float* m = mat->m;
-    float f = 1.0f / tanf(fovy * 0.5f * 3.14159265359f / 180.0f);
-    float nf = 1.0f / (near - far);
-
-    mat4_set_identity(mat);
-    m[0] = f / aspect;
-    m[5] = f;
-    m[10] = (far + near) * nf;
-    m[11] = -1.0f;
-    m[14] = 2.0f * far * near * nf;
-    m[15] = 0.0f;
-}
-
-static inline void mat4_translate(mat4* mat, float x, float y, float z) {
-    float* m = mat->m;
-    m[12] += m[0] * x + m[4] * y + m[8] * z;
-    m[13] += m[1] * x + m[5] * y + m[9] * z;
-    m[14] += m[2] * x + m[6] * y + m[10] * z;
-    m[15] += m[3] * x + m[7] * y + m[11] * z;
-}
-
 static inline void mat4_multiply(mat4* result, const mat4* a, const mat4* b) {
     float* r = result->m;
     const float* am = a->m;
@@ -103,6 +81,96 @@ static inline void mat4_multiply(mat4* result, const mat4* a, const mat4* b) {
             }
         }
     }
+}
+
+// ---------------------------------------------------------------------------
+// freetype-gl compatible in-place API.
+// The original Itemzflow sources are written against freetype-gl's mat4:
+//   * data is row-major, translation lives in the LAST ROW (m[12..14])
+//   * mat4_multiply(self, other)  ==>  self = self * other  (row-major product)
+//   * mat4_translate / mat4_rotate / mat4_scale build a matrix and call it
+// e.g. GLES2_itemzflow.cpp does  translate(0,.625,0); rotate(...); translate(pos)
+// which only places the cover correctly with these semantics (the earlier stub
+// post-multiplied translations, i.e. the opposite order).
+// ---------------------------------------------------------------------------
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
+
+static inline void mat4_set_zero(mat4* mat) {
+    for (int i = 0; i < 16; i++) mat->m[i] = 0.0f;
+}
+
+// self = self * other
+static inline void mat4_multiply(mat4* self, const mat4* other) {
+    mat4 r;
+    const float* a = self->m;
+    const float* b = other->m;
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 4; j++) {
+            r.m[i * 4 + j] = a[i * 4 + 0] * b[0 * 4 + j] +
+                             a[i * 4 + 1] * b[1 * 4 + j] +
+                             a[i * 4 + 2] * b[2 * 4 + j] +
+                             a[i * 4 + 3] * b[3 * 4 + j];
+        }
+    }
+    *self = r;
+}
+
+static inline void mat4_translate(mat4* mat, float x, float y, float z) {
+    mat4 t;
+    mat4_set_identity(&t);
+    t.m[12] = x; t.m[13] = y; t.m[14] = z;
+    mat4_multiply(mat, &t);
+}
+
+static inline void mat4_scale(mat4* mat, float x, float y, float z) {
+    mat4 s;
+    mat4_set_zero(&s);
+    s.m[0] = x; s.m[5] = y; s.m[10] = z; s.m[15] = 1.0f;
+    mat4_multiply(mat, &s);
+}
+
+// angle in degrees, axis (x,y,z)
+static inline void mat4_rotate(mat4* mat, float angle, float x, float y, float z) {
+    const float c = cosf((float)M_PI * angle / 180.0f);
+    const float s = sinf((float)M_PI * angle / 180.0f);
+    const float norm = sqrtf(x * x + y * y + z * z);
+    if (norm == 0.0f) return;
+    x /= norm; y /= norm; z /= norm;
+
+    mat4 r;
+    mat4_set_identity(&r);
+    r.m[0]  = x * x * (1 - c) + c;      // m00
+    r.m[4]  = x * y * (1 - c) - z * s;  // m10
+    r.m[8]  = x * z * (1 - c) + y * s;  // m20
+    r.m[1]  = y * x * (1 - c) + z * s;  // m01
+    r.m[5]  = y * y * (1 - c) + c;      // m11
+    r.m[9]  = y * z * (1 - c) - x * s;  // m21
+    r.m[2]  = x * z * (1 - c) - y * s;  // m02
+    r.m[6]  = y * z * (1 - c) + x * s;  // m12
+    r.m[10] = z * z * (1 - c) + c;      // m22
+    mat4_multiply(mat, &r);
+}
+
+static inline void mat4_set_frustum(mat4* mat, float left, float right, float bottom, float top, float znear, float zfar) {
+    if (left == right || bottom == top || znear == zfar) return;
+    mat4_set_zero(mat);
+    mat->m[0]  = +2.0f * znear / (right - left);              // m00
+    mat->m[8]  = (right + left) / (right - left);             // m20
+    mat->m[5]  = +2.0f * znear / (top - bottom);              // m11
+    mat->m[13] = (top + bottom) / (top - bottom);             // m31
+    mat->m[10] = -(zfar + znear) / (zfar - znear);            // m22
+    mat->m[14] = -2.0f * zfar * znear / (zfar - znear);       // m32
+    mat->m[11] = -1.0f;                                       // m23
+}
+
+// fovy in degrees
+static inline void mat4_set_perspective(mat4* mat, float fovy, float aspect, float znear, float zfar) {
+    if (zfar == znear) return;
+    const float h = tanf(fovy / 360.0f * (float)M_PI) * znear;
+    const float w = h * aspect;
+    mat4_set_frustum(mat, -w, w, -h, h, znear, zfar);
 }
 
 // C++ style API (used by PS5 UI code)
@@ -130,50 +198,11 @@ static inline mat4 mat4_mul(const mat4& a, const mat4& b) {
     return result;
 }
 
-static inline void mat4_rotate(mat4* mat, float angle, float x, float y, float z) {
-    float* m = mat->m;
-    float c = cosf(angle);
-    float s = sinf(angle);
-    float t = 1.0f - c;
-    float len = sqrtf(x*x + y*y + z*z);
-    if (len == 0.0f) return;
-    x /= len; y /= len; z /= len;
 
-    mat4 rot;
-    float* r = rot.m;
-    r[0] = t*x*x + c;
-    r[1] = t*x*y + s*z;
-    r[2] = t*x*z - s*y;
-    r[3] = 0.0f;
-    r[4] = t*x*y - s*z;
-    r[5] = t*y*y + c;
-    r[6] = t*y*z + s*x;
-    r[7] = 0.0f;
-    r[8] = t*x*z + s*y;
-    r[9] = t*y*z - s*x;
-    r[10] = t*z*z + c;
-    r[11] = 0.0f;
-    r[12] = 0.0f;
-    r[13] = 0.0f;
-    r[14] = 0.0f;
-    r[15] = 1.0f;
-    mat4_multiply(mat, mat, &rot);
-}
-
-static inline void mat4_scale(mat4* mat, float x, float y, float z) {
-    float* m = mat->m;
-    m[0] *= x;  m[1] *= x;  m[2] *= x;  m[3] *= x;
-    m[4] *= y;  m[5] *= y;  m[6] *= y;  m[7] *= y;
-    m[8] *= z;  m[9] *= z;  m[10] *= z; m[11] *= z;
-}
-
-
-// Forward declaration for VertexBuffer (defined in feature_classes.hpp)
-// Needed before layout_t uses it, avoids circular include with feature_classes.hpp
-class VertexBuffer;
-
-// Custom deleter for VertexBuffer unique_ptr (defined in feature_classes.cpp)
-void vertex_buffer_delete_unique(VertexBuffer* ptr);
+// VertexBuffer must be a complete type: layout_t below holds it by value
+// (the sources call l.vbo.add_text(...), l.vbo = VertexBuffer(...), l.vbo->clear()).
+// feature_classes.hpp is self-contained, so there is no include cycle.
+#include "feature_classes.hpp"
 
 typedef enum vbo_status
 {
@@ -188,7 +217,7 @@ typedef enum vbo_status
 
 struct multi_t
 {
-    ivec4 pos = ivec4(0, 0, 0, 0);
+    ivec4 pos = (ivec4){0, 0, 0, 0};
     bool is_active = false;
 };
 struct STBIImageDeleter {
@@ -310,38 +339,8 @@ struct item_t {
     ItemCount count;
     AppIcon icon;
     multi_t multi_sel;
-    std::unique_ptr<ItemExtraData> extra_data;
+    ItemExtraData extra_data;   // by value: item_t must stay copyable (all_apps[g_idx] is copied)
     ItemFlags flags;
-
-    item_t() = default;
-
-    // Item lists and sorting code copy item_t values. Keep value semantics
-    // while owning ItemExtraData safely instead of making the type move-only.
-    item_t(const item_t& other)
-        : info(other.info),
-          count(other.count),
-          icon(other.icon),
-          multi_sel(other.multi_sel),
-          extra_data(other.extra_data
-              ? std::make_unique<ItemExtraData>(*other.extra_data)
-              : nullptr),
-          flags(other.flags) {}
-
-    item_t& operator=(const item_t& other) {
-        if (this == &other) return *this;
-        info = other.info;
-        count = other.count;
-        icon = other.icon;
-        multi_sel = other.multi_sel;
-        extra_data = other.extra_data
-            ? std::make_unique<ItemExtraData>(*other.extra_data)
-            : nullptr;
-        flags = other.flags;
-        return *this;
-    }
-
-    item_t(item_t&&) noexcept = default;
-    item_t& operator=(item_t&&) noexcept = default;
 };
 
 #include "thread_safe_vector.h"
@@ -364,14 +363,13 @@ struct layout_t
     //vec4 f_rect;    // field rectangle array
     // each layout will hold its ft-gl vertex buffer object
     //vertex_buffer_t* vbo = NULL;
-    std::unique_ptr<VertexBuffer, void(*)(VertexBuffer*)> vbo;
+    VertexBuffer vbo;
     vbo_status   vbo_s;
     bool is_shown, is_active, fs_is_active;
     std::recursive_mutex mtx;
 
     layout_t() : retries(0), item_c(0), curr_item(0), f_size(0), f_sele(0),
-             vbo_s(EMPTY), is_shown(false), is_active(false), fs_is_active(false),
-             vbo(nullptr, vertex_buffer_delete_unique)
+             vbo_s(EMPTY), is_shown(false), is_active(false), fs_is_active(false)
     {
         bound_box = {0, 0, 0, 0};
         fieldsize = {0, 0};
@@ -798,7 +796,7 @@ void set_cmp_token(const int index);
 int struct_cmp_by_token(const void* a, const void* b);
 
 /// from shader-common.c
-GLuint BuildProgram(const void* vShader, const void* fShader, int vs_size, int fs_size);
+GLuint BuildProgram(const char* vShader, const char* fShader, int vs_size, int fs_size);
 /* a double side (L/R) panel filemanager */
 extern layout_t fm_lp, fm_rp;
 
@@ -894,7 +892,7 @@ void flip_frame(void);
 
 // Forward declaration for BuildProgram (defined in shader_common.cpp)
 // Must be after OpenGL headers (included via defines.h) so GLuint is defined
-GLuint BuildProgram(const void* vShader, const void* fShader, int vs_size, int fs_size);
+GLuint BuildProgram(const char* vShader, const char* fShader, int vs_size, int fs_size);
 
 // ORBIS_CreateProgram wrapper for PS5 UI code (uses BuildProgram from shader_common.cpp)
 static inline GLuint ORBIS_CreateProgram(const char* vShader, const char* fShader) {

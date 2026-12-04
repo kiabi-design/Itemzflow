@@ -338,3 +338,15 @@ void GLES2_PS5Tiles_Render(int width, int height, int selectedIndex);
 void GLES2_PS5PillButton_Render(const vec4& rect, const vec3& accent, bool hover, bool active, bool focused, const char* text);
 void GLES2_PS5ButtonPrompt_Render(const vec4& rect, const vec3& glyphColor, GLuint glyphTexture, bool hover);
 void GLES2_PS5Toast_Render(const vec4& rect, const vec3& iconColor, float progress);
+
+// ---------------------------------------------------------------------------
+// Umbrella include.
+// Many translation units (GLES2_panel.cpp, GLES2_menu.cpp, GLES2_textures.cpp,
+// http.cpp, lang.cpp, ...) include ONLY "defines.h" and then use mat4, fmt::,
+// get->..., ps4_fw_version(), render_button(), THEME_NAME, etc. which live in
+// GLES2_common.h / utils.h. Pulling them in at the *end* of defines.h keeps the
+// old behaviour without re-creating the include cycle (utils.h includes
+// defines.h first, which is already processed at this point).
+// ---------------------------------------------------------------------------
+#include "GLES2_common.h"
+#include "utils.h"

@@ -1,19 +1,30 @@
 #pragma once
-#include "freetype-gl.h"
-#include "log.h"
-#ifdef __ORBIS__
-#include "orbisGl.h"
-#else
-#include <GLES2/gl2.h>
-#endif
+/*
+ * NOTE: this header is intentionally self-contained and does NOT include
+ * GLES2_common.h. GLES2_common.h includes *this* header (layout_t holds a
+ * VertexBuffer by value, so VertexBuffer must be a complete type there).
+ * Including GLES2_common.h from here made the include order matter.
+ */
+#include <stddef.h>
+#include <stdint.h>
+#include <chrono>
+#include <cmath>
 #include <memory>
 #include <mutex>
 #include <string>
 #include <unordered_set>
 
-// Forward declarations
+#ifdef __ORBIS__
+#include <orbisGl.h>
+#else
+#include <GLES2/gl2.h>
+#endif
+
+#include "freetype-gl.h"
+#include "log.h"
+
+// Forward declarations (full definitions live in GLES2_common.h)
 struct item_t;
-struct vertex_buffer_t;
 
 // text_gl_extra is defined in feature_classes.cpp
 void text_gl_extra(vertex_buffer_t *buffer, int num, GLuint texture, int idx,
@@ -195,6 +206,11 @@ public:
 
   bool empty() const { return buffer == nullptr; }
 
+  // the sources use both `vbo.clear()` and `vbo->clear()` (e.g. setting_p.vbo->clear());
+  // returning `this` makes both spellings valid on the same by-value object.
+  VertexBuffer *operator->() { return this; }
+  const VertexBuffer *operator->() const { return this; }
+
   explicit operator bool() const { return static_cast<bool>(buffer); }
 
   void append_to_vbo(vec3 *v) {
@@ -366,8 +382,8 @@ public:
 
   double GetFractionalMinutes() {
     Stop();
-    double wholeMinutes = static_cast<long long>(minutes);
-    double fractionalMinutes = minutes - wholeMinutes;
+    double wholeMinutes;
+    double fractionalMinutes = modf(minutes, &wholeMinutes);
     return fractionalMinutes *
            60.0; // Convert fractional minutes to seconds for display
   }

@@ -12,7 +12,45 @@
 #include <stddef.h>
 #include <stdint.h>
 
-// vec2 with swizzle support (.xy, .rgba, .st, .uv)
+// ---------------------------------------------------------------------------
+// Vector types
+//
+// GCC (and strict C++) do NOT allow a member that has a constructor inside an
+// anonymous struct/union ("member with constructor not allowed in anonymous
+// aggregate"), so the .xy/.zw/... swizzles can not simply be `vec2 xy;`.
+// Instead every swizzle is a tiny constructor-less proxy (swizzle2) that
+// overlays the owner's float[N] storage and converts to/from vec2/ivec2.
+// ---------------------------------------------------------------------------
+
+template <typename V, typename T, int N, int A, int B>
+struct swizzle2 {
+    T d[N];   // overlays the storage of the owning vector
+
+    swizzle2() = default;
+    swizzle2(const swizzle2&) = default;
+
+    operator V() const { return V(d[A], d[B]); }
+
+    swizzle2& operator=(const V& v) {
+        const T a = v.x, b = v.y;   // read first: v may alias *this
+        d[A] = a; d[B] = b;
+        return *this;
+    }
+    swizzle2& operator=(const swizzle2& o) { return *this = V(o); }
+    template <int C, int D>
+    swizzle2& operator=(const swizzle2<V, T, N, C, D>& o) { return *this = V(o); }
+};
+
+// read-only 4-component swizzle (e.g. vec3::xxxx used as `rect -= pa.xxxx`)
+template <typename V, typename T, int N, int A, int B, int C, int D>
+struct swizzle4 {
+    T d[N];
+    swizzle4() = default;
+    swizzle4(const swizzle4&) = default;
+    operator V() const { return V(d[A], d[B], d[C], d[D]); }
+};
+
+// vec2 (.xy, .rg, .st, .uv, .data)
 struct vec2 {
     union {
         struct { float x, y; };
@@ -24,113 +62,34 @@ struct vec2 {
 
     vec2() : x(0), y(0) {}
     vec2(float x_, float y_) : x(x_), y(y_) {}
-    vec2(float v) : x(v), y(v) {}
+    vec2(float v_) : x(v_), y(v_) {}
 
-    vec2 operator+(const vec2& other) const { return vec2(x + other.x, y + other.y); }
-    vec2 operator-(const vec2& other) const { return vec2(x - other.x, y - other.y); }
-    vec2 operator*(float scalar) const { return vec2(x * scalar, y * scalar); }
-    vec2 operator/(float scalar) const { return vec2(x / scalar, y / scalar); }
-    // Component-wise operations
-    vec2 operator*(const vec2& other) const { return vec2(x * other.x, y * other.y); }
-    vec2 operator/(const vec2& other) const { return vec2(x / other.x, y / other.y); }
+    vec2 operator-() const { return vec2(-x, -y); }
 
-    // Friend operators for double / vec2
-    friend vec2 operator/(double scalar, const vec2& v) { return vec2(scalar / v.x, scalar / v.y); }
-    friend vec2 operator/(float scalar, const vec2& v) { return vec2(scalar / v.x, scalar / v.y); }
-    vec2& operator+=(const vec2& other) { x += other.x; y += other.y; return *this; }
-    vec2& operator-=(const vec2& other) { x -= other.x; y -= other.y; return *this; }
-    vec2& operator*=(float scalar) { x *= scalar; y *= scalar; return *this; }
-    vec2& operator/=(float scalar) { x /= scalar; y /= scalar; return *this; }
-    // Component-wise assignment
-    vec2& operator*=(const vec2& other) { x *= other.x; y *= other.y; return *this; }
-    vec2& operator/=(const vec2& other) { x /= other.x; y /= other.y; return *this; }
+    vec2& operator+=(const vec2& o) { x += o.x; y += o.y; return *this; }
+    vec2& operator-=(const vec2& o) { x -= o.x; y -= o.y; return *this; }
+    vec2& operator*=(const vec2& o) { x *= o.x; y *= o.y; return *this; }
+    vec2& operator/=(const vec2& o) { x /= o.x; y /= o.y; return *this; }
+    vec2& operator*=(float k) { x *= k; y *= k; return *this; }
+    vec2& operator/=(float k) { x /= k; y /= k; return *this; }
 };
 
-struct vec2_swizzle {
-    float x, y;
-    operator vec2() const { return vec2(x, y); }
-    vec2_swizzle& operator=(const vec2& v) { x = v.x; y = v.y; return *this; }
-    vec2 operator+(const vec2& v) const { return vec2(x, y) + v; }
-    vec2 operator-(const vec2& v) const { return vec2(x, y) - v; }
-    vec2 operator*(float v) const { return vec2(x, y) * v; }
-    vec2 operator/(float v) const { return vec2(x, y) / v; }
-    // Component-wise operations with vec2
-    vec2 operator*(const vec2& v) const { return vec2(x * v.x, y * v.y); }
-    vec2 operator/(const vec2& v) const { return vec2(x / v.x, y / v.y); }
-};
+// free operators: component-wise (GLSL semantics) + scalar forms.
+// They are non-members so swizzle proxies (r.xy / resolution) convert implicitly.
+inline vec2 operator+(const vec2& a, const vec2& b) { return vec2(a.x + b.x, a.y + b.y); }
+inline vec2 operator-(const vec2& a, const vec2& b) { return vec2(a.x - b.x, a.y - b.y); }
+inline vec2 operator*(const vec2& a, const vec2& b) { return vec2(a.x * b.x, a.y * b.y); }
+inline vec2 operator/(const vec2& a, const vec2& b) { return vec2(a.x / b.x, a.y / b.y); }
+inline vec2 operator+(const vec2& a, float k) { return vec2(a.x + k, a.y + k); }
+inline vec2 operator-(const vec2& a, float k) { return vec2(a.x - k, a.y - k); }
+inline vec2 operator*(const vec2& a, float k) { return vec2(a.x * k, a.y * k); }
+inline vec2 operator/(const vec2& a, float k) { return vec2(a.x / k, a.y / k); }
+inline vec2 operator+(float k, const vec2& a) { return vec2(k + a.x, k + a.y); }
+inline vec2 operator-(float k, const vec2& a) { return vec2(k - a.x, k - a.y); }
+inline vec2 operator*(float k, const vec2& a) { return vec2(k * a.x, k * a.y); }
+inline vec2 operator/(float k, const vec2& a) { return vec2(k / a.x, k / a.y); }
 
-// vec3 with swizzle support (.xy, .xz, .yz, etc.)
-struct vec3 {
-    union {
-        struct { float x, y, z; };
-        struct { float r, g, b; };
-        struct { float s, t, p; };
-        struct { vec2_swizzle xy; };  // Swizzle: .xy
-        struct { vec2_swizzle xz; };  // Swizzle: .xz (overlaps, use carefully)
-        struct { vec2_swizzle yz; };  // Swizzle: .yz (overlaps, use carefully)
-        float data[3];
-    };
-
-    vec3() : x(0), y(0), z(0) {}
-    vec3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    vec3(float v) : x(v), y(v), z(v) {}
-
-    vec3 operator+(const vec3& other) const { return vec3(x + other.x, y + other.y, z + other.z); }
-    vec3 operator-(const vec3& other) const { return vec3(x - other.x, y - other.y, z - other.z); }
-    vec3 operator*(float scalar) const { return vec3(x * scalar, y * scalar, z * scalar); }
-    vec3 operator/(float scalar) const { return vec3(x / scalar, y / scalar, z / scalar); }
-    vec3& operator+=(const vec3& other) { x += other.x; y += other.y; z += other.z; return *this; }
-    vec3& operator-=(const vec3& other) { x -= other.x; y -= other.y; z -= other.z; return *this; }
-    vec3& operator*=(float scalar) { x *= scalar; y *= scalar; z *= scalar; return *this; }
-    vec3& operator/=(float scalar) { x /= scalar; y /= scalar; z /= scalar; return *this; }
-
-    // Friend operators for scalar / vec3 and scalar * vec3
-    friend vec3 operator/(double scalar, const vec3& v) { return vec3(scalar / v.x, scalar / v.y, scalar / v.z); }
-    friend vec3 operator/(float scalar, const vec3& v) { return vec3(scalar / v.x, scalar / v.y, scalar / v.z); }
-    friend vec3 operator*(double scalar, const vec3& v) { return vec3(v.x * scalar, v.y * scalar, v.z * scalar); }
-    friend vec3 operator*(float scalar, const vec3& v) { return vec3(v.x * scalar, v.y * scalar, v.z * scalar); }
-    friend vec3 operator*(int scalar, const vec3& v) { return vec3(v.x * scalar, v.y * scalar, v.z * scalar); }
-};
-
-// vec4 with full swizzle support (.xy, .zw, .xyzw, .rgba, .yw, .wy, etc.)
-struct vec4 {
-    union {
-        struct { float x, y, z, w; };
-        struct { float r, g, b, a; };
-        struct { float s, t, p, q; };
-        struct { vec2_swizzle xy; vec2_swizzle zw; };  // Swizzle: .xy, .zw
-        struct { vec2_swizzle yw; };           // Swizzle: .yw (y, w)
-        struct { vec2_swizzle wy; };           // Swizzle: .wy (w, y)
-        struct { vec2_swizzle xz; };           // Swizzle: .xz (x, z)
-        struct { vec2_swizzle zx; };           // Swizzle: .zx (z, x)
-        struct { vec2_swizzle xw; };           // Swizzle: .xw (x, w)
-        struct { vec2_swizzle zy; };           // Swizzle: .zy (z, y)
-        float data[4];
-    };
-
-    vec4() : x(0), y(0), z(0), w(0) {}
-    vec4(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
-    vec4(float v) : x(v), y(v), z(v), w(v) {}
-    vec4(const vec3& v, float w_) : x(v.x), y(v.y), z(v.z), w(w_) {}
-    vec4(const vec2& v, float z_, float w_) : x(v.x), y(v.y), z(z_), w(w_) {}
-
-    vec4 operator+(const vec4& other) const { return vec4(x + other.x, y + other.y, z + other.z, w + other.w); }
-    vec4 operator-(const vec4& other) const { return vec4(x - other.x, y - other.y, z - other.z, w - other.w); }
-    vec4 operator*(float scalar) const { return vec4(x * scalar, y * scalar, z * scalar, w * scalar); }
-    vec4 operator/(float scalar) const { return vec4(x / scalar, y / scalar, z / scalar, w / scalar); }
-    vec4& operator+=(const vec4& other) { x += other.x; y += other.y; z += other.z; w += other.w; return *this; }
-    vec4& operator-=(const vec4& other) { x -= other.x; y -= other.y; z -= other.z; w -= other.w; return *this; }
-    vec4& operator*=(float scalar) { x *= scalar; y *= scalar; z *= scalar; w *= scalar; return *this; }
-    vec4& operator/=(float scalar) { x /= scalar; y /= scalar; z /= scalar; w /= scalar; return *this; }
-
-    // Friend operators for scalar / vec4 and scalar * vec4
-    friend vec4 operator/(double scalar, const vec4& v) { return vec4(scalar / v.x, scalar / v.y, scalar / v.z, scalar / v.w); }
-    friend vec4 operator/(float scalar, const vec4& v) { return vec4(scalar / v.x, scalar / v.y, scalar / v.z, scalar / v.w); }
-    friend vec4 operator*(double scalar, const vec4& v) { return vec4(v.x * scalar, v.y * scalar, v.z * scalar, v.w * scalar); }
-    friend vec4 operator*(float scalar, const vec4& v) { return vec4(v.x * scalar, v.y * scalar, v.z * scalar, v.w * scalar); }
-};
-
-// ivec2 with swizzle support
+// ivec2
 struct ivec2 {
     union {
         struct { int x, y; };
@@ -144,42 +103,127 @@ struct ivec2 {
     ivec2(int v) : x(v), y(v) {}
 };
 
-
-struct ivec2_swizzle {
-    int x, y;
-    operator ivec2() const { return ivec2(x, y); }
-    ivec2_swizzle& operator=(const ivec2& v) { x = v.x; y = v.y; return *this; }
-};
-
-
-// ivec4 with swizzle support
-struct ivec4 {
-    union {
-        struct { int x, y, z, w; };
-        struct { int r, g, b, a; };
-        struct { ivec2_swizzle xy; ivec2_swizzle zw; };
-        int data[4];
-    };
-
-    ivec4() : x(0), y(0), z(0), w(0) {}
-    ivec4(int x_, int y_, int z_, int w_) : x(x_), y(y_), z(z_), w(w_) {}
-    ivec4(int v) : x(v), y(v), z(v), w(v) {}
-};
-
-// ivec3 with swizzle support
+// ivec3 (.xyz, .xy)  - used by GLES2_filemanager.cpp: ivec3 X = (ivec3){...}; l.item_sel = X.xy;
 struct ivec3 {
     union {
         struct { int x, y, z; };
         struct { int r, g, b; };
-        struct { int s, t, p; };
-        struct { ivec2_swizzle xy; };  // Swizzle: .xy
+        swizzle2<ivec2, int, 3, 0, 1> xy;
         int data[3];
     };
 
     ivec3() : x(0), y(0), z(0) {}
     ivec3(int x_, int y_, int z_) : x(x_), y(y_), z(z_) {}
     ivec3(int v) : x(v), y(v), z(v) {}
+    ivec3(const ivec3& o) : x(o.x), y(o.y), z(o.z) {}
+    ivec3& operator=(const ivec3& o) { x = o.x; y = o.y; z = o.z; return *this; }
 };
+
+struct vec4;
+
+#define FTGL_SWZ2_V(NAME, A, B) swizzle2<vec2, float, 3, A, B> NAME
+#define FTGL_SWZ2_Q(NAME, A, B) swizzle2<vec2, float, 4, A, B> NAME
+
+// vec3 (.xyz, .rgb, .stp, swizzles .xy .xz .yz ...)
+struct vec3 {
+    union {
+        struct { float x, y, z; };
+        struct { float r, g, b; };
+        struct { float s, t, p; };
+        FTGL_SWZ2_V(xy, 0, 1); FTGL_SWZ2_V(xz, 0, 2);
+        FTGL_SWZ2_V(yx, 1, 0); FTGL_SWZ2_V(yz, 1, 2);
+        FTGL_SWZ2_V(zx, 2, 0); FTGL_SWZ2_V(zy, 2, 1);
+        swizzle4<vec4, float, 3, 0, 0, 0, 0> xxxx;
+        swizzle4<vec4, float, 3, 1, 1, 1, 1> yyyy;
+        swizzle4<vec4, float, 3, 2, 2, 2, 2> zzzz;
+        float data[3];
+    };
+
+    vec3() : x(0), y(0), z(0) {}
+    vec3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+    vec3(float v) : x(v), y(v), z(v) {}
+    vec3(const vec3& o) : x(o.x), y(o.y), z(o.z) {}
+    // A union member with a user-provided copy-assignment (swizzle2) would make
+    // the implicit vec3::operator= deleted, so it is spelled out.
+    vec3& operator=(const vec3& o) { x = o.x; y = o.y; z = o.z; return *this; }
+
+    vec3 operator+(const vec3& o) const { return vec3(x + o.x, y + o.y, z + o.z); }
+    vec3 operator-(const vec3& o) const { return vec3(x - o.x, y - o.y, z - o.z); }
+    vec3 operator*(float k) const { return vec3(x * k, y * k, z * k); }
+    vec3 operator/(float k) const { return vec3(x / k, y / k, z / k); }
+    vec3& operator+=(const vec3& o) { x += o.x; y += o.y; z += o.z; return *this; }
+    vec3& operator-=(const vec3& o) { x -= o.x; y -= o.y; z -= o.z; return *this; }
+    vec3& operator*=(float k) { x *= k; y *= k; z *= k; return *this; }
+    vec3& operator/=(float k) { x /= k; y /= k; z /= k; return *this; }
+};
+
+// vec4 (.xyzw, .rgba, .stpq, every 2-component swizzle: .xy .zw .xz .yw .wy .xw .zy ...)
+struct vec4 {
+    union {
+        struct { float x, y, z, w; };
+        struct { float r, g, b, a; };
+        struct { float s, t, p, q; };
+        FTGL_SWZ2_Q(xy, 0, 1); FTGL_SWZ2_Q(xz, 0, 2); FTGL_SWZ2_Q(xw, 0, 3);
+        FTGL_SWZ2_Q(yx, 1, 0); FTGL_SWZ2_Q(yz, 1, 2); FTGL_SWZ2_Q(yw, 1, 3);
+        FTGL_SWZ2_Q(zx, 2, 0); FTGL_SWZ2_Q(zy, 2, 1); FTGL_SWZ2_Q(zw, 2, 3);
+        FTGL_SWZ2_Q(wx, 3, 0); FTGL_SWZ2_Q(wy, 3, 1); FTGL_SWZ2_Q(wz, 3, 2);
+        swizzle4<vec4, float, 4, 0, 0, 0, 0> xxxx;
+        swizzle4<vec4, float, 4, 1, 1, 1, 1> yyyy;
+        swizzle4<vec4, float, 4, 2, 2, 2, 2> zzzz;
+        swizzle4<vec4, float, 4, 3, 3, 3, 3> wwww;
+        float data[4];
+    };
+
+    vec4() : x(0), y(0), z(0), w(0) {}
+    vec4(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
+    vec4(float v) : x(v), y(v), z(v), w(v) {}
+    vec4(const vec3& v, float w_) : x(v.x), y(v.y), z(v.z), w(w_) {}
+    vec4(const vec2& v, float z_, float w_) : x(v.x), y(v.y), z(z_), w(w_) {}
+    vec4(const vec4& o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
+    vec4& operator=(const vec4& o) { x = o.x; y = o.y; z = o.z; w = o.w; return *this; }
+
+    vec4 operator-() const { return vec4(-x, -y, -z, -w); }
+
+    vec4& operator+=(const vec4& o) { x += o.x; y += o.y; z += o.z; w += o.w; return *this; }
+    vec4& operator-=(const vec4& o) { x -= o.x; y -= o.y; z -= o.z; w -= o.w; return *this; }
+    vec4& operator*=(const vec4& o) { x *= o.x; y *= o.y; z *= o.z; w *= o.w; return *this; }
+    vec4& operator/=(const vec4& o) { x /= o.x; y /= o.y; z /= o.z; w /= o.w; return *this; }
+    vec4& operator*=(float k) { x *= k; y *= k; z *= k; w *= k; return *this; }
+    vec4& operator/=(float k) { x /= k; y /= k; z /= k; w /= k; return *this; }
+};
+
+inline vec4 operator+(const vec4& a, const vec4& b) { return vec4(a.x + b.x, a.y + b.y, a.z + b.z, a.w + b.w); }
+inline vec4 operator-(const vec4& a, const vec4& b) { return vec4(a.x - b.x, a.y - b.y, a.z - b.z, a.w - b.w); }
+inline vec4 operator*(const vec4& a, const vec4& b) { return vec4(a.x * b.x, a.y * b.y, a.z * b.z, a.w * b.w); }
+inline vec4 operator/(const vec4& a, const vec4& b) { return vec4(a.x / b.x, a.y / b.y, a.z / b.z, a.w / b.w); }
+inline vec4 operator+(const vec4& a, float k) { return vec4(a.x + k, a.y + k, a.z + k, a.w + k); }
+inline vec4 operator-(const vec4& a, float k) { return vec4(a.x - k, a.y - k, a.z - k, a.w - k); }
+inline vec4 operator*(const vec4& a, float k) { return vec4(a.x * k, a.y * k, a.z * k, a.w * k); }
+inline vec4 operator/(const vec4& a, float k) { return vec4(a.x / k, a.y / k, a.z / k, a.w / k); }
+inline vec4 operator+(float k, const vec4& a) { return vec4(k + a.x, k + a.y, k + a.z, k + a.w); }
+inline vec4 operator-(float k, const vec4& a) { return vec4(k - a.x, k - a.y, k - a.z, k - a.w); }
+inline vec4 operator*(float k, const vec4& a) { return vec4(k * a.x, k * a.y, k * a.z, k * a.w); }
+inline vec4 operator/(float k, const vec4& a) { return vec4(k / a.x, k / a.y, k / a.z, k / a.w); }
+
+// ivec4 (.xyzw, .rgba, .xy, .zw)
+struct ivec4 {
+    union {
+        struct { int x, y, z, w; };
+        struct { int r, g, b, a; };
+        swizzle2<ivec2, int, 4, 0, 1> xy;
+        swizzle2<ivec2, int, 4, 2, 3> zw;
+        int data[4];
+    };
+
+    ivec4() : x(0), y(0), z(0), w(0) {}
+    ivec4(int x_, int y_, int z_, int w_) : x(x_), y(y_), z(z_), w(w_) {}
+    ivec4(int v) : x(v), y(v), z(v), w(v) {}
+    ivec4(const ivec4& o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
+    ivec4& operator=(const ivec4& o) { x = o.x; y = o.y; z = o.z; w = o.w; return *this; }
+};
+
+#undef FTGL_SWZ2_V
+#undef FTGL_SWZ2_Q
 
 // Vertex buffer opaque type
 typedef struct vertex_buffer_t vertex_buffer_t;
@@ -207,7 +251,6 @@ void vertex_buffer_push_back(vertex_buffer_t* buffer, const void* vertices, size
 
 // Font functions (stubs - return NULL/0 for PS5 UI which uses procedural rendering)
 texture_font_t* texture_font_new_from_file(void* atlas, const char* filename, float size);
-texture_font_t* texture_font_new_from_memory(void* atlas, float size, const unsigned char* data, size_t data_size);
 void texture_font_delete(texture_font_t* font);
 texture_glyph_t* texture_font_get_glyph(texture_font_t* font, const char* codepoint);
 float texture_glyph_get_kerning(texture_glyph_t* glyph, const char* codepoint);
@@ -217,15 +260,16 @@ static inline void texture_font_load_glyphs(texture_font_t* font, const char* co
 }
 
 // Atlas type (for font)
+// same field layout as upstream freetype-gl (atlas->id / width / height / data are used)
 typedef struct texture_atlas_t {
-    uint32_t id;         // OpenGL texture ID (using uint32_t to avoid GL dependency)
-    size_t width;        // Atlas width
-    size_t height;       // Atlas height
-    int depth;           // Bit depth (1, 3, 4)
-    unsigned char* data; // Pixel data
-    size_t used;         // Used space
+    void*          nodes;
+    size_t         width;
+    size_t         height;
+    size_t         depth;
+    size_t         used;
+    unsigned int   id;
+    unsigned char* data;
 } texture_atlas_t;
-
 texture_atlas_t* texture_atlas_new(size_t width, size_t height, int depth);
 void texture_atlas_delete(texture_atlas_t* atlas);
 
