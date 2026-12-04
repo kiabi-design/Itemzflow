@@ -12,13 +12,42 @@ target ?= ps4_elf_sce
 TargetFile = homebrew.elf
 AUTH_INFO = 000000000000000000000000001C004000FF000000000080000000000000000000000000000000000000008000400040000000000000008000000000000000080040FFFF000000F00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
 
-# Compiler and tools (OpenOrbis toolchain)
-CXX ?= orbis-clang++
-CC  ?= orbis-clang
-AR  ?= orbis-ar
-AS  ?= orbis-clang
-LD  ?= orbis-clang++
+# ---------------------------------------------------------------------------
+# Compiler selection
+#
+# BUG FIXED: the old lines were `CXX ?= orbis-clang++` etc.  GNU make predefines
+# CXX=g++, CC=cc, AR=ar, AS=as, so `?=` never assigned anything and the HOST g++
+# compiled the PS4 sources against the FreeBSD/libc++ headers of the toolchain
+# (see "g++ -fstack-protector-all ..." in the CI log).  That is where the
+# "conflicting declaration of C function 'int signbit(double)'", the
+# "member with constructor not allowed in anonymous aggregate" and the
+# "explicit specialization in non-namespace scope" errors came from.
+# `$(origin X)` is "default" when X was not set by the user/environment.
+# ---------------------------------------------------------------------------
+define first_tool
+$(firstword $(foreach c,$(1),$(if $(shell command -v $(c) 2>/dev/null),$(c))))
+endef
+
+ifeq ($(origin CXX),default)
+CXX := $(call first_tool,orbis-clang++ clang++-18 clang++-17 clang++-16 clang++)
+endif
+ifeq ($(origin CC),default)
+CC := $(call first_tool,orbis-clang clang-18 clang-17 clang-16 clang)
+endif
 OBJCOPY ?= orbis-objcopy
+
+ifeq ($(strip $(CXX)),)
+$(error No clang++ found in PATH. Install clang/lld (e.g. apt install clang-18 lld-18) or pass CXX=/path/to/orbis-clang++)
+endif
+ifeq ($(findstring clang,$(CXX)),)
+$(error CXX='$(CXX)' is not clang. PS4 code must not be built with the host GCC (pass CXX=clang++ or orbis-clang++))
+endif
+
+# A plain clang has to be told to cross-compile for the PS4 (FreeBSD 12, x86_64),
+# exactly like the OpenOrbis samples do.  An orbis-clang wrapper already knows it.
+ifeq ($(findstring orbis-clang,$(CXX)),)
+TargetFlags := --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -isysroot $(ORBISDEV)
+endif
 
 # Output paths
 OutPath ?= bin
@@ -36,31 +65,30 @@ LinkerFlags += -ltag -lSceShellCoreUtil_stub -ldumper -lc++ -lc++abi -lc++experi
                -lSceShellUIUtil_stub -lSceSysCore_stub
 
 # Compiler flags
+CompilerFlagsCpp += $(TargetFlags)
 CompilerFlagsCpp += -fstack-protector-all -Wall -DFMT_HEADER_ONLY
+# precompiled shader blobs (include/shaders/*.essl.h) are `const char[]` initialised with
+# values > 127: that is a hard error for narrowing in C++11 (GCC: -Wno-narrowing)
+CompilerFlagsCpp += -Wno-narrowing -Wno-c++11-narrowing
 CompilerFlagsCpp += -std=c++17 -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H \
                     -D_U_="__attribute__((unused))" -D__ORBIS__=1 -D_ORBIS_ -DNDEBUG -D_BSD_SOURCE \
                     -fno-exceptions -frtti
-# Workaround for OpenOrbis toolchain math.h bug:
-# The toolchain's math.h declares signbit, fpclassify, isfinite, isinf, isnan
-# as static inline functions with C linkage for float/double/long double,
-# which conflicts in C++ mode. Disable these builtins to avoid conflicts.
-CompilerFlagsCpp += -fno-builtin-signbit -fno-builtin-fpclassify \
-                    -fno-builtin-isfinite -fno-builtin-isinf -fno-builtin-isnan
-CompilerFlags += -D_FILE_OFFSET_BITS=64
+CompilerFlags += $(TargetFlags) -D_FILE_OFFSET_BITS=64
 
 # Include paths - try both official SDK layout and OpenOrbis layout
+# (SDK dirs are -isystem: SDK headers are not ours to warn about; order is unchanged)
 IncludePath += -Iinclude
-IncludePath += -I$(ORBISDEV)/usr/include
-IncludePath += -I$(ORBISDEV)/usr/include/c++/v1
-IncludePath += -I$(ORBISDEV)/usr/include/orbis
-IncludePath += -I$(ORBISDEV)/usr/include/orbis/freetype-gl
+IncludePath += -isystem $(ORBISDEV)/usr/include
+IncludePath += -isystem $(ORBISDEV)/usr/include/c++/v1
+IncludePath += -isystem $(ORBISDEV)/usr/include/orbis
+IncludePath += -isystem $(ORBISDEV)/usr/include/orbis/freetype-gl
 # OpenOrbis toolchain paths
-IncludePath += -I$(ORBISDEV)/include
-IncludePath += -I$(ORBISDEV)/include/c++/v1
-IncludePath += -I$(ORBISDEV)/include/orbis
-IncludePath += -I$(ORBISDEV)/include/orbis/freetype-gl
-# LLVM builtin headers
-IncludePath += -I$(ORBISDEV)/lib/clang/18/include
+IncludePath += -isystem $(ORBISDEV)/include
+IncludePath += -isystem $(ORBISDEV)/include/c++/v1
+IncludePath += -isystem $(ORBISDEV)/include/orbis
+IncludePath += -isystem $(ORBISDEV)/include/orbis/freetype-gl
+# LLVM builtin headers (only if the toolchain ships them)
+IncludePath += $(foreach d,$(wildcard $(ORBISDEV)/lib/clang/*/include),-isystem $(d))
 
 # Library paths
 LibraryPath += -L$(ORBISDEV)/usr/lib
