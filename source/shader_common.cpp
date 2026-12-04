@@ -78,7 +78,7 @@ static GLuint compile(GLenum type, const char* source, int size) {
 }
 
 
-GLuint BuildProgram(const char* vShader, const char* fShader, int vs_size, int fs_size)
+GLuint BuildProgram(const void* vShader, const void* fShader, int vs_size, int fs_size)
 {
     return LinkProgram(compile(GL_VERTEX_SHADER, vShader, vs_size), compile(GL_FRAGMENT_SHADER, fShader, fs_size));
 }

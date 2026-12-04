@@ -746,7 +746,7 @@ void set_cmp_token(const int index);
 int struct_cmp_by_token(const void* a, const void* b);
 
 /// from shader-common.c
-GLuint BuildProgram(const char* vShader, const char* fShader, int vs_size, int fs_size);
+GLuint BuildProgram(const void* vShader, const void* fShader, int vs_size, int fs_size);
 /* a double side (L/R) panel filemanager */
 extern layout_t fm_lp, fm_rp;
 
@@ -842,7 +842,7 @@ void flip_frame(void);
 
 // Forward declaration for BuildProgram (defined in shader_common.cpp)
 // Must be after OpenGL headers (included via defines.h) so GLuint is defined
-GLuint BuildProgram(const char* vShader, const char* fShader, int vs_size, int fs_size);
+GLuint BuildProgram(const void* vShader, const void* fShader, int vs_size, int fs_size);
 
 // ORBIS_CreateProgram wrapper for PS5 UI code (uses BuildProgram from shader_common.cpp)
 static inline GLuint ORBIS_CreateProgram(const char* vShader, const char* fShader) {
