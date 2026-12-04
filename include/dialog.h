@@ -199,6 +199,26 @@ typedef struct {
     int unk3;
 } OrbisMsgDialogResult;
 
+// Message Dialog progress bar parameter structure
+typedef struct {
+    int size;
+    int unk0;
+    OrbisMsgDialogProgressBarType barType;
+    const char* msg;
+    int unk1;
+    int unk2;
+} OrbisMsgDialogProgressBarParam;
+
+// Message Dialog user message parameter structure
+typedef struct {
+    int size;
+    int unk0;
+    const char* msg;
+    int buttonType;
+    int unk1;
+    int unk2;
+} OrbisMsgDialogUserMessageParam;
+
 // Message Dialog parameter structure
 typedef struct {
     int size;
@@ -210,24 +230,16 @@ typedef struct {
     int buttonType;
     int unk2;
     void* userData;
+    OrbisMsgDialogProgressBarParam* progBarParam;
+    OrbisMsgDialogUserMessageParam* userMsgParam;
 } OrbisMsgDialogParam;
-
-// Message Dialog progress bar parameter structure
-typedef struct {
-    int size;
-    int unk0;
-    OrbisMsgDialogProgressBarType barType;
-    const char* msg;
-    int unk1;
-    int unk2;
-} OrbisMsgDialogProgressBarParam;
 
 // Message Dialog functions
 int sceMsgDialogInitialize(void);
 void sceMsgDialogTerminate(void);
 int sceMsgDialogOpen(const OrbisMsgDialogParam* param);
 int sceMsgDialogClose(void);
-int sceMsgDialogUpdateStatus(void);
+OrbisCommonDialogStatus sceMsgDialogUpdateStatus(void);
 int sceMsgDialogGetResult(OrbisMsgDialogResult* result);
 int sceMsgDialogProgressBarSetValue(int target, int value);
 int sceMsgDialogProgressBarSetMsg(int target, const char* msg);

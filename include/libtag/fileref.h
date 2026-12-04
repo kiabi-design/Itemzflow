@@ -24,7 +24,7 @@ typedef struct {
 } TagLib_String;
 
 // FileRef functions
-TagLib_FileRef* TagLib_FileRef_new(const char* fileName, int readAudioProperties = 1, int audioPropertiesStyle = 0);
+TagLib_FileRef* TagLib_FileRef_new(const char* fileName, int readAudioProperties, int audioPropertiesStyle);
 void TagLib_FileRef_delete(TagLib_FileRef* file);
 int TagLib_FileRef_isNull(const TagLib_FileRef* file);
 
@@ -50,11 +50,70 @@ int TagLib_AudioProperties_sampleRate(const TagLib_AudioProperties* props);
 int TagLib_AudioProperties_channels(const TagLib_AudioProperties* props);
 
 // String functions
-const char* TagLib_String_toCString(const TagLib_String* str, int encoding = 0);
+const char* TagLib_String_toCString(const TagLib_String* str, int encoding);
 void TagLib_String_delete(TagLib_String* str);
 
 #ifdef __cplusplus
 }
+#endif
+
+// C++ wrapper namespace for TagLib (to match TagLib::FileRef usage)
+#ifdef __cplusplus
+namespace TagLib {
+
+class String {
+public:
+    String() : c_str_(nullptr) {}
+    String(const char* str) : c_str_(str) {}
+    const char* toCString(bool) const { return c_str_; }
+    bool isEmpty() const { return c_str_ == nullptr || c_str_[0] == '\0'; }
+private:
+    const char* c_str_;
+};
+
+class Tag {
+public:
+    Tag() : tag_(nullptr) {}
+    explicit Tag(TagLib_Tag* t) : tag_(t) {}
+    String title() const { return String(TagLib_Tag_title(tag_)->data); }
+    String artist() const { return String(TagLib_Tag_artist(tag_)->data); }
+    String album() const { return String(TagLib_Tag_album(tag_)->data); }
+    String comment() const { return String(TagLib_Tag_comment(tag_)->data); }
+    String genre() const { return String(TagLib_Tag_genre(tag_)->data); }
+    int year() const { return TagLib_Tag_year(tag_); }
+    int track() const { return TagLib_Tag_track(tag_); }
+private:
+    TagLib_Tag* tag_;
+};
+
+class AudioProperties {
+public:
+    AudioProperties() : props_(nullptr) {}
+    explicit AudioProperties(TagLib_AudioProperties* p) : props_(p) {}
+    int length() const { return TagLib_AudioProperties_length(props_); }
+    int bitrate() const { return TagLib_AudioProperties_bitrate(props_); }
+    int sampleRate() const { return TagLib_AudioProperties_sampleRate(props_); }
+    int channels() const { return TagLib_AudioProperties_channels(props_); }
+private:
+    TagLib_AudioProperties* props_;
+};
+
+class FileRef {
+public:
+    FileRef() : file_(nullptr) {}
+    explicit FileRef(const char* fileName, int readAudioProperties = 1, int audioPropertiesStyle = 0) {
+        file_ = TagLib_FileRef_new(fileName, readAudioProperties, audioPropertiesStyle);
+    }
+    ~FileRef() { if (file_) TagLib_FileRef_delete(file_); }
+
+    bool isNull() const { return file_ == nullptr || TagLib_FileRef_isNull(file_); }
+    Tag tag() const { return Tag(TagLib_FileRef_tag(file_)); }
+    AudioProperties audioProperties() const { return AudioProperties(TagLib_FileRef_audioProperties(file_)); }
+private:
+    TagLib_FileRef* file_;
+};
+
+} // namespace TagLib
 #endif
 
 #endif // LIBTAG_FILEREF_H

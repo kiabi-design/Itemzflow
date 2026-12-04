@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include "utils.h"
 #include "item_extra_data.h"
 #include <errno.h>
@@ -7,7 +8,6 @@
 #include <md5.h>
 #include <pthread.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <sys/time.h>
 #include <dlfcn.h>
 #include <dirent.h>

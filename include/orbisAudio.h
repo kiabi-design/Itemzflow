@@ -13,6 +13,9 @@
 extern "C" {
 #endif
 
+// Audio sample type (16-bit signed integer)
+typedef int16_t OrbisAudioSample;
+
 // Audio channel identifiers
 #define ORBISAUDIO_CHANNEL_MAIN 0
 #define ORBISAUDIO_CHANNEL_BGM  1
