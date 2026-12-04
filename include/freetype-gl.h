@@ -172,6 +172,7 @@ struct ivec3 {
         struct { int x, y, z; };
         struct { int r, g, b; };
         struct { int s, t, p; };
+        struct { ivec2_swizzle xy; };  // Swizzle: .xy
         int data[3];
     };
 
