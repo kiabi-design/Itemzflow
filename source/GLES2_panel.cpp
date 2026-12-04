@@ -12,6 +12,8 @@
 #include <string.h>
 
 #include "defines.h"
+#include "feature_classes.hpp"
+#include <fmt/format.h>
 #if defined(__ORBIS__)
 #include "shaders.h"
 #else
@@ -21,6 +23,7 @@
 #include <pwd.h>
 #endif
 #include "GLES2_common.h"
+#include "utils.h"
 
 extern char selected_text[64];
 extern GLuint glsl_Program[4];

@@ -51,6 +51,14 @@ jobs:
           echo "Toolchain extracted to: ${ORBISDEV}"
           ls -la "${ORBISDEV}/bin/"
 
+      # Download pugixml.hpp (single header XML library)
+      - name: Download pugixml.hpp
+        run: |
+          mkdir -p "${{ github.workspace }}/external/pugixml"
+          curl -L -o "${{ github.workspace }}/external/pugixml/pugixml.hpp" \
+            "https://github.com/zeux/pugixml/releases/download/v1.14/pugixml.hpp"
+          echo "pugixml.hpp downloaded to external/pugixml/"
+
       # Patch toolchain math.h to fix signbit/fpclassify/isfinite/isinf/isnan conflicts
       # The toolchain's math.h declares these as static inline functions for float/double/long double
       # with C linkage, which conflicts in C++ mode. We patch it to only declare the double version.
