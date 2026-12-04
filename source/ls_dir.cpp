@@ -543,7 +543,7 @@ bool ScanForVapps() {
        rmtree(metapath.c_str());
        unlink(metapath.c_str());
        mkdir(metapath.c_str(), 0777);
-       copy_dir(game.info.vapp_path + "/sce_sys", metapath);
+       copy_dir((game.info.vapp_path + "/sce_sys").c_str(), metapath.c_str());
        // }
 
       add_games_msg << "Game Name: " << game.info.name << " ("
