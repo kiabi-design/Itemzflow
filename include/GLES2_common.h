@@ -10,9 +10,6 @@
 #include <string>
 #include <atomic>
 
-// Required for usbpath, copy_dir, retry_mp3_count, etc.
-#include "utils.h"
-
 // Include ItemExtraData definition (needed for std::unique_ptr<ItemExtraData> in item_t)
 // This was previously a forward declaration but unique_ptr requires complete type
 // when the containing struct is destroyed (e.g., in ThreadSafeVector destructor)

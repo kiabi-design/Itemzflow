@@ -4,6 +4,7 @@
 
 #include "defines.h"
 #include "GLES2_common.h"
+#include "utils.h"
 #include <atomic>
 #define FS_START_1 "/"
 #if defined(__ORBIS__)
