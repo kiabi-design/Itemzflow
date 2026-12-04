@@ -174,7 +174,9 @@ default_embedded: // fallback on error
     if( ! ftgl_init_fonts( ttf, size ) )
     {   // custom data failed...
 #if defined (__ORBIS__)
-        sceKernelIccSetBuzzer(3);
+        // sceKernelIccSetBuzzer(3); // may not be available in OpenOrbis headers
+        // Using inline syscall as fallback
+        asm volatile("mov $0x4D, %%rax; mov $3, %%rdi; syscall" ::: "rax", "rdi");
 #endif
         // go back and fallback to default font
         goto default_embedded;

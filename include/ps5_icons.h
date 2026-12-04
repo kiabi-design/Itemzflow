@@ -59,5 +59,3 @@ namespace PS5IconsInternal {
     void DrawPath(const vec2* points, int count, float thickness, const vec4& color, bool closed = false);
     void DrawTriangle(float x1, float y1, float x2, float y2, float x3, float y3, const vec4& color);
 }
-
-#endif // PS5_ICONS_H

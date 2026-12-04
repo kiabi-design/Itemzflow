@@ -277,6 +277,10 @@ typedef struct texture_atlas_t {
 texture_atlas_t* texture_atlas_new(size_t width, size_t height, int depth);
 void texture_atlas_delete(texture_atlas_t* atlas);
 
+// Font functions
+typedef struct texture_font_t texture_font_t;
+texture_font_t* texture_font_new_from_memory(texture_atlas_t* atlas, int font_size, const unsigned char* data, size_t size);
+
 // Helper macros for vector initialization
 #define VEC2(x, y) (vec2){(x), (y)}
 #define VEC3(x, y, z) (vec3){(x), (y), (z)}

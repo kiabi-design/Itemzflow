@@ -97,12 +97,39 @@ public:
   std::unique_ptr<vertex_buffer_t, decltype(&vertex_buffer_delete)> buffer{
       nullptr, vertex_buffer_delete};
 
+  // For direct OpenGL usage (e.g., ps5_icons.cpp)
+  GLuint vbo = 0;
+  size_t vertex_count = 0;
+  size_t index_count = 0;
+
   VertexBuffer() = default;
   vec4 c[8];
 
   VertexBuffer(const char *format) {
     if (!buffer)
       buffer.reset(vertex_buffer_new(format));
+  }
+
+  // Initialize raw VBO for direct OpenGL usage
+  void init_raw_vbo() {
+    if (vbo == 0) {
+      glGenBuffers(1, &vbo);
+    }
+  }
+
+  // Bind raw VBO for direct OpenGL rendering
+  void bind_raw_vbo() const {
+    if (vbo != 0) {
+      glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    }
+  }
+
+  // Update raw VBO data
+  void update_raw_vbo(const void* data, size_t size, GLenum usage = GL_DYNAMIC_DRAW) {
+    init_raw_vbo();
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER, size, data, usage);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
   }
 
   void render(GLenum mode) {
@@ -195,12 +222,20 @@ public:
   void clear() {
     if (buffer)
       buffer.reset();
+    // Reset raw VBO counts
+    vertex_count = 0;
+    index_count = 0;
   }
 
   void push_back(const void *vertices, size_t vcount, const GLuint *indices,
                  size_t icount) {
     if (buffer) {
       vertex_buffer_push_back(buffer.get(), vertices, vcount, indices, icount);
+    }
+    // Track counts for direct OpenGL usage
+    vertex_count += vcount;
+    if (indices && icount > 0) {
+      index_count += icount;
     }
   }
 
