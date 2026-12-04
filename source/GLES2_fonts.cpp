@@ -8,8 +8,11 @@
 #include <string.h>
 #include <unistd.h>
 #include "defines.h"
+#include "GLES2_common.h"
 #ifdef __ORBIS__
 #include "shaders.h"
+#include <orbisFile.h>
+#include <libkernel.h>
 #else
 #include "pc_shaders.h"
 #endif

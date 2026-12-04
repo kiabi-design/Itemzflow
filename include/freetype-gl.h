@@ -207,6 +207,7 @@ void vertex_buffer_push_back(vertex_buffer_t* buffer, const void* vertices, size
 
 // Font functions (stubs - return NULL/0 for PS5 UI which uses procedural rendering)
 texture_font_t* texture_font_new_from_file(void* atlas, const char* filename, float size);
+texture_font_t* texture_font_new_from_memory(void* atlas, float size, const unsigned char* data, size_t data_size);
 void texture_font_delete(texture_font_t* font);
 texture_glyph_t* texture_font_get_glyph(texture_font_t* font, const char* codepoint);
 float texture_glyph_get_kerning(texture_glyph_t* glyph, const char* codepoint);
