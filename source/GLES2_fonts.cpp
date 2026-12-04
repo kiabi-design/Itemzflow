@@ -11,7 +11,7 @@
 #include "GLES2_common.h"
 #ifdef __ORBIS__
 #include "shaders.h"
-#include <orbisFile.h>
+#include "utils.h"
 #include <libkernel.h>
 #else
 #include "pc_shaders.h"
