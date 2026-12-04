@@ -70,15 +70,6 @@ typedef enum {
     SCE_MSG_DIALOG_PROGRESSBAR_TARGET_BAR1 = 1,
 } SceMsgDialogProgressBarTarget;
 
-int sceMsgDialogInitialize(void);
-void sceMsgDialogTerminate(void);
-int sceMsgDialogOpen(const SceMsgDialogParam* param);
-int sceMsgDialogClose(void);
-int sceMsgDialogUpdateStatus(void);
-int sceMsgDialogGetResult(int* result);
-int sceMsgDialogProgressBarSetValue(int target, int value);
-int sceMsgDialogProgressBarSetMsg(int target, const char* msg);
-
 // Common Dialog functions
 int sceCommonDialogInitialize(void);
 void sceCommonDialogTerminate(void);
