@@ -644,9 +644,7 @@ enum mp3_status_t{
     MP3_STATUS_PAUSED,
     MP3_STATUS_ERROR
 };
-#ifndef __ORBIS__   
 void sceMsgDialogTerminate(void);
-#endif
 extern ThreadSafeVector<item_t> mp3_playlist;
 double CalcFreeGigs(const char* path);
 bool is_fpkg(std::string pkg_path);
@@ -689,6 +687,12 @@ std::string calculateSize(uint64_t size);
 void* prx_func_loader(std::string prx_path, std::string symbol);
 void try_func();
 std::string check_from_url(std::string &url_);
+
+// File operations
+bool copy_dir(const char* sourcedir, const char* destdir, bool silent = false);
+
+// MP3 retry counter
+extern int retry_mp3_count;
 bool init_curl();
 bool Launch_Store_URI();
 bool is_vapp(std::string tid);

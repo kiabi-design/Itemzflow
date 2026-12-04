@@ -160,8 +160,8 @@ struct pkg_header {
 #define PKG_CONTENT_FLAGS_DELTA_PATCH      0x41000000
 #define PKG_CONTENT_FLAGS_CUMULATIVE_PATCH 0x60000000
 
-// Compile-time size check
-static_assert(sizeof(struct pkg_header) == SIZEOF_PKG_HEADER, "pkg_header size mismatch");
+// Compile-time size check (using typedef array trick for C++ compatibility)
+typedef char pkg_header_size_check[sizeof(struct pkg_header) == SIZEOF_PKG_HEADER ? 1 : -1];
 
 
 

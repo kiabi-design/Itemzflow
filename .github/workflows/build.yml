@@ -55,8 +55,9 @@ jobs:
       - name: Download pugixml.hpp
         run: |
           mkdir -p "${{ github.workspace }}/external/pugixml"
+          # Download from raw GitHub (not release assets, which don't include the single header)
           curl -L -o "${{ github.workspace }}/external/pugixml/pugixml.hpp" \
-            "https://github.com/zeux/pugixml/releases/download/v1.14/pugixml.hpp"
+            "https://raw.githubusercontent.com/zeux/pugixml/v1.14/src/pugixml.hpp"
           echo "pugixml.hpp downloaded to external/pugixml/"
 
       # Patch toolchain math.h to fix signbit/fpclassify/isfinite/isinf/isnan conflicts

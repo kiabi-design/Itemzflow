@@ -50,15 +50,20 @@ std::atomic<GameStatus> app_status(APP_NA_STATUS);
 extern int numb_of_settings;
 extern std::atomic_bool is_disc_inserted;
 // redef for yaml-cpp
-int isascii(int c)
+// Undefine isascii macro from ctype.h to avoid conflict
+#ifdef isascii
+#undef isascii
+#endif
+
+static inline int isascii_func(int c)
 {
-    return !(c&~0x7f);
+    return !(c & ~0x7f);
 }
 
 struct _update_struct update_info;
 int update_current_index = 0;
 
-#define isascii(a) (0 ? isascii(a) : (unsigned)(a) < 128)
+#define isascii(a) isascii_func(a)
 extern std::vector<std::string> ITEMZ_SETTING_TEXT;
 extern std::atomic_long started_epoch;
 std::unordered_map<std::string, std::atomic<int>> m;

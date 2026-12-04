@@ -67,6 +67,20 @@ static inline void mat4_set_orthographic(mat4* mat, float left, float right, flo
     m[14] = -(far + near) / fn;
 }
 
+static inline void mat4_set_perspective(mat4* mat, float fovy, float aspect, float near, float far) {
+    float* m = mat->m;
+    float f = 1.0f / tanf(fovy * 0.5f * 3.14159265359f / 180.0f);
+    float nf = 1.0f / (near - far);
+
+    mat4_set_identity(mat);
+    m[0] = f / aspect;
+    m[5] = f;
+    m[10] = (far + near) * nf;
+    m[11] = -1.0f;
+    m[14] = 2.0f * far * near * nf;
+    m[15] = 0.0f;
+}
+
 static inline void mat4_translate(mat4* mat, float x, float y, float z) {
     float* m = mat->m;
     m[12] += m[0] * x + m[4] * y + m[8] * z;
