@@ -166,6 +166,82 @@ int sceImeDialogGetResult(OrbisImeDialogResult* result);
 int sceImeDialogTerm(void);
 void OrbisImeDialogParamInitialize(OrbisImeDialogParam* param);
 
+// ============================================================
+// Message Dialog - Orbis types used by Itemzflow (sceMsgDialog*)
+// ============================================================
+
+// Message Dialog modes
+typedef enum {
+    ORBIS_MSG_DIALOG_MODE_USER_MSG = 0,
+    ORBIS_MSG_DIALOG_MODE_ERROR = 1,
+    ORBIS_MSG_DIALOG_MODE_PROGRESS_BAR = 2,
+    ORBIS_MSG_DIALOG_MODE_PASSWORD = 3,
+} OrbisMsgDialogMode;
+
+// Message Dialog button types
+typedef enum {
+    ORBIS_MSG_DIALOG_BUTTON_TYPE_OK = 0,
+    ORBIS_MSG_DIALOG_BUTTON_TYPE_YESNO = 1,
+    ORBIS_MSG_DIALOG_BUTTON_TYPE_OK_CANCEL = 2,
+    ORBIS_MSG_DIALOG_BUTTON_TYPE_NONE = 3,
+} OrbisMsgDialogButtonType;
+
+// Message Dialog progress bar types
+typedef enum {
+    ORBIS_MSG_DIALOG_PROGRESSBAR_TYPE_PERCENTAGE = 0,
+    ORBIS_MSG_DIALOG_PROGRESSBAR_TYPE_NONE = 1,
+} OrbisMsgDialogProgressBarType;
+
+// Message Dialog status
+typedef enum {
+    ORBIS_COMMON_DIALOG_STATUS_NONE = 0,
+    ORBIS_COMMON_DIALOG_STATUS_RUNNING = 1,
+    ORBIS_COMMON_DIALOG_STATUS_FINISHED = 2,
+} OrbisCommonDialogStatus;
+
+// Message Dialog result
+typedef struct {
+    int buttonId;
+    int unk0;
+    int unk1;
+    int unk2;
+    int unk3;
+} OrbisMsgDialogResult;
+
+// Message Dialog parameter structure
+typedef struct {
+    int size;
+    int unk0;
+    int unk1;
+    OrbisMsgDialogMode mode;
+    const char* message;
+    const char* title;
+    int buttonType;
+    int unk2;
+    void* userData;
+} OrbisMsgDialogParam;
+
+// Message Dialog progress bar parameter structure
+typedef struct {
+    int size;
+    int unk0;
+    OrbisMsgDialogProgressBarType barType;
+    const char* msg;
+    int unk1;
+    int unk2;
+} OrbisMsgDialogProgressBarParam;
+
+// Message Dialog functions
+int sceMsgDialogInitialize(void);
+void sceMsgDialogTerminate(void);
+int sceMsgDialogOpen(const OrbisMsgDialogParam* param);
+int sceMsgDialogClose(void);
+int sceMsgDialogUpdateStatus(void);
+int sceMsgDialogGetResult(OrbisMsgDialogResult* result);
+int sceMsgDialogProgressBarSetValue(int target, int value);
+int sceMsgDialogProgressBarSetMsg(int target, const char* msg);
+void OrbisMsgDialogParamInitialize(OrbisMsgDialogParam* param);
+
 #ifdef __cplusplus
 }
 #endif

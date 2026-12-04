@@ -9,6 +9,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/time.h>
+#include <dlfcn.h>
+#include <dirent.h>
 extern "C" {
 #include "defines.h"
 #include "dialog.h"
