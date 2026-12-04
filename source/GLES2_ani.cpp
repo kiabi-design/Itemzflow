@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <mutex>
 #include "GLES2_common.h"
+#include "feature_classes.hpp"
 #include <string.h>
 #include "defines.h"
 #include <pthread.h>
@@ -17,6 +18,7 @@
 #endif
 #include <string>
 #include <vector>
+#include <fmt/format.h>
 
 std::vector<struct _ent> cv;
 

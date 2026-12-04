@@ -33,6 +33,10 @@ struct vec2 {
     // Component-wise operations
     vec2 operator*(const vec2& other) const { return vec2(x * other.x, y * other.y); }
     vec2 operator/(const vec2& other) const { return vec2(x / other.x, y / other.y); }
+
+    // Friend operators for double / vec2
+    friend vec2 operator/(double scalar, const vec2& v) { return vec2(scalar / v.x, scalar / v.y); }
+    friend vec2 operator/(float scalar, const vec2& v) { return vec2(scalar / v.x, scalar / v.y); }
     vec2& operator+=(const vec2& other) { x += other.x; y += other.y; return *this; }
     vec2& operator-=(const vec2& other) { x -= other.x; y -= other.y; return *this; }
     vec2& operator*=(float scalar) { x *= scalar; y *= scalar; return *this; }
@@ -79,6 +83,10 @@ struct vec3 {
     vec3& operator-=(const vec3& other) { x -= other.x; y -= other.y; z -= other.z; return *this; }
     vec3& operator*=(float scalar) { x *= scalar; y *= scalar; z *= scalar; return *this; }
     vec3& operator/=(float scalar) { x /= scalar; y /= scalar; z /= scalar; return *this; }
+
+    // Friend operators for double / vec3 and float / vec3
+    friend vec3 operator/(double scalar, const vec3& v) { return vec3(scalar / v.x, scalar / v.y, scalar / v.z); }
+    friend vec3 operator/(float scalar, const vec3& v) { return vec3(scalar / v.x, scalar / v.y, scalar / v.z); }
 };
 
 // vec4 with full swizzle support (.xy, .zw, .xyzw, .rgba, .yw, .wy, etc.)
@@ -109,6 +117,10 @@ struct vec4 {
     vec4& operator-=(const vec4& other) { x -= other.x; y -= other.y; z -= other.z; w -= other.w; return *this; }
     vec4& operator*=(float scalar) { x *= scalar; y *= scalar; z *= scalar; w *= scalar; return *this; }
     vec4& operator/=(float scalar) { x /= scalar; y /= scalar; z /= scalar; w /= scalar; return *this; }
+
+    // Friend operators for double / vec4 and float / vec4
+    friend vec4 operator/(double scalar, const vec4& v) { return vec4(scalar / v.x, scalar / v.y, scalar / v.z, scalar / v.w); }
+    friend vec4 operator/(float scalar, const vec4& v) { return vec4(scalar / v.x, scalar / v.y, scalar / v.z, scalar / v.w); }
 };
 
 // ivec2 with swizzle support
@@ -182,7 +194,15 @@ static inline void texture_font_load_glyphs(texture_font_t* font, const char* co
 }
 
 // Atlas type (for font)
-typedef struct texture_atlas_t texture_atlas_t;
+typedef struct texture_atlas_t {
+    GLuint id;           // OpenGL texture ID
+    size_t width;        // Atlas width
+    size_t height;       // Atlas height
+    int depth;           // Bit depth (1, 3, 4)
+    unsigned char* data; // Pixel data
+    size_t used;         // Used space
+} texture_atlas_t;
+
 texture_atlas_t* texture_atlas_new(size_t width, size_t height, int depth);
 void texture_atlas_delete(texture_atlas_t* atlas);
 
