@@ -128,14 +128,27 @@ typedef int SceBgftTaskId;
 
 #define SIZEOF_PKG_HEADER 0x2000
 
-TYPE_BEGIN(struct pkg_header, SIZEOF_PKG_HEADER);
-TYPE_FIELD(uint8_t magic[4], 0x00);
-TYPE_FIELD(uint32_t entry_count, 0x10);
-TYPE_FIELD(uint16_t sc_entry_count, 0x14);
-TYPE_FIELD(uint32_t entry_table_offset, 0x18);
-TYPE_FIELD(char content_id[PKG_CONTENT_ID_SIZE + 1], 0x40);
-TYPE_FIELD(uint32_t content_type, 0x74);
-TYPE_FIELD(uint32_t content_flags, 0x78);
+// PKG header structure - manually defined to match the expected layout
+// Originally used TYPE_BEGIN/TYPE_FIELD macros from PS4 SDK code generation
+struct pkg_header {
+    uint8_t magic[4];                           // 0x00
+    uint8_t padding_0x04[0x0C];                 // 0x04-0x0F
+    uint32_t entry_count;                       // 0x10
+    uint16_t sc_entry_count;                    // 0x14
+    uint16_t padding_0x16;                      // 0x16-0x17
+    uint32_t entry_table_offset;                // 0x18
+    uint8_t padding_0x1C[0x24];                 // 0x1C-0x3F
+    char content_id[PKG_CONTENT_ID_SIZE + 1];   // 0x40
+    uint8_t padding_0x65[0x0F];                 // 0x65-0x73
+    uint32_t content_type;                      // 0x74
+    uint32_t content_flags;                     // 0x78
+    uint8_t padding_0x7C[0x3B4];                // 0x7C-0x42F
+    uint64_t package_size;                      // 0x430
+    uint8_t padding_0x438[0xBA8];               // 0x438-0xFDF
+    uint8_t digest[PKG_DIGEST_SIZE];            // 0xFE0
+    uint8_t padding_0x1000[0x1000];             // 0x1000-0x1FFF (to reach 0x2000)
+};
+
 #define PKG_CONTENT_FLAGS_FIRST_PATCH      0x00100000
 #define PKG_CONTENT_FLAGS_PATCHGO          0x00200000
 #define PKG_CONTENT_FLAGS_REMASTER         0x00400000
@@ -146,10 +159,9 @@ TYPE_FIELD(uint32_t content_flags, 0x78);
 #define PKG_CONTENT_FLAGS_SUBSEQUENT_PATCH 0x40000000
 #define PKG_CONTENT_FLAGS_DELTA_PATCH      0x41000000
 #define PKG_CONTENT_FLAGS_CUMULATIVE_PATCH 0x60000000
-TYPE_FIELD(uint64_t package_size, 0x430);
-TYPE_FIELD(uint8_t digest[PKG_DIGEST_SIZE], 0xFE0);
-TYPE_END();
-TYPE_CHECK_SIZE(struct pkg_header, SIZEOF_PKG_HEADER);
+
+// Compile-time size check
+static_assert(sizeof(struct pkg_header) == SIZEOF_PKG_HEADER, "pkg_header size mismatch");
 
 
 
