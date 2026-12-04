@@ -20,7 +20,7 @@ env:
 jobs:
   build:
     name: Build PS4 ELF/SELF/PKG
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 60
 
     steps:
@@ -51,6 +51,72 @@ jobs:
           echo "Toolchain extracted to: ${ORBISDEV}"
           ls -la "${ORBISDEV}/bin/"
 
+      # Download pugixml.hpp and pugiconfig.hpp (single header XML library)
+      - name: Download pugixml headers
+        run: |
+          mkdir -p "${{ github.workspace }}/external/pugixml"
+          # Download from raw GitHub (not release assets, which don't include the single header)
+          curl -L -o "${{ github.workspace }}/external/pugixml/pugixml.hpp" \
+            "https://raw.githubusercontent.com/zeux/pugixml/v1.14/src/pugixml.hpp"
+          curl -L -o "${{ github.workspace }}/external/pugixml/pugiconfig.hpp" \
+            "https://raw.githubusercontent.com/zeux/pugixml/v1.14/src/pugiconfig.hpp"
+          echo "pugixml headers downloaded to external/pugixml/"
+
+      # Patch toolchain math.h to fix signbit/fpclassify/isfinite/isinf/isnan conflicts
+      # The toolchain's math.h declares these as static inline functions for float/double/long double
+      # with C linkage, which conflicts in C++ mode. We patch it to only declare the double version.
+      # Also patch isunordered, isgreater, isgreaterequal, isless, islessequal, islessgreater.
+      - name: Patch OpenOrbis toolchain math.h
+        run: |
+          MATH_H="${ORBISDEV}/include/math.h"
+          if [ -f "$MATH_H" ]; then
+            echo "Patching $MATH_H..."
+            # Backup original
+            cp "$MATH_H" "$MATH_H.bak"
+            # Fix signbit - keep only double version, remove float and long double
+            # Use extended regex to match variable whitespace
+            sed -i -E '/^static __inline int signbit[[:space:]]*\(float/d' "$MATH_H"
+            sed -i -E '/^static __inline int signbit[[:space:]]*\(long double/d' "$MATH_H"
+            # Fix fpclassify
+            sed -i -E '/^static __inline int fpclassify[[:space:]]*\(float/d' "$MATH_H"
+            sed -i -E '/^static __inline int fpclassify[[:space:]]*\(long double/d' "$MATH_H"
+            # Fix isfinite
+            sed -i -E '/^static __inline int isfinite[[:space:]]*\(float/d' "$MATH_H"
+            sed -i -E '/^static __inline int isfinite[[:space:]]*\(long double/d' "$MATH_H"
+            # Fix isinf
+            sed -i -E '/^static __inline int isinf[[:space:]]*\(float/d' "$MATH_H"
+            sed -i -E '/^static __inline int isinf[[:space:]]*\(long double/d' "$MATH_H"
+            # Fix isnan
+            sed -i -E '/^static __inline int isnan[[:space:]]*\(float/d' "$MATH_H"
+            sed -i -E '/^static __inline int isnan[[:space:]]*\(long double/d' "$MATH_H"
+            # Fix isnormal
+            sed -i -E '/^static __inline int isnormal[[:space:]]*\(float/d' "$MATH_H"
+            sed -i -E '/^static __inline int isnormal[[:space:]]*\(long double/d' "$MATH_H"
+            # Fix isunordered
+            sed -i -E '/^static __inline int isunordered[[:space:]]*\(float/d' "$MATH_H"
+            sed -i -E '/^static __inline int isunordered[[:space:]]*\(long double/d' "$MATH_H"
+            # Fix isgreater
+            sed -i -E '/^static __inline int isgreater[[:space:]]*\(float/d' "$MATH_H"
+            sed -i -E '/^static __inline int isgreater[[:space:]]*\(long double/d' "$MATH_H"
+            # Fix isgreaterequal
+            sed -i -E '/^static __inline int isgreaterequal[[:space:]]*\(float/d' "$MATH_H"
+            sed -i -E '/^static __inline int isgreaterequal[[:space:]]*\(long double/d' "$MATH_H"
+            # Fix isless
+            sed -i -E '/^static __inline int isless[[:space:]]*\(float/d' "$MATH_H"
+            sed -i -E '/^static __inline int isless[[:space:]]*\(long double/d' "$MATH_H"
+            # Fix islessequal
+            sed -i -E '/^static __inline int islessequal[[:space:]]*\(float/d' "$MATH_H"
+            sed -i -E '/^static __inline int islessequal[[:space:]]*\(long double/d' "$MATH_H"
+            # Fix islessgreater
+            sed -i -E '/^static __inline int islessgreater[[:space:]]*\(float/d' "$MATH_H"
+            sed -i -E '/^static __inline int islessgreater[[:space:]]*\(long double/d' "$MATH_H"
+            echo "math.h patched successfully"
+            # Show the relevant lines
+            grep -n "static __inline int signbit\|static __inline int fpclassify\|static __inline int isfinite\|static __inline int isinf\|static __inline int isnan\|static __inline int isnormal\|static __inline int isunordered\|static __inline int isgreater\|static __inline int isgreaterequal\|static __inline int isless\|static __inline int islessequal\|static __inline int islessgreater" "$MATH_H" | head -40
+          else
+            echo "WARNING: $MATH_H not found"
+          fi
+
       # Setup environment
       - name: Setup environment
         run: |
@@ -58,10 +124,9 @@ jobs:
           echo "ORBIS_SDK=${ORBIS_SDK}" >> $GITHUB_ENV
           echo "${ORBISDEV}/linux/bin" >> $GITHUB_PATH
 
-      # Install ccache and the clang/lld the Makefile cross-compiles with
-      # (the "orbis-clang++" ccache symlinks below point to a compiler that does not exist)
-      - name: Install ccache and clang
-        run: sudo apt-get update && sudo apt-get install -y ccache clang-18 lld-18
+      # Install ccache on host
+      - name: Install ccache
+        run: sudo apt-get update && sudo apt-get install -y ccache
 
       # Cache ccache
       - name: Cache ccache
