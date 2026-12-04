@@ -7,7 +7,6 @@
 */
 
 #include <stdio.h>
-#include <math.h>
 
 #include "defines.h"
 #ifdef __ORBIS__

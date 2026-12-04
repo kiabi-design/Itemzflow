@@ -1,7 +1,6 @@
 #pragma once
 #include "GLES2_common.h"
 #include "log.h"
-#include <cmath>
 #include <memory>
 #include <mutex>
 #include <string>

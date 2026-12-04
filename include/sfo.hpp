@@ -83,8 +83,6 @@ public:
 	}
 
 	// String specialization - declared here, defined outside class scope
-	template<>
-	inline std::string operator[]<std::string>(SfoEntry* e);
 
 
 	inline SfoEntry* _ent(u32 index)	//  operator[]
@@ -255,11 +253,16 @@ public:
 		for (u32 i=0; i<hdr->entryCount; i++) {
 			SfoEntry *e=&entries[i];
 			log_debug("SfoEntry[%d]: \"%20s\" fmt: 0x%X len: %d ", i, GetKey(e).c_str(), e->paramFmt, e->paramLen);
-			if (isNum(e)) log_debug("0x%08X", GetValue(e));	//u32(this->operator[](e)));
-			else if (isText(e)) log_debug("\"%s\"", GetString(e).c_str());
-			else log_debug("ERROR unknown fmt?");
-		}
+void printEntries()
+{
+	for (u32 i=0; i<hdr->entryCount; i++) {
+		SfoEntry *e=&entries[i];
+		log_debug("SfoEntry[%d]: \"%20s\" fmt: 0x%X len: %d ", i, GetKey(e).c_str(), e->paramFmt, e->paramLen);
+		if (isNum(e)) log_debug("0x%08X", GetValue(e));	//u32(this->operator[](e)));
+		else if (isText(e)) log_debug("\"%s\"", GetString(e).c_str());
+		else log_debug("ERROR unknown fmt?");
 	}
+}
 
 
 
