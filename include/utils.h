@@ -16,6 +16,20 @@
 #include "log.h"
 #include "sfo.hpp"
 #include "lang.h"
+
+// Workaround for OpenOrbis toolchain math.h bug:
+// The toolchain's math.h declares signbit, fpclassify, isfinite, isinf, isnan
+// as static inline functions for float, double, long double - which conflicts
+// in C++ mode when included via <cmath> (used by fmt/format.h).
+// We undefine these before including fmt headers to avoid the conflict.
+#if defined(__ORBIS__)
+#undef signbit
+#undef fpclassify
+#undef isfinite
+#undef isinf
+#undef isnan
+#endif
+
 #include "fmt/format.h"
 #include "fmt/printf.h"
 #include "fmt/chrono.h"
