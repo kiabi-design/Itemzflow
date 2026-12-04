@@ -498,13 +498,18 @@ static void game_vapp_compose_text(view_t vw, int idx, vec2& pen, bool save_text
 
             // Use item details to fill in the text information
             auto [basePath, folderName] = GetBasePathAndFolderName(item.info.vapp_path);
+            const auto& sfo = item.extra_data->extra_sfo_data;
+            auto get_sfo = [&](const char* key) -> std::string {
+                auto it = sfo.find(key);
+                return (it != sfo.end()) ? it->second : std::string();
+            };
             TextInfo textInfo[] = {
                 {"VAPP Path: ", fmt::format("{:.28}{}", item.info.vapp_path, item.info.vapp_path.size() > 28 ? " ..." : ""), 790., 740.},
                 {"Title ID: ", item.info.id, 790., 710.},
-                {"Required SDK Version: ", item.extra_data->extra_sfo_data["SYSTEM_VER"].empty() ? "Unknown" : FWString(std::stoi(item.extra_data->extra_sfo_data["SYSTEM_VER"])), 790., 680.},
+                {"Required SDK Version: ", get_sfo("SYSTEM_VER").empty() ? "Unknown" : FWString(std::stoi(get_sfo("SYSTEM_VER"))), 790., 680.},
                 {"en-US Name: ", fmt::format("{:.28}{}", item.info.name, item.info.name.size() > 28 ? "..." : ""), 790., 650.}, // 650
-                {"version: ", item.info.version, 790., 620.}, // 
-                {"Content ID: ", item.extra_data->extra_sfo_data["CONTENT_ID"], 790., 590.}, // 590
+                {"version: ", item.info.version, 790., 620.}, //
+                {"Content ID: ", get_sfo("CONTENT_ID"), 790., 590.}, // 590
                 {"Param File: ", fmt::format("{:.28}{}", item.info.sfopath, item.info.sfopath.size() > 28 ? "..." : ""), 790., 560.},
                 {"Base Directory: ", basePath, 790., 530.},
                 {"App folder: ", folderName, 790., 500.} //

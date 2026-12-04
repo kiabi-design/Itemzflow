@@ -217,7 +217,7 @@ typedef enum vbo_status
 
 struct multi_t
 {
-    ivec4 pos = (ivec4){0, 0, 0, 0};
+    ivec4 pos = ivec4(0, 0, 0, 0);
     bool is_active = false;
 };
 struct STBIImageDeleter {
@@ -892,9 +892,10 @@ void flip_frame(void);
 
 // Forward declaration for BuildProgram (defined in shader_common.cpp)
 // Must be after OpenGL headers (included via defines.h) so GLuint is defined
-GLuint BuildProgram(const char* vShader, const char* fShader, int vs_size, int fs_size);
+// Uses const void* to accept const unsigned char[] shader binary data
+GLuint BuildProgram(const void* vShader, const void* fShader, int vs_size, int fs_size);
 
 // ORBIS_CreateProgram wrapper for PS5 UI code (uses BuildProgram from shader_common.cpp)
-static inline GLuint ORBIS_CreateProgram(const char* vShader, const char* fShader) {
-    return BuildProgram(vShader, fShader, (int)strlen(vShader), (int)strlen(fShader));
+static inline GLuint ORBIS_CreateProgram(const void* vShader, const void* fShader) {
+    return BuildProgram(vShader, fShader, (int)strlen((const char*)vShader), (int)strlen((const char*)fShader));
 }

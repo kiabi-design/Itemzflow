@@ -46,7 +46,7 @@ static GLuint LinkProgram(GLuint vertexShader, GLuint fragmentShader)
     return programHandle;
 }
 
-static GLuint compile(GLenum type, const char* source, int size) {
+static GLuint compile(GLenum type, const void* source, int size) {
 
     GLint compile_result;
     GLchar msg[512];
