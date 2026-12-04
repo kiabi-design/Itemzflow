@@ -175,7 +175,7 @@ typedef struct
     rgba color;
 } v3fc4f_t;
 
-vec3 off = (vec3){1.05, 0, 0}; // item position offset
+vec3 off = vec3{1.05, 0, 0}; // item position offset
 
 
 layout_t& getLayoutbyView(view_t view)
@@ -3363,7 +3363,7 @@ void DrawScene_4(void)
         /* consider ani vector, get a fraction from offset
            and get a fraction of degree, for a single step */
         ani_p = ani_ratio * offset;
-        ani_r = (vec3){0., 90. / pm_r, 0.};
+        ani_r = vec3{0., 90. / pm_r, 0.};
         ani_r *= ani_ratio;
         // ani color fraction
         ani_c = ani_ratio * colo;
@@ -3423,7 +3423,7 @@ void DrawScene_4(void)
         // set -DEFAULT_Z_CAMERA
         pos.z -= testoff; // adjust testoff
 
-        rot = (vec3){gx, 90. / (float)pm_r, 0.};
+        rot = vec3{gx, 90. / (float)pm_r, 0.};
         rot *= -j;
 
         //

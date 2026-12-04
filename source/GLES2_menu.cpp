@@ -1534,7 +1534,7 @@ void  GLES2_render_layout_v2(view_t vw)
 
 if (!l.vbo) // we cleaned vbo ?
 {
-    l.vbo.reset(new VertexBuffer("vertex:3f,tex_coord:2f,color:4f"));
+    l.vbo = VertexBuffer("vertex:3f,tex_coord:2f,color:4f");
     l.vbo_s = EMPTY;
 }
     /* compute normalized rectangle we will draw, once! */

@@ -36,7 +36,7 @@ extern GLuint debug_icon;
 
 static VertexBuffer t_vbo; // for sysinfo
 
-vec3 clk = (vec3){ 0., 0, 15 }; // timer(now, prev, limit in seconds)
+vec3 clk = vec3{ 0., 0, 15 }; // timer(now, prev, limit in seconds)
 
 // disk free percentages
 double dfp_hdd  = -1.,

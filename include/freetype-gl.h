@@ -157,6 +157,10 @@ struct vec3 {
     vec3& operator/=(float k) { x /= k; y /= k; z /= k; return *this; }
 };
 
+inline vec3 operator*(float k, const vec3& a) { return vec3(k * a.x, k * a.y, k * a.z); }
+inline vec3 operator*(double k, const vec3& a) { return vec3((float)(k * a.x), (float)(k * a.y), (float)(k * a.z)); }
+inline vec3 operator*(int k, const vec3& a) { return vec3((float)(k * a.x), (float)(k * a.y), (float)(k * a.z)); }
+
 // vec4 (.xyzw, .rgba, .stpq, every 2-component swizzle: .xy .zw .xz .yw .wy .xw .zy ...)
 struct vec4 {
     union {
