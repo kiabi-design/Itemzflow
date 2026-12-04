@@ -24,8 +24,12 @@ AUTH_INFO = 000000000000000000000000001C004000FF00000000008000000000000000000000
 # "explicit specialization in non-namespace scope" errors came from.
 # `$(origin X)` is "default" when X was not set by the user/environment.
 # ---------------------------------------------------------------------------
+# A name found in PATH is not enough: CI creates ccache shims called orbis-clang++ /
+# orbis-clang that point to ccache, but no real compiler of that name exists
+# (ccache: error: Could not find compiler "orbis-clang++" in PATH).
+# So a candidate is accepted only if it really runs.
 define first_tool
-$(firstword $(foreach c,$(1),$(if $(shell command -v $(c) 2>/dev/null),$(c))))
+$(firstword $(foreach c,$(1),$(if $(shell $(c) --version >/dev/null 2>&1 && echo yes),$(c))))
 endef
 
 ifeq ($(origin CXX),default)
@@ -37,7 +41,7 @@ endif
 OBJCOPY ?= orbis-objcopy
 
 ifeq ($(strip $(CXX)),)
-$(error No clang++ found in PATH. Install clang/lld (e.g. apt install clang-18 lld-18) or pass CXX=/path/to/orbis-clang++)
+$(error No working clang++ found in PATH (a ccache shim named orbis-clang++ does not count). Install clang/lld (e.g. apt install clang-18 lld-18) or pass CXX=/path/to/orbis-clang++)
 endif
 ifeq ($(findstring clang,$(CXX)),)
 $(error CXX='$(CXX)' is not clang. PS4 code must not be built with the host GCC (pass CXX=clang++ or orbis-clang++))
