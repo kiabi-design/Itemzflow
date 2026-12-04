@@ -8,6 +8,7 @@
 #include "GLES2_ps5_tiles.h"
 #include "utils.h"
 #include "log.h"
+#include "libScePad.h"
 #include <string.h>
 #include <stdio.h>
 

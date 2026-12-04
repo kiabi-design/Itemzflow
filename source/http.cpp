@@ -9,6 +9,11 @@
 
 #define ORBIS_TRUE 1
 
+// API endpoint for fetching patch/update details
+#ifndef PATCH_API_URL
+#define PATCH_API_URL "https://api.example.com/patch/"
+#endif
+
 struct dl_args {
   const char *src, *dst;
   int req,
