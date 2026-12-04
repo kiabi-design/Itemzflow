@@ -51,14 +51,16 @@ jobs:
           echo "Toolchain extracted to: ${ORBISDEV}"
           ls -la "${ORBISDEV}/bin/"
 
-      # Download pugixml.hpp (single header XML library)
-      - name: Download pugixml.hpp
+      # Download pugixml.hpp and pugiconfig.hpp (single header XML library)
+      - name: Download pugixml headers
         run: |
           mkdir -p "${{ github.workspace }}/external/pugixml"
           # Download from raw GitHub (not release assets, which don't include the single header)
           curl -L -o "${{ github.workspace }}/external/pugixml/pugixml.hpp" \
             "https://raw.githubusercontent.com/zeux/pugixml/v1.14/src/pugixml.hpp"
-          echo "pugixml.hpp downloaded to external/pugixml/"
+          curl -L -o "${{ github.workspace }}/external/pugixml/pugiconfig.hpp" \
+            "https://raw.githubusercontent.com/zeux/pugixml/v1.14/src/pugiconfig.hpp"
+          echo "pugixml headers downloaded to external/pugixml/"
 
       # Patch toolchain math.h to fix signbit/fpclassify/isfinite/isinf/isnan conflicts
       # The toolchain's math.h declares these as static inline functions for float/double/long double
