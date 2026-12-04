@@ -59,6 +59,11 @@ public:
         data.clear();
     }
 
+    void resize(size_t n) {
+        std::lock_guard<std::mutex> lock(mtx);
+        data.resize(n);
+    }
+
     // Copy constructor
     ThreadSafeVector(const ThreadSafeVector& other) {
         std::lock_guard<std::mutex> lock(other.mtx);

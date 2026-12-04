@@ -30,10 +30,16 @@ struct vec2 {
     vec2 operator-(const vec2& other) const { return vec2(x - other.x, y - other.y); }
     vec2 operator*(float scalar) const { return vec2(x * scalar, y * scalar); }
     vec2 operator/(float scalar) const { return vec2(x / scalar, y / scalar); }
+    // Component-wise operations
+    vec2 operator*(const vec2& other) const { return vec2(x * other.x, y * other.y); }
+    vec2 operator/(const vec2& other) const { return vec2(x / other.x, y / other.y); }
     vec2& operator+=(const vec2& other) { x += other.x; y += other.y; return *this; }
     vec2& operator-=(const vec2& other) { x -= other.x; y -= other.y; return *this; }
     vec2& operator*=(float scalar) { x *= scalar; y *= scalar; return *this; }
     vec2& operator/=(float scalar) { x /= scalar; y /= scalar; return *this; }
+    // Component-wise assignment
+    vec2& operator*=(const vec2& other) { x *= other.x; y *= other.y; return *this; }
+    vec2& operator/=(const vec2& other) { x /= other.x; y /= other.y; return *this; }
 };
 
 struct vec2_swizzle {
@@ -44,6 +50,9 @@ struct vec2_swizzle {
     vec2 operator-(const vec2& v) const { return vec2(x, y) - v; }
     vec2 operator*(float v) const { return vec2(x, y) * v; }
     vec2 operator/(float v) const { return vec2(x, y) / v; }
+    // Component-wise operations with vec2
+    vec2 operator*(const vec2& v) const { return vec2(x * v.x, y * v.y); }
+    vec2 operator/(const vec2& v) const { return vec2(x / v.x, y / v.y); }
 };
 
 // vec3 with swizzle support (.xy, .xz, .yz, etc.)
