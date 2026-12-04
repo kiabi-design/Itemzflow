@@ -36,7 +36,7 @@ LinkerFlags += -ltag -lSceShellCoreUtil_stub -ldumper -lc++ -lc++abi -lc++experi
                -lSceShellUIUtil_stub -lSceSysCore_stub
 
 # Compiler flags
-CompilerFlagsCpp += -fstack-protector-all -Wall -DFMT_HEADER_ONLY
+CompilerFlagsCpp += -fstack-protector-all -Wall -DFMT_HEADER_ONLY -D_GLIBCXX_HAVE_SIGNBIT=0
 CompilerFlagsCpp += -std=c++17 -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H \
                     -D_U_="__attribute__((unused))" -D__ORBIS__=1 -D_ORBIS_ -DNDEBUG -D_BSD_SOURCE \
                     -fno-exceptions -frtti
