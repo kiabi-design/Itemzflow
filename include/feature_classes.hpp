@@ -1,12 +1,18 @@
 #pragma once
-#include "GLES2_common.h"
+#include "freetype-gl.h"
 #include "log.h"
+#ifdef __ORBIS__
+#include "orbisGl.h"
+#else
+#include <GLES2/gl2.h>
+#endif
 #include <memory>
 #include <mutex>
 #include <string>
 #include <unordered_set>
+#include <cmath>
 
-// Forward declarations for types from GLES2_common.h
+// Forward declarations
 struct item_t;
 struct vertex_buffer_t;
 

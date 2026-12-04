@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 
 #define u8  uint8_t
 #define u16 uint16_t
@@ -249,11 +250,6 @@ public:
 
 
 	void printEntries()
-	{
-		for (u32 i=0; i<hdr->entryCount; i++) {
-			SfoEntry *e=&entries[i];
-			log_debug("SfoEntry[%d]: \"%20s\" fmt: 0x%X len: %d ", i, GetKey(e).c_str(), e->paramFmt, e->paramLen);
-void printEntries()
 {
 	for (u32 i=0; i<hdr->entryCount; i++) {
 		SfoEntry *e=&entries[i];
@@ -263,8 +259,6 @@ void printEntries()
 		else log_debug("ERROR unknown fmt?");
 	}
 }
-
-
 
 };
 // String specialization definition outside class scope

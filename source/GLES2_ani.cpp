@@ -136,17 +136,17 @@ static void render_ani(NOTIFI::NOTI_LEVELS level, int text_num, int type_num )
     t1 = notify_icon.zw;
     t2 = px_pos_to_normalized(&t1);  rect.w = t2.x;  notify_icon.w = t2.y;
 
-    vec3 pa    = (vec3) {0.15, 0., 1.};      // pos + alpha vector offset: as in glsl code
+    vec4 pa    = (vec4) {0.15, 0., 1., 0.};      // pos + alpha vector offset: as in glsl code
     double
          frame = ani->t_now / ani->t_life;   // frame: normalized 0-1
-    vec3 s     = pa * frame;                 // compute step
+    vec4 s     = pa * frame;                 // compute step
     //printf("s:   %d %.4f, %.2f %.2f %.2f\n", ani->status, frame, s.x, s.y, s.z);
     switch(ani->status)
     {
-        case ANI_CLOSED : rect -= pa.xxxx;            rgba.a  = 0.;           break;
-        case ANI_IN:      rect += (s.xxxx - pa.xxxx); rgba.a *= frame;        break;
+        case ANI_CLOSED : rect -= pa;            rgba.a  = 0.;           break;
+        case ANI_IN:      rect += (s - pa); rgba.a *= frame;        break;
         case ANI_DEFAULT: break;
-        case ANI_OUT:     rect -= s.xxxx;             rgba.a *= (1. - frame); break;
+        case ANI_OUT:     rect -= s;             rgba.a *= (1. - frame); break;
 
     }
     /* draw animated background rectangle */
