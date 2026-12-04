@@ -40,6 +40,12 @@ CompilerFlagsCpp += -fstack-protector-all -Wall -DFMT_HEADER_ONLY
 CompilerFlagsCpp += -std=c++17 -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H \
                     -D_U_="__attribute__((unused))" -D__ORBIS__=1 -D_ORBIS_ -DNDEBUG -D_BSD_SOURCE \
                     -fno-exceptions -frtti
+# Workaround for OpenOrbis toolchain math.h bug:
+# The toolchain's math.h declares signbit, fpclassify, isfinite, isinf, isnan
+# as static inline functions with C linkage for float/double/long double,
+# which conflicts in C++ mode. Disable these builtins to avoid conflicts.
+CompilerFlagsCpp += -fno-builtin-signbit -fno-builtin-fpclassify \
+                    -fno-builtin-isfinite -fno-builtin-isinf -fno-builtin-isnan
 CompilerFlags += -D_FILE_OFFSET_BITS=64
 
 # Include paths - try both official SDK layout and OpenOrbis layout
