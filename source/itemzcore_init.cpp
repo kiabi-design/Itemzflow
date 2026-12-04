@@ -28,9 +28,11 @@ extern std::vector<std::string> gm_p_text;
 #include <libkernel.h>
 #include <sys/mman.h>
 #include <orbisPad.h>
+#include <orbisAudio.h>
 #include <utils.h>
 #include <md5.h>
 #include <dialog.h>
+#include <common_dialog.h>
 #include <filesystem>
 #else // on linux
 
@@ -40,8 +42,6 @@ extern std::vector<std::string> gm_p_text;
 #include <sys/mount.h>
 extern "C" void loadModulesVanilla();
 
-// Forward declaration for OrbisGlobalConf (defined elsewhere in the codebase)
-struct OrbisGlobalConf;
 extern OrbisGlobalConf globalConf;
 int total_pages;
 

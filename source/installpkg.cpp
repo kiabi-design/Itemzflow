@@ -8,10 +8,6 @@
 #include <stdio.h>
 #include <string>
 
-#if defined(__ORBIS__)
-#include <libkernel.h>
-#endif
-
 
 extern std::string tmp;
 extern bool update_is_supported;
@@ -176,15 +172,15 @@ bool pkg_is_patch(const char *src_dest) {
   // Read PKG header
   struct pkg_header hdr;
   static const uint8_t magic[] = {'\x7F', 'C', 'N', 'T'};
-  // Open path
-  int pkg = sceKernelOpen(src_dest, O_RDONLY, 0);
+  // Open path - use standard POSIX functions
+  int pkg = open(src_dest, O_RDONLY, 0);
   if (pkg < 0)
     return false;
 
-  sceKernelLseek(pkg, 0, SEEK_SET);
-  sceKernelRead(pkg, &hdr, sizeof(struct pkg_header));
+  lseek(pkg, 0, SEEK_SET);
+  read(pkg, &hdr, sizeof(struct pkg_header));
 
-  sceKernelClose(pkg);
+  close(pkg);
 
   if (memcmp(hdr.magic, magic, sizeof(magic)) != 0) {
     log_error("PKG Format is wrong");

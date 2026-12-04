@@ -92,6 +92,22 @@ struct layout_t;
 int sceSysmoduleLoadModule(int module);
 int sceSysmoduleLoadModuleInternal(int module);
 
+// Kernel module loading
+int sceKernelLoadStartModule(const char *path, int flags, void *argp, int argp_size, int *modid, int *ret);
+
+// OrbisGlobalConf definition (minimal for confPad access)
+struct OrbisGlobalConf {
+    OrbisPadConfig* confPad;
+};
+
+// Common Dialog functions
+int sceCommonDialogInitialize(void);
+int sceMsgDialogInitialize(void);
+
+// Audio constants
+#define ORBISAUDIO_CHANNEL_MAIN 0
+#define ORBISAUDIO_FORMAT_S16_STEREO 0x1100
+
 #define SCE_LNC_ERROR_APP_NOT_FOUND 0x80940031 // Usually happens if you to launch an app not in app.db
 #define SCE_LNC_UTIL_ERROR_ALREADY_INITIALIZED 0x80940018
 #define SCE_LNC_UTIL_ERROR_ALREADY_RUNNING 0x8094000c
