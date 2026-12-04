@@ -3413,7 +3413,7 @@ void DrawScene_4(void)
     {       
         j = i;
 
-        vec3 pos = {0, 0, 0}, rot = {0, 0, 0};
+        vec3 pos, rot;
 
         draw_item:
 
