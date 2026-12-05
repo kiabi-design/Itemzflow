@@ -21,6 +21,10 @@ struct ItemExtraData {
     ItemExtraData*       operator->()       { return this; }
     const ItemExtraData* operator->() const { return this; }
 
+    // Allow boolean check: if (!item.extra_data) - returns true if extra_sfo_data is empty
+    explicit operator bool() const { return !extra_sfo_data.empty(); }
+    bool empty() const { return extra_sfo_data.empty(); }
+
     // sql.cpp still does `item.extra_data = std::make_unique<ItemExtraData>();`
     ItemExtraData& operator=(std::unique_ptr<ItemExtraData>&& p) {
         if (p) extra_sfo_data = std::move(p->extra_sfo_data);

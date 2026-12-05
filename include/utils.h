@@ -1,6 +1,9 @@
 #pragma once
 
 
+// Include stdlib.h FIRST to provide abs/labs/llabs before cmath (via fmt headers)
+#include <stdlib.h>
+
 #include "defines.h"
 #include "ini.h"
 #include <sys/param.h>   // MIN
@@ -16,9 +19,6 @@
 #include "log.h"
 #include "sfo.hpp"
 #include "lang.h"
-
-// Include stdlib.h FIRST to provide abs/labs/llabs before cmath (via fmt headers)
-#include <stdlib.h>
 
 // Workaround for OpenOrbis toolchain math.h bug:
 // The toolchain's math.h declares signbit, fpclassify, isfinite, isinf, isnan
@@ -41,7 +41,6 @@
 #include <iostream>
 #ifdef __ORBIS__
 #include <user_mem.h>
-#include <dumper.h>
 #include "secrets.h"
 #endif
 #include "ipc_client.hpp"
@@ -203,12 +202,11 @@ enum CHECK_OPTS
     COUNT,
     DL_COUNTER,
 #if BETA==1
-    BETA_CHECK,  
+    BETA_CHECK,
 #endif
     NUM_OF_STRING
 };
 
-#define SCE_SYSMODULE_INTERNAL_COMMON_DIALOG 0x80000018
 #define SCE_SYSMODULE_INTERNAL_SYSUTIL 0x80000018
 extern int g_idx;
 

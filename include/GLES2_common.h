@@ -1,4 +1,5 @@
 #pragma once
+#include <stdlib.h>
 #include <time.h>
 #include <math.h>
 /// from demo-font.c

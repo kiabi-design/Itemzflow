@@ -211,16 +211,6 @@ typedef struct {
     int unk2;
 } OrbisMsgDialogProgressBarParam;
 
-// Message Dialog user message parameter structure
-typedef struct {
-    int size;
-    int unk0;
-    const char* msg;
-    int buttonType;
-    int unk1;
-    int unk2;
-} OrbisMsgDialogUserMessageParam;
-
 // Message Dialog buttons parameter structure
 typedef struct {
     int size;
@@ -230,7 +220,20 @@ typedef struct {
     int defaultButton;
     int unk1;
     int unk2;
+    const char* msg1;  // Used by utils.cpp
+    const char* msg2;  // Used by utils.cpp
 } OrbisMsgDialogButtonsParam;
+
+// Message Dialog user message parameter structure
+typedef struct {
+    int size;
+    int unk0;
+    const char* msg;
+    int buttonType;
+    int unk1;
+    int unk2;
+    OrbisMsgDialogButtonsParam* buttonsParam;  // Used by utils.cpp
+} OrbisMsgDialogUserMessageParam;
 
 // Message Dialog parameter structure
 typedef struct {
