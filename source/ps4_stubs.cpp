@@ -12,14 +12,12 @@
 #include <unistd.h>
 #include <sys/syscall.h>
 
-#ifdef __ORBIS__
 #include "defines.h"
 #include "dialog.h"
 #include "orbisAudio.h"
 #include "libScePad.h"
 #include "orbisGl.h"
 #include "libtag/fileref.h"
-#endif
 
 // ============================================================
 // ScePad (Controller) Stubs
@@ -44,14 +42,13 @@ int scePadReadState(int handle, void* state) {
     return 0;
 }
 
-int scePadGetConf(int port, OrbisPadConfig* config) {
-    if (config) {
-        config->unk0 = 0;
-        config->unk1 = 0;
-        config->unk2 = 0;
-        config->unk3 = 0;
-    }
-    return 0;
+OrbisPadConfig* scePadGetConf(void) {
+    static OrbisPadConfig config = {0};
+    config.port = 0;
+    config.unk1 = 0;
+    config.unk2 = 0;
+    config.unk3 = 0;
+    return &config;
 }
 
 // ============================================================
