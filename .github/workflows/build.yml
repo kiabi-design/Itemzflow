@@ -130,6 +130,9 @@ jobs:
         run: |
           echo "ORBISDEV=${ORBISDEV}" >> $GITHUB_ENV
           echo "ORBIS_SDK=${ORBIS_SDK}" >> $GITHUB_ENV
+          # Add toolchain compiler to PATH (before ccache shims)
+          echo "${ORBISDEV}/bin/linux" >> $GITHUB_PATH
+          # Add toolchain tools (make_fself.py, pkgTool)
           echo "${ORBISDEV}/linux/bin" >> $GITHUB_PATH
 
       # Install ccache on host
@@ -153,7 +156,7 @@ jobs:
           ccache --set-config=compression_level=6
           ccache --set-config=compiler_check=content
 
-          # Create ccache symlinks for orbis compilers
+          # Create ccache symlinks for orbis compilers (added AFTER toolchain in PATH)
           mkdir -p ~/.ccache/bin
           ln -sf $(which ccache) ~/.ccache/bin/orbis-clang
           ln -sf $(which ccache) ~/.ccache/bin/orbis-clang++
