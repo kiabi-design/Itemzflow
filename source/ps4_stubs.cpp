@@ -1098,6 +1098,26 @@ int _nanosleep(const struct timespec* req, struct timespec* rem) {
     return 0;
 }
 
+// getdents - directory reading (used by readdir)
+// Must match toolchain dirent.h signature: int getdents(int, struct dirent *, size_t)
+int getdents(int fd, struct dirent* buf, size_t nbytes) {
+    (void)fd;
+    (void)buf;
+    (void)nbytes;
+    return 0;
+}
+
+// PS4 SDK functions (need C linkage because toolchain headers declare them with extern "C")
+int sceKernelLoadStartModule(const char* path, int flags, void* argp, int argp_size, int* modid, int* ret) {
+    (void)path;
+    (void)flags;
+    (void)argp;
+    (void)argp_size;
+    (void)modid;
+    (void)ret;
+    return 0;
+}
+
 // ============================================================
 // Missing C library functions (referenced by toolchain libc.a)
 // ============================================================
@@ -1135,30 +1155,11 @@ int* __error(void) {
     return __errno_location();
 }
 
-// getdents - directory reading (used by readdir)
-// Must match toolchain dirent.h signature: int getdents(int, struct dirent *, size_t)
-int getdents(int fd, struct dirent* buf, size_t nbytes) {
-    (void)fd;
-    (void)buf;
-    (void)nbytes;
-    return 0;
-}
-
 // ============================================================
 // PS4 SDK functions (referenced by utils.cpp, itemzcore_init.cpp)
 // ============================================================
-
-// Must match defines.h declaration exactly (C++ linkage, NOT extern "C")
-// defines.h: int sceKernelLoadStartModule(const char *path, int flags, void *argp, int argp_size, int *modid, int *ret);
-int sceKernelLoadStartModule(const char* path, int flags, void* argp, int argp_size, int* modid, int* ret) {
-    (void)path;
-    (void)flags;
-    (void)argp;
-    (void)argp_size;
-    (void)modid;
-    (void)ret;
-    return 0;
-}
+// These need C linkage because defines.h includes system headers (libSceSysmodule.h)
+// that declare these with extern "C"
 
 // ============================================================
 // Dialog functions (referenced by utils.cpp)
