@@ -29,7 +29,6 @@
 
 // Define cpuset types for cpuset_getaffinity (not provided by toolchain)
 typedef uint64_t cpuset_t;
-typedef uint32_t id_t;
 typedef uint32_t cpuwhich_t;
 
 #include "defines.h"
