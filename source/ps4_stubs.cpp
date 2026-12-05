@@ -1294,8 +1294,8 @@ int64_t sceKernelSendNotificationRequest(int64_t unk1, const char* Buffer, size_
     return 0;
 }
 
-// SceKernel debugging/backtrace - match utils.h signatures
-int sceKernelBacktraceSelf(void* frames[], size_t numBytesBuffer, uint32_t* pNumReturn, int mode) {
+// SceKernel debugging/backtrace - match utils.h signatures exactly
+int sceKernelBacktraceSelf(callframe_t frames[], size_t numBytesBuffer, uint32_t* pNumReturn, int mode) {
     (void)frames;
     (void)numBytesBuffer;
     (void)pNumReturn;
@@ -1303,7 +1303,7 @@ int sceKernelBacktraceSelf(void* frames[], size_t numBytesBuffer, uint32_t* pNum
     return 0;
 }
 
-int32_t sceKernelVirtualQuery(const void* addr, int flags, void* info, size_t infoSize) {
+int32_t sceKernelVirtualQuery(const void* addr, int flags, OrbisKernelVirtualQueryInfo* info, size_t infoSize) {
     (void)addr;
     (void)flags;
     (void)info;
@@ -1311,13 +1311,13 @@ int32_t sceKernelVirtualQuery(const void* addr, int flags, void* info, size_t in
     return 0;
 }
 
-// SceUserService - match utils.h signatures
+// SceUserService - match utils.h signatures exactly
 int sceUserServiceGetForegroundUser(uint32_t* userId) {
     if (userId) *userId = 0;
     return 0;
 }
 
-int sceUserServiceGetRegisteredUserIdList(void* userIdList) {
+int sceUserServiceGetRegisteredUserIdList(OrbisUserServiceRegisteredUserIdList* userIdList) {
     (void)userIdList;
     return 0;
 }
