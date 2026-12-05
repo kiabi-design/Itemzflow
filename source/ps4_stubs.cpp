@@ -1225,8 +1225,8 @@ void malloc_stats_fast(void) {
 }
 
 // PS4 kernel memory functions
-int sceKernelAvailableFlexibleMemorySize(unsigned int* size) {
-    if (size) *size = 0x4000000; // 64MB default
+int sceKernelAvailableFlexibleMemorySize(size_t* free_mem) {
+    if (free_mem) *free_mem = 0x4000000; // 64MB default
     return 0;
 }
 
