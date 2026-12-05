@@ -334,6 +334,11 @@ int sceSysmoduleLoadModule(int module) {
     return 0;
 }
 
+int sceSysmoduleLoadModuleInternal(int module) {
+    (void)module;
+    return 0;
+}
+
 int sceSysmoduleUnloadModule(int module) {
     (void)module;
     return 0;
@@ -613,6 +618,14 @@ int sceSaveDataGetDirName(int user_id, const char* title_id, char* dir_name, siz
 }
 
 // ============================================================
+// loadModulesVanilla (used in itemzcore_init.cpp)
+// ============================================================
+
+int loadModulesVanilla(void) {
+    return 0;
+}
+
+// ============================================================
 // SceShellUIUtil Stubs
 // ============================================================
 
@@ -637,6 +650,12 @@ int sceSysCoreGetSystemSwVersion(int* version) {
     if (version) *version = 0x09000000; // 9.00
     return 0;
 }
+
+// ============================================================
+// globalConf variable (used in itemzcore_init.cpp)
+// ============================================================
+
+struct OrbisGlobalConf globalConf = {0};
 
 // ============================================================
 // Kernel / System Call Stubs
@@ -1204,6 +1223,11 @@ int sceKernelLoadStartModule(const char* path, int flags, void* argp, int argp_s
     return 0;
 }
 
+int sceSystemServiceGetAppIdOfBigApp(uint32_t* appId) {
+    (void)appId;
+    return 0;
+}
+
 int sceSystemServiceKillApp(uint32_t pid) {
     (void)pid;
     return 0;
@@ -1541,6 +1565,18 @@ int dumperDumpSaveData(const char* title_id, void* options) {
 
 typedef struct sqlite3 sqlite3;
 typedef struct sqlite3_stmt sqlite3_stmt;
+
+const char* sqlite3_libversion(void) {
+    return "3.40.0-stub";
+}
+
+int sqlite3_open_v2(const char* filename, sqlite3** ppDb, int flags, const char* zVfs) {
+    (void)filename;
+    (void)ppDb;
+    (void)flags;
+    (void)zVfs;
+    return 1; // SQLITE_ERROR
+}
 
 int sqlite3_open(const char* filename, sqlite3** ppDb) {
     (void)filename;
@@ -2174,6 +2210,11 @@ int sceLncUtilInit(void) {
 }
 
 int sceLncUtilTerm(void) {
+    return 0;
+}
+
+int sceLncUtilGetAppId(uint32_t* appId) {
+    (void)appId;
     return 0;
 }
 
