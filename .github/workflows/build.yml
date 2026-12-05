@@ -50,6 +50,15 @@ jobs:
 
           echo "Toolchain extracted to: ${ORBISDEV}"
           ls -la "${ORBISDEV}/bin/"
+          # Explore toolchain structure to find compiler
+          echo "=== Toolchain bin/linux contents ==="
+          ls -la "${ORBISDEV}/bin/linux/" 2>/dev/null || echo "bin/linux not found or empty"
+          echo "=== Toolchain bin/linux/bin contents ==="
+          ls -la "${ORBISDEV}/bin/linux/bin/" 2>/dev/null || echo "bin/linux/bin not found or empty"
+          # Find orbis-clang++
+          echo "=== Searching for orbis-clang++ ==="
+          find "${ORBISDEV}" -name "orbis-clang++" -type f 2>/dev/null | head -5
+          find "${ORBISDEV}" -name "orbis-clang" -type f 2>/dev/null | head -5
 
       # Download pugixml.hpp and pugiconfig.hpp (single header XML library)
       - name: Download pugixml headers
