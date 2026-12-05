@@ -916,6 +916,9 @@ int pthread_rwlockattr_destroy(pthread_rwlockattr_t* attr) {
 }
 
 // Missing system call stubs (required by toolchain libc)
+// Use extern "C" to prevent C++ name mangling since these are expected by C libraries
+extern "C" {
+
 void* mmap(void* addr, size_t length, int prot, int flags, int fd, off_t offset) {
     (void)addr;
     (void)length;
@@ -1048,6 +1051,8 @@ int cpuset_setaffinity(int level, int which, id_t id, size_t setsize, const cpus
 int sceKernelGetDirectMemorySize(void) {
     return 0x8000000; // 128MB default
 }
+
+} // extern "C" for system call stubs
 
 // Exception handling frame symbols (required by libc++ unwinder)
 extern "C" {
