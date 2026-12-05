@@ -103,11 +103,6 @@ struct OrbisGlobalConf {
     OrbisPadConfig* confPad;
 };
 
-// Common Dialog status constants
-#define ORBIS_COMMON_DIALOG_STATUS_NONE 0
-#define ORBIS_COMMON_DIALOG_STATUS_RUNNING 1
-#define ORBIS_COMMON_DIALOG_STATUS_FINISHED 2
-
 // Mount/Unmount functions
 extern "C" int nmount(struct iovec *iov, unsigned long iovlen, int flags);
 extern "C" int sys_unmount(const char *path, int flags);
