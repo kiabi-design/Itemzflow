@@ -1070,6 +1070,34 @@ int munmap(void* addr, size_t length) {
     return 0;
 }
 
+// Additional POSIX functions needed by toolchain libc
+ssize_t _readv(int fd, const struct iovec* iov, int iovcnt) {
+    (void)fd;
+    (void)iov;
+    (void)iovcnt;
+    return -1;
+}
+
+ssize_t _writev(int fd, const struct iovec* iov, int iovcnt) {
+    (void)fd;
+    (void)iov;
+    (void)iovcnt;
+    return -1;
+}
+
+ssize_t _write(int fd, const void* buf, size_t count) {
+    (void)fd;
+    (void)buf;
+    (void)count;
+    return -1;
+}
+
+int _nanosleep(const struct timespec* req, struct timespec* rem) {
+    (void)req;
+    (void)rem;
+    return 0;
+}
+
 } // extern "C" for POSIX/PS4 SDK C-linkage functions
 
 // ============================================================
