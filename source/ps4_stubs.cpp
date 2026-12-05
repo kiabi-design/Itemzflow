@@ -26,6 +26,8 @@
 #include <locale.h>
 #include <wchar.h>
 #include <sys/resource.h>  // for rlimit
+#include <sys/socket.h>    // for sockaddr, socklen_t
+#include <sys/uio.h>       // for iovec
 
 // Define cpuset types for cpuset_getaffinity (not provided by toolchain)
 typedef uint64_t cpuset_t;
@@ -1050,6 +1052,136 @@ int cpuset_setaffinity(int level, int which, id_t id, size_t setsize, const cpus
 // PS4 kernel functions
 int sceKernelGetDirectMemorySize(void) {
     return 0x8000000; // 128MB default
+}
+
+// Additional system call stubs required by toolchain libc
+int _ioctl(int fd, unsigned long request, ...) {
+    (void)fd;
+    (void)request;
+    return 0;
+}
+
+int _fstatfs(int fd, struct statfs* buf) {
+    (void)fd;
+    (void)buf;
+    return -1;
+}
+
+int _fcntl(int fd, int cmd, ...) {
+    (void)fd;
+    (void)cmd;
+    return -1;
+}
+
+int _open(const char* path, int flags, ...) {
+    (void)path;
+    (void)flags;
+    return -1;
+}
+
+void _exit(int status) {
+    (void)status;
+    while (1) {}
+}
+
+int _getpid(void) {
+    return 1;
+}
+
+int getdents(int fd, void* buf, size_t nbytes) {
+    (void)fd;
+    (void)buf;
+    (void)nbytes;
+    return 0;
+}
+
+int madvise(void* addr, size_t length, int advice) {
+    (void)addr;
+    (void)length;
+    (void)advice;
+    return 0;
+}
+
+int raise(int sig) {
+    (void)sig;
+    return 0;
+}
+
+int sigaction(int signum, const struct sigaction* act, struct sigaction* oldact) {
+    (void)signum;
+    (void)act;
+    (void)oldact;
+    return 0;
+}
+
+int pthread_sigmask(int how, const sigset_t* set, sigset_t* oldset) {
+    (void)how;
+    (void)set;
+    (void)oldset;
+    return 0;
+}
+
+int __sys_socketex(int domain, int type, int protocol) {
+    (void)domain;
+    (void)type;
+    (void)protocol;
+    return -1;
+}
+
+ssize_t sendto(int sockfd, const void* buf, size_t len, int flags, const struct sockaddr* dest_addr, socklen_t addrlen) {
+    (void)sockfd;
+    (void)buf;
+    (void)len;
+    (void)flags;
+    (void)dest_addr;
+    (void)addrlen;
+    return -1;
+}
+
+ssize_t recvfrom(int sockfd, void* buf, size_t len, int flags, struct sockaddr* src_addr, socklen_t* addrlen) {
+    (void)sockfd;
+    (void)buf;
+    (void)len;
+    (void)flags;
+    (void)src_addr;
+    (void)addrlen;
+    return -1;
+}
+
+// __error - errno location function
+int* __error(void) {
+    static int errno_val = 0;
+    return &errno_val;
+}
+
+// PS4 SDK function stubs
+int sceKernelLoadStartModule(const char* path, int flags, void* argp, int argp_size, int* modid, int* ret) {
+    (void)path;
+    (void)flags;
+    (void)argp;
+    (void)argp_size;
+    (void)modid;
+    (void)ret;
+    return 0;
+}
+
+int sceSystemServiceKillApp(uint32_t pid) {
+    (void)pid;
+    return 0;
+}
+
+int sceUserServiceGetForegroundUser(int* userId) {
+    if (userId) *userId = 0;
+    return 0;
+}
+
+int sceShellUIUtilInitialize(void) {
+    return 0;
+}
+
+int sceShellUIUtilOpenPsStore(const char* url) {
+    (void)url;
+    return 0;
 }
 
 } // extern "C" for system call stubs
