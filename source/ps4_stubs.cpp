@@ -25,6 +25,8 @@
 #include <ctype.h>
 #include <locale.h>
 #include <wchar.h>
+#include <sys/resource.h>  // for rlimit
+#include <sys/cpuset.h>    // for cpuset_t, cpuset_getaffinity
 
 #include "defines.h"
 #include "dialog.h"
@@ -866,6 +868,180 @@ int pthread_equal(pthread_t t1, pthread_t t2) {
 
 pthread_t pthread_self(void) {
     return 1;
+}
+
+// Missing pthread functions (required by libc++)
+int pthread_cond_broadcast(pthread_cond_t* cond) {
+    (void)cond;
+    return 0;
+}
+
+int pthread_rwlock_init(pthread_rwlock_t* rwlock, const pthread_rwlockattr_t* attr) {
+    (void)rwlock;
+    (void)attr;
+    return 0;
+}
+
+int pthread_rwlock_destroy(pthread_rwlock_t* rwlock) {
+    (void)rwlock;
+    return 0;
+}
+
+int pthread_rwlock_rdlock(pthread_rwlock_t* rwlock) {
+    (void)rwlock;
+    return 0;
+}
+
+int pthread_rwlock_wrlock(pthread_rwlock_t* rwlock) {
+    (void)rwlock;
+    return 0;
+}
+
+int pthread_rwlock_unlock(pthread_rwlock_t* rwlock) {
+    (void)rwlock;
+    return 0;
+}
+
+int pthread_rwlockattr_init(pthread_rwlockattr_t* attr) {
+    (void)attr;
+    return 0;
+}
+
+int pthread_rwlockattr_destroy(pthread_rwlockattr_t* attr) {
+    (void)attr;
+    return 0;
+}
+
+// Missing system call stubs (required by toolchain libc)
+void* mmap(void* addr, size_t length, int prot, int flags, int fd, off_t offset) {
+    (void)addr;
+    (void)length;
+    (void)prot;
+    (void)flags;
+    (void)fd;
+    (void)offset;
+    return (void*)-1; // MAP_FAILED
+}
+
+int munmap(void* addr, size_t length) {
+    (void)addr;
+    (void)length;
+    return 0;
+}
+
+int sched_yield(void) {
+    return 0;
+}
+
+off_t lseek(int fd, off_t offset, int whence) {
+    (void)fd;
+    (void)offset;
+    (void)whence;
+    return 0;
+}
+
+ssize_t readv(int fd, const struct iovec* iov, int iovcnt) {
+    (void)fd;
+    (void)iov;
+    (void)iovcnt;
+    return 0;
+}
+
+ssize_t writev(int fd, const struct iovec* iov, int iovcnt) {
+    (void)fd;
+    (void)iov;
+    (void)iovcnt;
+    return 0;
+}
+
+ssize_t write(int fd, const void* buf, size_t count) {
+    (void)fd;
+    (void)buf;
+    (void)count;
+    return count;
+}
+
+ssize_t read(int fd, void* buf, size_t count) {
+    (void)fd;
+    (void)buf;
+    (void)count;
+    return 0;
+}
+
+int nanosleep(const struct timespec* req, struct timespec* rem) {
+    (void)req;
+    (void)rem;
+    return 0;
+}
+
+// Underscore-prefixed versions (required by toolchain libc)
+int _nanosleep(const struct timespec* req, struct timespec* rem) {
+    return nanosleep(req, rem);
+}
+
+ssize_t _readv(int fd, const struct iovec* iov, int iovcnt) {
+    return readv(fd, iov, iovcnt);
+}
+
+ssize_t _writev(int fd, const struct iovec* iov, int iovcnt) {
+    return writev(fd, iov, iovcnt);
+}
+
+ssize_t _write(int fd, const void* buf, size_t count) {
+    return write(fd, buf, count);
+}
+
+off_t _lseek(int fd, off_t offset, int whence) {
+    return lseek(fd, offset, whence);
+}
+
+ssize_t _read(int fd, void* buf, size_t count) {
+    return read(fd, buf, count);
+}
+
+int _close(int fd) {
+    (void)fd;
+    return 0;
+}
+
+// Missing system calls required by toolchain libc
+int close(int fd) {
+    (void)fd;
+    return 0;
+}
+
+int clock_gettime(clockid_t clk_id, struct timespec* tp) {
+    (void)clk_id;
+    (void)tp;
+    return 0;
+}
+
+int getrlimit(int resource, struct rlimit* rlim) {
+    (void)resource;
+    (void)rlim;
+    return 0;
+}
+
+int cpuset_getaffinity(int level, int which, id_t id, size_t setsize, cpuset_t* mask) {
+    (void)level;
+    (void)which;
+    (void)id;
+    (void)setsize;
+    (void)mask;
+    return 0;
+}
+
+// PS4 kernel functions
+int sceKernelGetDirectMemorySize(void) {
+    return 0x8000000; // 128MB default
+}
+
+// Exception handling frame symbols (required by libc++ unwinder)
+extern "C" {
+    void* __eh_frame_start = NULL;
+    void* __eh_frame_end = NULL;
+    void* __eh_frame_hdr_start = NULL;
+    void* __eh_frame_hdr_end = NULL;
 }
 
 // Additional POSIX functions required by libc++ filesystem
