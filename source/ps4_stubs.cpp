@@ -11,6 +11,20 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/syscall.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <fcntl.h>
+#include <time.h>
+#include <pthread.h>
+#include <signal.h>
+#include <errno.h>
+#include <dirent.h>
+#include <math.h>
+#include <setjmp.h>
+#include <stdarg.h>
+#include <ctype.h>
+#include <locale.h>
+#include <wchar.h>
 
 #include "defines.h"
 #include "dialog.h"
@@ -691,68 +705,83 @@ int sceKernelGetDirectMemorySize(unsigned int* size) {
 }
 
 // pthread stubs (required by libc++)
-int pthread_cond_signal(void* cond) {
+int pthread_cond_signal(pthread_cond_t* cond) {
     (void)cond;
     return 0;
 }
 
-int pthread_cond_timedwait(void* cond, void* mutex, const void* abstime) {
+int pthread_cond_timedwait(pthread_cond_t* cond, pthread_mutex_t* mutex, const struct timespec* abstime) {
     (void)cond;
     (void)mutex;
     (void)abstime;
     return 0;
 }
 
-int pthread_mutexattr_init(void* attr) {
+int pthread_mutexattr_init(pthread_mutexattr_t* attr) {
     (void)attr;
     return 0;
 }
 
-int pthread_mutexattr_settype(void* attr, int type) {
+int pthread_mutexattr_settype(pthread_mutexattr_t* attr, int type) {
     (void)attr;
     (void)type;
     return 0;
 }
 
-int pthread_mutexattr_destroy(void* attr) {
+int pthread_mutexattr_destroy(pthread_mutexattr_t* attr) {
     (void)attr;
     return 0;
 }
 
-int pthread_mutex_init(void* mutex, const void* attr) {
+int pthread_mutex_init(pthread_mutex_t* mutex, const pthread_mutexattr_t* attr) {
     (void)mutex;
     (void)attr;
     return 0;
 }
 
-int pthread_mutex_lock(void* mutex) {
+int pthread_mutex_lock(pthread_mutex_t* mutex) {
     (void)mutex;
     return 0;
 }
 
-int pthread_mutex_unlock(void* mutex) {
+int pthread_mutex_unlock(pthread_mutex_t* mutex) {
     (void)mutex;
     return 0;
 }
 
-int pthread_cond_init(void* cond, const void* attr) {
+int pthread_cond_init(pthread_cond_t* cond, const pthread_condattr_t* attr) {
     (void)cond;
     (void)attr;
     return 0;
 }
 
-int pthread_cond_destroy(void* cond) {
+// pthread_condattr_t not defined, use void*
+int pthread_condattr_init(void* attr) {
+    (void)attr;
+    return 0;
+}
+int pthread_condattr_destroy(void* attr) {
+    (void)attr;
+    return 0;
+}
+int pthread_condattr_setclock(void* attr, int clock_id) {
+    (void)attr;
+    (void)clock_id;
+    return 0;
+}
+
+int pthread_cond_destroy(pthread_cond_t* cond) {
     (void)cond;
     return 0;
 }
 
-int pthread_cond_wait(void* cond, void* mutex) {
+int pthread_cond_wait(pthread_cond_t* cond, pthread_mutex_t* mutex) {
     (void)cond;
     (void)mutex;
     return 0;
 }
 
-int pthread_create(void* thread, const void* attr, void* (*start_routine)(void*), void* arg) {
+int pthread_create(pthread_t* thread, const pthread_attr_t* attr, void* (*start_routine)(void*), void* arg) {
     (void)thread;
     (void)attr;
     (void)start_routine;
@@ -760,21 +789,482 @@ int pthread_create(void* thread, const void* attr, void* (*start_routine)(void*)
     return 0;
 }
 
-int pthread_join(void* thread, void** retval) {
+int pthread_join(pthread_t thread, void** retval) {
     (void)thread;
     (void)retval;
     return 0;
 }
 
-int pthread_detach(void* thread) {
+int pthread_detach(pthread_t thread) {
     (void)thread;
     return 0;
 }
 
-int pthread_mutex_trylock(void* mutex) {
+int pthread_mutex_trylock(pthread_mutex_t* mutex) {
     (void)mutex;
     return 0;
 }
+
+int pthread_mutex_destroy(pthread_mutex_t* mutex) {
+    (void)mutex;
+    return 0;
+}
+
+int pthread_attr_init(pthread_attr_t* attr) {
+    (void)attr;
+    return 0;
+}
+
+int pthread_attr_destroy(pthread_attr_t* attr) {
+    (void)attr;
+    return 0;
+}
+
+int pthread_attr_setdetachstate(pthread_attr_t* attr, int detachstate) {
+    (void)attr;
+    (void)detachstate;
+    return 0;
+}
+
+int pthread_attr_getdetachstate(const pthread_attr_t* attr, int* detachstate) {
+    (void)attr;
+    if (detachstate) *detachstate = 0;
+    return 0;
+}
+
+int pthread_key_create(pthread_key_t* key, void (*destructor)(void*)) {
+    (void)key;
+    (void)destructor;
+    return 0;
+}
+
+int pthread_key_delete(pthread_key_t key) {
+    (void)key;
+    return 0;
+}
+
+void* pthread_getspecific(pthread_key_t key) {
+    (void)key;
+    return NULL;
+}
+
+int pthread_setspecific(pthread_key_t key, const void* value) {
+    (void)key;
+    (void)value;
+    return 0;
+}
+
+int pthread_once(pthread_once_t* once_control, void (*init_routine)(void)) {
+    (void)once_control;
+    (void)init_routine;
+    return 0;
+}
+
+int pthread_equal(pthread_t t1, pthread_t t2) {
+    return t1 == t2;
+}
+
+pthread_t pthread_self(void) {
+    return 1;
+}
+
+// Additional POSIX functions required by libc++ filesystem
+int mkdir(const char* path, mode_t mode) {
+    (void)path;
+    (void)mode;
+    return 0;
+}
+
+int rmdir(const char* path) {
+    (void)path;
+    return 0;
+}
+
+int fchmod(int fd, mode_t mode) {
+    (void)fd;
+    (void)mode;
+    return 0;
+}
+
+int chmod(const char* path, mode_t mode) {
+    (void)path;
+    (void)mode;
+    return 0;
+}
+
+int fchown(int fd, int owner, int group) {
+    (void)fd;
+    (void)owner;
+    (void)group;
+    return 0;
+}
+
+int chown(const char* path, int owner, int group) {
+    (void)path;
+    (void)owner;
+    (void)group;
+    return 0;
+}
+
+int utimes(const char* path, const struct timeval* times) {
+    (void)path;
+    (void)times;
+    return 0;
+}
+
+int futimes(int fd, const struct timeval* times) {
+    (void)fd;
+    (void)times;
+    return 0;
+}
+
+int lstat(const char* path, struct stat* buf) {
+    (void)path;
+    (void)buf;
+    return -1;
+}
+
+int stat(const char* path, struct stat* buf) {
+    (void)path;
+    (void)buf;
+    return -1;
+}
+
+int fstat(int fd, struct stat* buf) {
+    (void)fd;
+    (void)buf;
+    return -1;
+}
+
+int access(const char* path, int mode) {
+    (void)path;
+    (void)mode;
+    return -1;
+}
+
+int unlink(const char* path) {
+    (void)path;
+    return 0;
+}
+
+int link(const char* oldpath, const char* newpath) {
+    (void)oldpath;
+    (void)newpath;
+    return 0;
+}
+
+int symlink(const char* target, const char* linkpath) {
+    (void)target;
+    (void)linkpath;
+    return 0;
+}
+
+ssize_t readlink(const char* path, char* buf, size_t bufsiz) {
+    (void)path;
+    (void)buf;
+    (void)bufsiz;
+    return -1;
+}
+
+int getcwd(char* buf, size_t size) {
+    (void)buf;
+    (void)size;
+    return 0;
+}
+
+DIR* opendir(const char* name) {
+    (void)name;
+    return NULL;
+}
+
+struct dirent* readdir(DIR* dirp) {
+    (void)dirp;
+    return NULL;
+}
+
+int closedir(DIR* dirp) {
+    (void)dirp;
+    return 0;
+}
+
+// Time functions
+clock_t clock(void) {
+    return 0;
+}
+
+time_t time(time_t* tloc) {
+    if (tloc) *tloc = 0;
+    return 0;
+}
+
+int clock_gettime(int clk_id, struct timespec* tp) {
+    (void)clk_id;
+    if (tp) {
+        tp->tv_sec = 0;
+        tp->tv_nsec = 0;
+    }
+    return 0;
+}
+
+int nanosleep(const struct timespec* req, struct timespec* rem) {
+    (void)req;
+    (void)rem;
+    return 0;
+}
+
+// Signal handling
+typedef void (*sighandler_t)(int);
+sighandler_t signal(int signum, sighandler_t handler) {
+    (void)signum;
+    (void)handler;
+    return SIG_DFL;
+}
+
+int raise(int sig) {
+    (void)sig;
+    return 0;
+}
+
+// Locale
+char* setlocale(int category, const char* locale) {
+    (void)category;
+    (void)locale;
+    return (char*)"C";
+}
+
+// Environment
+char* getenv(const char* name) {
+    (void)name;
+    return NULL;
+}
+
+int setenv(const char* name, const char* value, int overwrite) {
+    (void)name;
+    (void)value;
+    (void)overwrite;
+    return 0;
+}
+
+int unsetenv(const char* name) {
+    (void)name;
+    return 0;
+}
+
+// Process
+int getpid(void) {
+    return 1;
+}
+
+int getppid(void) {
+    return 0;
+}
+
+// Memory
+void* malloc(size_t size) {
+    (void)size;
+    return NULL;
+}
+
+void free(void* ptr) {
+    (void)ptr;
+}
+
+void* calloc(size_t nmemb, size_t size) {
+    (void)nmemb;
+    (void)size;
+    return NULL;
+}
+
+void* realloc(void* ptr, size_t size) {
+    (void)ptr;
+    (void)size;
+    return NULL;
+}
+
+void* memalign(size_t alignment, size_t size) {
+    (void)alignment;
+    (void)size;
+    return NULL;
+}
+
+int posix_memalign(void** memptr, size_t alignment, size_t size) {
+    (void)memptr;
+    (void)alignment;
+    (void)size;
+    return 0;
+}
+
+// String/Memory
+void* memcpy(void* dest, const void* src, size_t n) {
+    (void)dest;
+    (void)src;
+    (void)n;
+    return dest;
+}
+
+void* memmove(void* dest, const void* src, size_t n) {
+    (void)dest;
+    (void)src;
+    (void)n;
+    return dest;
+}
+
+void* memset(void* s, int c, size_t n) {
+    (void)s;
+    (void)c;
+    (void)n;
+    return s;
+}
+
+int memcmp(const void* s1, const void* s2, size_t n) {
+    (void)s1;
+    (void)s2;
+    (void)n;
+    return 0;
+}
+
+size_t strlen(const char* s) {
+    (void)s;
+    return 0;
+}
+
+char* strcpy(char* dest, const char* src) {
+    (void)dest;
+    (void)src;
+    return dest;
+}
+
+char* strncpy(char* dest, const char* src, size_t n) {
+    (void)dest;
+    (void)src;
+    (void)n;
+    return dest;
+}
+
+int strcmp(const char* s1, const char* s2) {
+    (void)s1;
+    (void)s2;
+    return 0;
+}
+
+int strncmp(const char* s1, const char* s2, size_t n) {
+    (void)s1;
+    (void)s2;
+    (void)n;
+    return 0;
+}
+
+// Math functions
+double sqrt(double x) { (void)x; return 0.0; }
+double sin(double x) { (void)x; return 0.0; }
+double cos(double x) { (void)x; return 0.0; }
+double tan(double x) { (void)x; return 0.0; }
+double asin(double x) { (void)x; return 0.0; }
+double acos(double x) { (void)x; return 0.0; }
+double atan(double x) { (void)x; return 0.0; }
+double atan2(double y, double x) { (void)y; (void)x; return 0.0; }
+double exp(double x) { (void)x; return 1.0; }
+double log(double x) { (void)x; return 0.0; }
+double pow(double x, double y) { (void)x; (void)y; return 1.0; }
+double floor(double x) { (void)x; return x; }
+double ceil(double x) { (void)x; return x; }
+double fabs(double x) { (void)x; return x >= 0 ? x : -x; }
+double fmod(double x, double y) { (void)x; (void)y; return 0.0; }
+
+// Float versions
+float sqrtf(float x) { (void)x; return 0.0f; }
+float sinf(float x) { (void)x; return 0.0f; }
+float cosf(float x) { (void)x; return 0.0f; }
+float tanf(float x) { (void)x; return 0.0f; }
+float asinf(float x) { (void)x; return 0.0f; }
+float acosf(float x) { (void)x; return 0.0f; }
+float atanf(float x) { (void)x; return 0.0f; }
+float atan2f(float y, float x) { (void)y; (void)x; return 0.0f; }
+float expf(float x) { (void)x; return 1.0f; }
+float logf(float x) { (void)x; return 0.0f; }
+float powf(float x, float y) { (void)x; (void)y; return 1.0f; }
+float floorf(float x) { (void)x; return x; }
+float ceilf(float x) { (void)x; return x; }
+float fabsf(float x) { (void)x; return x >= 0 ? x : -x; }
+float fmodf(float x, float y) { (void)x; (void)y; return 0.0f; }
+
+// Absolute value
+int abs(int j) { return j >= 0 ? j : -j; }
+long labs(long j) { return j >= 0 ? j : -j; }
+long long llabs(long long j) { return j >= 0 ? j : -j; }
+
+// Exit
+void abort(void) { while(1); }
+void exit(int status) { (void)status; while(1); }
+int atexit(void (*func)(void)) { (void)func; return 0; }
+
+// File I/O
+FILE* fopen(const char* path, const char* mode) { (void)path; (void)mode; return NULL; }
+int fclose(FILE* stream) { (void)stream; return 0; }
+size_t fread(void* ptr, size_t size, size_t nmemb, FILE* stream) { (void)ptr; (void)size; (void)nmemb; (void)stream; return 0; }
+size_t fwrite(const void* ptr, size_t size, size_t nmemb, FILE* stream) { (void)ptr; (void)size; (void)nmemb; (void)stream; return 0; }
+int fseek(FILE* stream, long offset, int whence) { (void)stream; (void)offset; (void)whence; return 0; }
+long ftell(FILE* stream) { (void)stream; return 0; }
+int fflush(FILE* stream) { (void)stream; return 0; }
+int fgetc(FILE* stream) { (void)stream; return EOF; }
+int fputc(int c, FILE* stream) { (void)c; (void)stream; return EOF; }
+char* fgets(char* s, int size, FILE* stream) { (void)s; (void)size; (void)stream; return NULL; }
+int fputs(const char* s, FILE* stream) { (void)s; (void)stream; return EOF; }
+
+// Standard file descriptors
+int open(const char* path, int flags, ...) { (void)path; (void)flags; return -1; }
+int close(int fd) { (void)fd; return 0; }
+ssize_t read(int fd, void* buf, size_t count) { (void)fd; (void)buf; (void)count; return 0; }
+ssize_t write(int fd, const void* buf, size_t count) { (void)fd; (void)buf; (void)count; return 0; }
+off_t lseek(int fd, off_t offset, int whence) { (void)fd; (void)offset; (void)whence; return 0; }
+int fcntl(int fd, int cmd, ...) { (void)fd; (void)cmd; return 0; }
+int ioctl(int fd, int request, ...) { (void)fd; (void)request; return 0; }
+
+// Poll/select
+int poll(struct pollfd* fds, int nfds, int timeout) { (void)fds; (void)nfds; (void)timeout; return 0; }
+int select(int nfds, void* readfds, void* writefds, void* exceptfds, void* timeout) { (void)nfds; (void)readfds; (void)writefds; (void)exceptfds; (void)timeout; return 0; }
+
+// Error
+int errno = 0;
+char* strerror(int errnum) { (void)errnum; return (char*)"Unknown error"; }
+
+// For C++ exception handling (even with -fno-exceptions, some symbols needed)
+void* __cxa_allocate_exception(size_t thrown_size) { (void)thrown_size; return NULL; }
+void __cxa_throw(void* thrown_exception, void* tinfo, void* dest) { (void)thrown_exception; (void)tinfo; (void)dest; while(1); }
+void __cxa_begin_catch(void) {}
+void __cxa_end_catch(void) {}
+void* __cxa_current_exception_type(void) { return NULL; }
+
+// C++ ABI
+void* __dso_handle = NULL;
+int __cxa_atexit(void (*func)(void*), void* arg, void* dso) { (void)func; (void)arg; (void)dso; return 0; }
+void __cxa_finalize(void* dso) { (void)dso; }
+
+// Guard variables for static initialization
+int __cxa_guard_acquire(void* guard_object) { (void)guard_object; return 0; }
+void __cxa_guard_release(void* guard_object) { (void)guard_object; }
+void __cxa_guard_abort(void* guard_object) { (void)guard_object; }
+
+// Typeinfo
+struct __class_type_info {
+    virtual ~__class_type_info() {}
+    virtual bool __do_catch(const void* thrown_type, void** adjustedPtr, unsigned int outer) const { return false; }
+    virtual bool __do_upcast(const void* target_type, void** target_obj) const { return false; }
+};
+
+struct __si_class_type_info : public __class_type_info {
+    const __class_type_info* base_type;
+};
+
+struct __vmi_class_type_info : public __class_type_info {
+    unsigned int flags;
+    unsigned int base_count;
+    struct __base_class_type_info {
+        const __class_type_info* base_type;
+        long offset;
+        unsigned int flags;
+    } base_info[1];
+};
 
 // ============================================================
 // TagLib Stubs
