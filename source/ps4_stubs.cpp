@@ -1249,12 +1249,10 @@ int backtrace(void** buffer, int size) {
 } // extern "C" for system call stubs
 
 // ============================================================
-// PS4 SDK Function Stubs (all need extern "C" linkage to match headers)
+// PS4 SDK Function Stubs - Match header signatures EXACTLY
 // ============================================================
 
-extern "C" {
-
-// SceKernel
+// sceKernelLoadStartModule is declared in defines.h WITHOUT extern "C" (C++ linkage)
 int sceKernelLoadStartModule(const char* path, int flags, void* argp, int argp_size, int* modid, int* ret) {
     (void)path;
     (void)flags;
@@ -1265,9 +1263,11 @@ int sceKernelLoadStartModule(const char* path, int flags, void* argp, int argp_s
     return 0;
 }
 
-// SceSystemService
-int sceSystemServiceGetAppIdOfBigApp(uint32_t* appId) {
-    (void)appId;
+// Functions from utils.h ARE in extern "C" block (lines 466-545), so they need extern "C"
+extern "C" {
+
+// SceSystemService - match utils.h signatures exactly
+int sceSystemServiceGetAppIdOfBigApp(void) {
     return 0;
 }
 
@@ -1276,25 +1276,25 @@ int sceSystemServiceKillApp(uint32_t pid) {
     return 0;
 }
 
-int sceSystemServiceGetAppIdOfMiniApp(uint32_t* appId) {
-    (void)appId;
+int sceSystemServiceGetAppIdOfMiniApp(void) {
     return 0;
 }
 
-int sceSystemServiceLoadExec(const char* path, char* const argv[], char* const envp[]) {
-    (void)path;
+int sceSystemServiceLoadExec(const char* eboot, const char* argv[]) {
+    (void)eboot;
     (void)argv;
-    (void)envp;
     return 0;
 }
 
-int sceKernelSendNotificationRequest(int unk, void* notification) {
-    (void)unk;
-    (void)notification;
+int64_t sceKernelSendNotificationRequest(int64_t unk1, const char* Buffer, size_t size, int64_t unk2) {
+    (void)unk1;
+    (void)Buffer;
+    (void)size;
+    (void)unk2;
     return 0;
 }
 
-// SceKernel debugging/backtrace
+// SceKernel debugging/backtrace - match utils.h signatures
 int sceKernelBacktraceSelf(void* frames[], size_t numBytesBuffer, uint32_t* pNumReturn, int mode) {
     (void)frames;
     (void)numBytesBuffer;
@@ -1303,7 +1303,7 @@ int sceKernelBacktraceSelf(void* frames[], size_t numBytesBuffer, uint32_t* pNum
     return 0;
 }
 
-int sceKernelVirtualQuery(const void* addr, int flags, void* info, size_t infoSize) {
+int32_t sceKernelVirtualQuery(const void* addr, int flags, void* info, size_t infoSize) {
     (void)addr;
     (void)flags;
     (void)info;
@@ -1311,19 +1311,26 @@ int sceKernelVirtualQuery(const void* addr, int flags, void* info, size_t infoSi
     return 0;
 }
 
-// SceUserService
+// SceUserService - match utils.h signatures
 int sceUserServiceGetForegroundUser(uint32_t* userId) {
     if (userId) *userId = 0;
     return 0;
 }
 
-int sceUserServiceGetRegisteredUserIdList(int* userIds, int* count) {
-    (void)userIds;
-    if (count) *count = 0;
+int sceUserServiceGetRegisteredUserIdList(void* userIdList) {
+    (void)userIdList;
     return 0;
 }
 
-// SceShellUIUtil
+// SceLncUtil - match utils.h signatures
+int sceLncUtilGetAppId(const char* TID) {
+    (void)TID;
+    return 0;
+}
+
+} // extern "C" for utils.h functions
+
+// Functions NOT in extern "C" in headers (C++ linkage)
 int sceShellUIUtilInitialize(void) {
     return 0;
 }
@@ -1333,18 +1340,11 @@ int sceShellUIUtilLaunchByUri(const char* uri) {
     return 0;
 }
 
-// SceAppInstUtil
 int sceAppInstUtilInitialize(void) {
     return 0;
 }
 
 int sceAppInstUtilAppUnInstallPat(const char* titleId, int* result) {
-    (void)titleId;
-    (void)result;
-    return 0;
-}
-
-int sceAppInstUtilAppUnInstall(const char* titleId, int* result) {
     (void)titleId;
     (void)result;
     return 0;
@@ -1357,25 +1357,18 @@ int sceAppInstUtilAppUnInstallAddcont(const char* titleId, const char* addcontId
     return 0;
 }
 
+// sceAppInstUtilAppGetSize - NOT in extern "C" in headers (C++ linkage)
 int sceAppInstUtilAppGetSize(const char* titleId, uint64_t* size) {
     (void)titleId;
     if (size) *size = 0;
     return 0;
 }
 
-// SceLncUtil
-int sceLncUtilGetAppId(uint32_t* appId) {
-    (void)appId;
-    return 0;
-}
-
-// Dumper function (declared in defines.h with Dumper_Options*)
-int Dumper(Dumper_Options* options) {
+// Dumper function (declared in defines.h with extern "C")
+extern "C" int Dumper(Dumper_Options* options) {
     (void)options;
     return 0;
 }
-
-} // extern "C" for PS4 SDK functions
 
 // Exception handling frame symbols (required by libc++ unwinder)
 extern "C" {
