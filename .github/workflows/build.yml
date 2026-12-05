@@ -59,6 +59,13 @@ jobs:
           echo "=== Searching for orbis-clang++ ==="
           find "${ORBISDEV}" -name "orbis-clang++" -type f 2>/dev/null | head -5
           find "${ORBISDEV}" -name "orbis-clang" -type f 2>/dev/null | head -5
+          # Explore lib directory
+          echo "=== Toolchain lib contents ==="
+          ls -la "${ORBISDEV}/lib/" 2>/dev/null || echo "lib not found or empty"
+          echo "=== Toolchain usr/lib contents ==="
+          ls -la "${ORBISDEV}/usr/lib/" 2>/dev/null || echo "usr/lib not found or empty"
+          echo "=== Toolchain lib/clang contents ==="
+          ls -la "${ORBISDEV}/lib/clang/" 2>/dev/null || echo "lib/clang not found or empty"
 
       # Download pugixml.hpp and pugiconfig.hpp (single header XML library)
       - name: Download pugixml headers
