@@ -58,15 +58,17 @@ OutPath ?= bin
 BuildPath ?= build
 
 # Linker flags - PS4 system libraries
+# Only include libraries that exist in OpenOrbis toolchain v0.5.4
 LinkerFlags += -ltag -lSceShellCoreUtil_stub -ldumper -lc++ -lc++abi -lc++experimental -luser_mem_sys \
-               -lkernel_sys_stub -lSceLibcInternal_stub -lSceSysmodule_stub -lSceSystemService_stub \
-               -lSceNet_stub -lSceUserService_stub -lScePigletv2VSH_stub -lSceVideoOut_stub \
-               -lSceImeDialog_stub -lSceGnmDriver_stub -lorbis -lorbisGl -lScePad_stub \
-               -lSceCommonDialog_stub -lSceMsgDialog_stub -lSceAudioOut_stub -lSceIme_stub \
-               -lSceAppInstUtil_stub -lSceBgft_stub -lSceSysUtil_stub -lSceHttp_stub \
-               -lSceSsl_stub -lSceNetCtl_stub -lfreetype-gl -lSceFreeTypeOl_stub \
-               -lkernel_sys_stub -lSceLncUtil_stub -lSQLite -lSceSaveData_stub \
-               -lSceShellUIUtil_stub -lSceSysCore_stub
+               -lSceLibcInternal_stub -lSceSysmodule_stub -lSceSystemService_stub \
+               -lSceNet_stub -lSceUserService_stub -lSceVideoOut_stub \
+               -lorbis -lorbisGl \
+               -lScePad_stub \
+               -lSceAudioOut_stub \
+               -lfreetype-gl \
+               -lkernel_sys_stub \
+               -lSQLite -lSceSaveData_stub \
+               -lSceSysCore_stub
 
 # Compiler flags
 CompilerFlagsCpp += $(TargetFlags)
@@ -78,6 +80,13 @@ CompilerFlagsCpp += -std=c++17 -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H \
                     -D_U_="__attribute__((unused))" -D__ORBIS__=1 -D_ORBIS_ -DNDEBUG -D_BSD_SOURCE \
                     -fno-exceptions -frtti
 CompilerFlags += $(TargetFlags) -D_FILE_OFFSET_BITS=64
+
+# Use lld linker and pass sysroot
+ifeq ($(findstring orbis-clang,$(CXX)),)
+TargetFlags += --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -isysroot $(ORBISDEV)
+# Use lld linker and pass sysroot to linker
+LDFLAGS += -fuse-ld=lld -Wl,--sysroot=$(ORBISDEV)
+endif
 
 # Include paths - try both official SDK layout and OpenOrbis layout
 # (SDK dirs are -isystem: SDK headers are not ours to warn about; order is unchanged)
@@ -143,7 +152,7 @@ all: $(OutPath)/homebrew.elf
 
 $(OutPath)/homebrew.elf: $(ObjectFiles)
 	@mkdir -p $(OutPath)
-	$(CXX) $(CompilerFlagsCpp) $(IncludePath) $(LibraryPath) -o $@ $^ $(LinkerFlags)
+	$(CXX) $(CompilerFlagsCpp) $(IncludePath) $(LibraryPath) $(LDFLAGS) -o $@ $^ $(LinkerFlags)
 
 %.o: %.cpp
 	@mkdir -p $(dir $@)

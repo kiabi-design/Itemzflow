@@ -40,7 +40,6 @@ static const char *sizes[] = {"EiB", "PiB", "TiB", "GiB", "MiB", "KiB", "B"};
 static const uint64_t exbibytes =
     1024ULL * 1024ULL * 1024ULL * 1024ULL * 1024ULL * 1024ULL;
 
-void *__stack_chk_guard = (void *)0xdeadbeef;
 size_t _orbisFile_lastopenFile_size;
 /* =========================================== */
 
