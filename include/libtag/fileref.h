@@ -100,17 +100,38 @@ private:
 
 class FileRef {
 public:
-    FileRef() : file_(nullptr) {}
+    FileRef() : file_(nullptr), tag_(nullptr), audio_props_(nullptr) {}
     explicit FileRef(const char* fileName, int readAudioProperties = 1, int audioPropertiesStyle = 0) {
         file_ = TagLib_FileRef_new(fileName, readAudioProperties, audioPropertiesStyle);
     }
-    ~FileRef() { if (file_) TagLib_FileRef_delete(file_); }
+    ~FileRef() {
+        if (file_) TagLib_FileRef_delete(file_);
+        if (tag_) delete tag_;
+        if (audio_props_) delete audio_props_;
+    }
 
     bool isNull() const { return file_ == nullptr || TagLib_FileRef_isNull(file_); }
-    Tag tag() const { return Tag(TagLib_FileRef_tag(file_)); }
-    AudioProperties audioProperties() const { return AudioProperties(TagLib_FileRef_audioProperties(file_)); }
+
+    Tag* tag() {
+        if (!tag_ && file_) {
+            TagLib_Tag* t = TagLib_FileRef_tag(file_);
+            if (t) tag_ = new Tag(t);
+        }
+        return tag_;
+    }
+
+    AudioProperties* audioProperties() {
+        if (!audio_props_ && file_) {
+            TagLib_AudioProperties* p = TagLib_FileRef_audioProperties(file_);
+            if (p) audio_props_ = new AudioProperties(p);
+        }
+        return audio_props_;
+    }
+
 private:
     TagLib_FileRef* file_;
+    Tag* tag_;
+    AudioProperties* audio_props_;
 };
 
 } // namespace TagLib

@@ -175,6 +175,8 @@ typedef enum {
     ORBIS_MSG_DIALOG_BUTTON_TYPE_YESNO = 1,
     ORBIS_MSG_DIALOG_BUTTON_TYPE_OK_CANCEL = 2,
     ORBIS_MSG_DIALOG_BUTTON_TYPE_NONE = 3,
+    ORBIS_MSG_DIALOG_BUTTON_TYPE_WAIT = 4,
+    ORBIS_MSG_DIALOG_BUTTON_TYPE_2BUTTONS = 5,
 } OrbisMsgDialogButtonType;
 
 // Message Dialog progress bar types
@@ -218,6 +220,17 @@ typedef struct {
     int unk1;
     int unk2;
 } OrbisMsgDialogUserMessageParam;
+
+// Message Dialog buttons parameter structure
+typedef struct {
+    int size;
+    int unk0;
+    int buttonCount;
+    const char** buttonLabels;
+    int defaultButton;
+    int unk1;
+    int unk2;
+} OrbisMsgDialogButtonsParam;
 
 // Message Dialog parameter structure
 typedef struct {

@@ -41,6 +41,16 @@ public:
         return data[i];
     }
 
+    T& at(size_t i) {
+        std::lock_guard<std::mutex> lock(mtx);
+        return data.at(i);
+    }
+
+    const T& at(size_t i) const {
+        std::lock_guard<std::mutex> lock(mtx);
+        return data.at(i);
+    }
+
     size_t size() const {
         std::lock_guard<std::mutex> lock(mtx);
         return data.size();

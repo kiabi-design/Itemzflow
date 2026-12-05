@@ -36,7 +36,9 @@ int orbisAudioInitChannel(int channel, int bufferSize, int sampleRate, int forma
 int orbisAudioReleaseChannel(int channel);
 
 int orbisAudioGetHandle(int channel);
-int orbisAudioSetCallback(int channel, void* callback, void* userdata);
+// Callback function type: void callback(OrbisAudioSample* buffer, unsigned int length, void* userdata)
+typedef void (*OrbisAudioCallback)(OrbisAudioSample* buffer, unsigned int length, void* userdata);
+int orbisAudioSetCallback(int channel, OrbisAudioCallback callback, void* userdata);
 int orbisAudioRemoveCallback(int channel);
 
 int orbisAudioPause(int channel);
@@ -45,6 +47,9 @@ int orbisAudioResume(int channel);
 int orbisAudioWrite(int channel, const void* buffer, size_t size);
 int orbisAudioGetBuffered(int channel);
 int orbisAudioGetFree(int channel);
+
+// sceAudioOutOutput stub (used for MP3 playback)
+int sceAudioOutOutput(int handle, void* buffer);
 
 #ifdef __cplusplus
 }
