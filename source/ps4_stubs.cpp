@@ -690,6 +690,92 @@ int sceKernelGetDirectMemorySize(unsigned int* size) {
     return 0;
 }
 
+// pthread stubs (required by libc++)
+int pthread_cond_signal(void* cond) {
+    (void)cond;
+    return 0;
+}
+
+int pthread_cond_timedwait(void* cond, void* mutex, const void* abstime) {
+    (void)cond;
+    (void)mutex;
+    (void)abstime;
+    return 0;
+}
+
+int pthread_mutexattr_init(void* attr) {
+    (void)attr;
+    return 0;
+}
+
+int pthread_mutexattr_settype(void* attr, int type) {
+    (void)attr;
+    (void)type;
+    return 0;
+}
+
+int pthread_mutexattr_destroy(void* attr) {
+    (void)attr;
+    return 0;
+}
+
+int pthread_mutex_init(void* mutex, const void* attr) {
+    (void)mutex;
+    (void)attr;
+    return 0;
+}
+
+int pthread_mutex_lock(void* mutex) {
+    (void)mutex;
+    return 0;
+}
+
+int pthread_mutex_unlock(void* mutex) {
+    (void)mutex;
+    return 0;
+}
+
+int pthread_cond_init(void* cond, const void* attr) {
+    (void)cond;
+    (void)attr;
+    return 0;
+}
+
+int pthread_cond_destroy(void* cond) {
+    (void)cond;
+    return 0;
+}
+
+int pthread_cond_wait(void* cond, void* mutex) {
+    (void)cond;
+    (void)mutex;
+    return 0;
+}
+
+int pthread_create(void* thread, const void* attr, void* (*start_routine)(void*), void* arg) {
+    (void)thread;
+    (void)attr;
+    (void)start_routine;
+    (void)arg;
+    return 0;
+}
+
+int pthread_join(void* thread, void** retval) {
+    (void)thread;
+    (void)retval;
+    return 0;
+}
+
+int pthread_detach(void* thread) {
+    (void)thread;
+    return 0;
+}
+
+int pthread_mutex_trylock(void* mutex) {
+    (void)mutex;
+    return 0;
+}
+
 // ============================================================
 // TagLib Stubs
 // ============================================================
