@@ -18,6 +18,7 @@
 #include "orbisAudio.h"
 #include "libScePad.h"
 #include "orbisGl.h"
+#include "libtag/fileref.h"
 #endif
 
 // ============================================================
