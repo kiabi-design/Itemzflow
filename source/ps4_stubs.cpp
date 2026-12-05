@@ -98,7 +98,7 @@ OrbisCommonDialogStatus sceMsgDialogUpdateStatus(void) {
 
 int sceMsgDialogGetResult(OrbisMsgDialogResult* result) {
     if (result) {
-        result->button_id = 0;
+        result->buttonId = 0;
     }
     return 0;
 }
@@ -114,42 +114,37 @@ int sceMsgDialogGetDefaultParam(OrbisMsgDialogParam* param, OrbisMsgDialogMode m
 }
 
 // ============================================================
-// SceImeDialog (IME Dialog) Stubs
+// SceImeDialog (IME Dialog) Stubs - matching dialog.h API
 // ============================================================
 
-int sceImeDialogInitialize(void) {
-    return 0;
-}
-
-void sceImeDialogTerminate(void) {
-}
-
-int sceImeDialogOpen(const OrbisImeDialogParam* param) {
+int sceImeDialogInit(const OrbisImeDialogParam* param, void* unk) {
     (void)param;
+    (void)unk;
     return 0;
 }
 
-int sceImeDialogClose(void) {
-    return 0;
-}
-
-OrbisCommonDialogStatus sceImeDialogUpdateStatus(void) {
-    return ORBIS_COMMON_DIALOG_STATUS_FINISHED;
+int sceImeDialogGetStatus(void) {
+    return ORBIS_IME_DIALOG_STATUS_FINISHED;
 }
 
 int sceImeDialogGetResult(OrbisImeDialogResult* result) {
     if (result) {
-        result->status = 0;
-        result->input_text[0] = '\0';
-        result->input_text_length = 0;
+        result->endstatus = ORBIS_IME_DIALOG_END_STATUS_OK;
     }
     return 0;
 }
 
-int sceImeDialogGetDefaultParam(OrbisImeDialogParam* param, OrbisImeDialogMode mode) {
-    (void)param;
-    (void)mode;
+int sceImeDialogTerm(void) {
     return 0;
+}
+
+void OrbisImeDialogParamInitialize(OrbisImeDialogParam* param) {
+    if (param) {
+        param->size = sizeof(OrbisImeDialogParam);
+        param->maxTextLength = 256;
+        param->type = ORBIS_IME_TYPE_BASIC_LATIN;
+        param->enterLabel = ORBIS_IME_ENTER_LABEL_DEFAULT;
+    }
 }
 
 // ============================================================
@@ -525,11 +520,12 @@ int sceSysCoreGetSystemSwVersion(int* version) {
 }
 
 // ============================================================
-// Kernel Syscall Stubs
+// All POSIX/System call stubs in ONE extern "C" block
 // ============================================================
 
 extern "C" {
 
+// Basic POSIX
 int open(const char* path, int flags, ...) {
     (void)path;
     (void)flags;
@@ -660,7 +656,7 @@ size_t sceKernelGetDirectMemorySize(void) {
     return 0;
 }
 
-// System call stubs for nmount, sys_unmount, statfs
+// nmount, sys_unmount, statfs - use correct signatures from system headers
 int nmount(struct iovec* iov, unsigned int niov, int flags) {
     (void)iov;
     (void)niov;
@@ -686,7 +682,6 @@ int fstatfs(int fd, struct statfs* buf) {
     return -1;
 }
 
-// Additional missing system calls
 int sysctlbyname(const char* name, void* oldp, size_t* oldlenp, void* newp, size_t newlen) {
     (void)name;
     (void)oldp;
@@ -713,62 +708,24 @@ int backtrace(void** buffer, int size) {
     return 0;
 }
 
-} // extern "C" for system call stubs
+// fchown, chown - match system signatures
+int fchown(int fd, uid_t owner, gid_t group) {
+    (void)fd;
+    (void)owner;
+    (void)group;
+    return 0;
+}
 
-// ============================================================
-// PS4 SDK Function Stubs - Properly organized by linkage
-// ============================================================
-
-// Functions from defines.h - sceKernelLoadStartModule is NOT in extern "C" (C++ linkage)
-int sceKernelLoadStartModule(const char* path, int flags, void* argp, int argp_size, int* modid, int* ret) {
+int chown(const char* path, uid_t owner, gid_t group) {
     (void)path;
-    (void)flags;
-    (void)argp;
-    (void)argp_size;
-    (void)modid;
-    (void)ret;
+    (void)owner;
+    (void)group;
     return 0;
 }
 
-// ============================================================
-// Functions from utils.h extern "C" block (lines 466-545)
-// These need extern "C" linkage
-// ============================================================
-
-extern "C" {
-
-// SceSystemService
-int sceSystemServiceGetAppIdOfBigApp(void) {
-    return 0;
-}
-
-// NOTE: sceSystemServiceKillApp has CONFLICTING declarations:
-// - utils.cpp (line 161): 4 params (appid, opt, method, reason) - USED IN CODE
-// - utils.h (line 469): 1 param (pid) - DECLARED FOR OTHER FILES
-// We provide the 4-param version as it's the one actually implemented/called
-int sceSystemServiceKillApp(uint32_t appid, int opt, int method, int reason) {
-    (void)appid;
-    (void)opt;
-    (void)method;
-    (void)reason;
-    return 0;
-}
-
-int sceSystemServiceGetAppIdOfMiniApp(void) {
-    return 0;
-}
-
-int sceSystemServiceLoadExec(const char* eboot, const char* argv[]) {
-    (void)eboot;
-    (void)argv;
-    return 0;
-}
-
-int64_t sceKernelSendNotificationRequest(int64_t unk1, const char* Buffer, size_t size, int64_t unk2) {
-    (void)unk1;
-    (void)Buffer;
-    (void)size;
-    (void)unk2;
+int utimes(const char* path, const struct timeval* times) {
+    (void)path;
+    (void)times;
     return 0;
 }
 
@@ -849,9 +806,6 @@ int32_t sceSystemServiceParamGetInt(int32_t paramId, int32_t* value) {
     return 0;
 }
 
-// SceKernel memory
-// sceKernelAvailableFlexibleMemorySize already defined above in system call stubs
-
 // SceKernel event flags
 int sceKernelOpenEventFlag(void* event, const char* name) {
     (void)event;
@@ -930,7 +884,7 @@ unsigned char* orbisFileGetFileContent(const char* filename) {
     return NULL;
 }
 
-// Syscalls (from utils.cpp extern "C" block lines 125-137)
+// Syscalls (from utils.cpp extern "C" block)
 int64_t sys_dynlib_load_prx(char* prxPath, int* moduleID) {
     (void)prxPath;
     (void)moduleID;
@@ -949,245 +903,34 @@ int64_t sys_dynlib_dlsym(int64_t moduleHandle, const char* functionName, void* d
     return 0;
 }
 
-} // extern "C" for utils.h functions
-
-// ============================================================
-// Functions from utils.cpp extern "C" block (lines 161-172)
-// These are forward declarations in utils.cpp for internal use
-// ============================================================
-
-extern "C" {
-
-int sceShellUIUtilInitialize(void) {
+// SceSystemService (from utils.h extern "C")
+int sceSystemServiceGetAppIdOfBigApp(void) {
     return 0;
 }
 
-int sceShellUIUtilLaunchByUri(const char* uri, SceShellUIUtilLaunchByUriParam* Param) {
-    (void)uri;
-    (void)Param;
+int sceSystemServiceKillApp(uint32_t appid, int opt, int method, int reason) {
+    (void)appid;
+    (void)opt;
+    (void)method;
+    (void)reason;
     return 0;
 }
 
-int sceAppInstUtilAppUnInstallAddcont(const char* title_id, const char* content_id) {
-    (void)title_id;
-    (void)content_id;
+int sceSystemServiceGetAppIdOfMiniApp(void) {
     return 0;
 }
 
-int sceAppInstUtilAppUnInstallPat(const char* tid) {
-    (void)tid;
+int sceSystemServiceLoadExec(const char* eboot, const char* argv[]) {
+    (void)eboot;
+    (void)argv;
     return 0;
 }
 
-int malloc_stats_fast(LibcMallocManagedSize* ManagedSize) {
-    (void)ManagedSize;
-    return 0;
-}
-
-} // extern "C" for utils.cpp functions
-
-// ============================================================
-// Functions from installpkg.h extern "C" block (lines 172-204)
-// ============================================================
-
-extern "C" {
-
-int sceAppInstUtilInitialize(void) {
-    return 0;
-}
-
-int sceAppInstUtilAppUnInstall(const char* title_id) {
-    (void)title_id;
-    return 0;
-}
-
-int sceAppInstUtilAppGetSize(const char* title_id, uint64_t* buf) {
-    (void)title_id;
-    if (buf) *buf = 0;
-    return 0;
-}
-
-int sceBgftServiceInit(struct bgft_init_params* params) {
-    (void)params;
-    return 0;
-}
-
-int sceBgftServiceTerm(void) {
-    return 0;
-}
-
-} // extern "C" for installpkg.h functions
-
-// ============================================================
-// Functions from net.h extern "C" block
-// ============================================================
-
-extern "C" {
-
-int sceNetCtlInit(void) {
-    return 0;
-}
-
-int sceNetCtlGetInfo(int info_id, void* info) {
-    (void)info_id;
-    (void)info;
-    return 0;
-}
-
-} // extern "C" for net.h functions
-
-// ============================================================
-// Functions from log.cpp / other sources
-// ============================================================
-
-extern "C" {
-
-int sceKernelDebugOutText(int DBG_CHANNEL, const char* text) {
-    (void)DBG_CHANNEL;
-    (void)text;
-    return 0;
-}
-
-} // extern "C" for log.cpp functions
-
-// ============================================================
-// Custom functions used in codebase (C linkage)
-// ============================================================
-
-extern "C" {
-
-int loadModulesVanilla(void) {
-    return 0;
-}
-
-// pthread_getthreadid_np - declared as extern "C" int in sig_handler.cpp:170
-int pthread_getthreadid_np(void) {
-    return 1;
-}
-
-// Dumper function (declared in defines.h with extern "C")
-int Dumper(Dumper_Options* options) {
-    (void)options;
-    return 0;
-}
-
-} // extern "C" for custom C-linkage functions
-
-// ============================================================
-// Global variables (from headers)
-// ============================================================
-
-// tl - text length (declared in GLES2_common.h:818 as extern float tl)
-float tl = 0.0f;
-
-// ============================================================
-// C++ linkage functions (not in extern "C" in headers)
-// ============================================================
-
-// query_dlc_database - declared in utils.h:703 WITHOUT extern "C" (C++ linkage)
-std::vector<std::tuple<std::string, std::string, std::string>> query_dlc_database(const std::string& title_id) {
-    (void)title_id;
-    return {};
-}
-
-// Exception handling frame symbols (required by libc++ unwinder)
-extern "C" {
-    void* __eh_frame_start = NULL;
-    void* __eh_frame_end = NULL;
-    void* __eh_frame_hdr_start = NULL;
-    void* __eh_frame_hdr_end = NULL;
-}
-
-// Additional POSIX functions required by libc++ filesystem (C linkage)
-extern "C" {
-
-int mkdir(const char* path, mode_t mode) {
-    (void)path;
-    (void)mode;
-    return 0;
-}
-
-int rmdir(const char* path) {
-    (void)path;
-    return 0;
-}
-
-int fchmod(int fd, mode_t mode) {
-    (void)fd;
-    (void)mode;
-    return 0;
-}
-
-int chmod(const char* path, mode_t mode) {
-    (void)path;
-    (void)mode;
-    return 0;
-}
-
-int fchown(int fd, int owner, int group) {
-    (void)fd;
-    (void)owner;
-    (void)group;
-    return 0;
-}
-
-int chown(const char* path, int owner, int group) {
-    (void)path;
-    (void)owner;
-    (void)group;
-    return 0;
-}
-
-int utimes(const char* path, const struct timeval* times) {
-    (void)path;
-    (void)times;
-    return 0;
-}
-
-int truncate(const char* path, off_t length) {
-    (void)path;
-    (void)length;
-    return 0;
-}
-
-int ftruncate(int fd, off_t length) {
-    (void)fd;
-    (void)length;
-    return 0;
-}
-
-int chdir(const char* path) {
-    (void)path;
-    return 0;
-}
-
-int rename(const char* oldpath, const char* newpath) {
-    (void)oldpath;
-    (void)newpath;
-    return 0;
-}
-
-char* getcwd(char* buf, size_t size) {
-    (void)buf;
+int64_t sceKernelSendNotificationRequest(int64_t unk1, const char* Buffer, size_t size, int64_t unk2) {
+    (void)unk1;
+    (void)Buffer;
     (void)size;
-    return NULL;
-}
-
-int getrlimit(int resource, struct rlimit* rlim) {
-    (void)resource;
-    (void)rlim;
-    return 0;
-}
-
-int cpuset_getaffinity(cpuwhich_t which, id_t id, size_t cpuset_size, cpuset_t* cpuset) {
-    (void)which;
-    (void)id;
-    (void)cpuset_size;
-    (void)cpuset;
-    return 0;
-}
-
-size_t sceKernelGetDirectMemorySize(void) {
+    (void)unk2;
     return 0;
 }
 
@@ -1556,4 +1299,128 @@ EGLenum eglQueryAPI(void) { return EGL_OPENGL_ES_API; }
 EGLBoolean eglReleaseThread(void) { return EGL_TRUE; }
 EGLSurface eglCreatePixmapSurface(EGLDisplay dpy, EGLConfig config, EGLNativePixmapType pixmap, const EGLint* attrib_list) { (void)dpy; (void)config; (void)pixmap; (void)attrib_list; return EGL_NO_SURFACE; }
 
-} // extern "C" for POSIX/GLES2/EGL functions
+} // extern "C" for ALL POSIX/pthread/GLES2/EGL + PS4 SDK C-linkage functions
+
+// ============================================================
+// C++ linkage functions (not in extern "C" in headers)
+// ============================================================
+
+// query_dlc_database - declared in utils.h:703 WITHOUT extern "C" (C++ linkage)
+std::vector<std::tuple<std::string, std::string, std::string>> query_dlc_database(const std::string& title_id) {
+    (void)title_id;
+    return {};
+}
+
+// Exception handling frame symbols (required by libc++ unwinder)
+extern "C" {
+    void* __eh_frame_start = NULL;
+    void* __eh_frame_end = NULL;
+    void* __eh_frame_hdr_start = NULL;
+    void* __eh_frame_hdr_end = NULL;
+}
+
+// ============================================================
+// Functions from utils.cpp extern "C" block (forward declarations)
+// These have C linkage but are only used internally
+// ============================================================
+
+extern "C" {
+
+int sceShellUIUtilInitialize(void) {
+    return 0;
+}
+
+int sceShellUIUtilLaunchByUri(const char* uri, SceShellUIUtilLaunchByUriParam* Param) {
+    (void)uri;
+    (void)Param;
+    return 0;
+}
+
+int sceAppInstUtilAppUnInstallAddcont(const char* title_id, const char* content_id) {
+    (void)title_id;
+    (void)content_id;
+    return 0;
+}
+
+int sceAppInstUtilAppUnInstallPat(const char* tid) {
+    (void)tid;
+    return 0;
+}
+
+int malloc_stats_fast(LibcMallocManagedSize* ManagedSize) {
+    (void)ManagedSize;
+    return 0;
+}
+
+// Functions from installpkg.h extern "C" block
+int sceAppInstUtilInitialize(void) {
+    return 0;
+}
+
+int sceAppInstUtilAppUnInstall(const char* title_id) {
+    (void)title_id;
+    return 0;
+}
+
+int sceAppInstUtilAppGetSize(const char* title_id, uint64_t* buf) {
+    (void)title_id;
+    if (buf) *buf = 0;
+    return 0;
+}
+
+int sceBgftServiceInit(struct bgft_init_params* params) {
+    (void)params;
+    return 0;
+}
+
+int sceBgftServiceTerm(void) {
+    return 0;
+}
+
+// Functions from net.h extern "C" block
+int sceNetCtlInit(void) {
+    return 0;
+}
+
+int sceNetCtlGetInfo(int info_id, void* info) {
+    (void)info_id;
+    (void)info;
+    return 0;
+}
+
+// Functions from log.cpp / other sources
+int sceKernelDebugOutText(int DBG_CHANNEL, const char* text) {
+    (void)DBG_CHANNEL;
+    (void)text;
+    return 0;
+}
+
+// Custom functions used in codebase (C linkage)
+int loadModulesVanilla(void) {
+    return 0;
+}
+
+// pthread_getthreadid_np - declared as extern "C" int in sig_handler.cpp:170
+int pthread_getthreadid_np(void) {
+    return 1;
+}
+
+// Dumper function (declared in defines.h with extern "C")
+int Dumper(Dumper_Options* options) {
+    (void)options;
+    return 0;
+}
+
+// Additional missing symbols from undefined references
+int sceSystemServiceKillApp(int pid) {
+    (void)pid;
+    return 0;
+}
+
+int sceAppInstUtilAppUnInstall(const char* title_id, int unk) {
+    (void)title_id;
+    (void)unk;
+    return 0;
+}
+
+} // extern "C" for internal forward declarations
