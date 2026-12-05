@@ -1144,17 +1144,6 @@ int sigaction(int signum, const struct sigaction* act, struct sigaction* oldact)
     return 0;
 }
 
-// __errno_location / __error - errno accessor
-// PS4 toolchain uses __error for errno
-int* __errno_location(void) {
-    static int errno_val = 0;
-    return &errno_val;
-}
-
-int* __error(void) {
-    return __errno_location();
-}
-
 // ============================================================
 // PS4 SDK functions (referenced by utils.cpp, itemzcore_init.cpp)
 // ============================================================
