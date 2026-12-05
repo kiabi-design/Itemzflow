@@ -1330,45 +1330,165 @@ int sceLncUtilGetAppId(const char* TID) {
 
 } // extern "C" for utils.h functions
 
-// Functions NOT in extern "C" in headers (C++ linkage)
+// ============================================================
+// Additional PS4 SDK functions from various headers (extern "C")
+// ============================================================
+
+extern "C" {
+
+// From utils.cpp extern "C" block (lines 161-172) - exact signatures
+int sceSystemServiceKillApp(uint32_t appid, int opt, int method, int reason) {
+    (void)appid;
+    (void)opt;
+    (void)method;
+    (void)reason;
+    return 0;
+}
+
 int sceShellUIUtilInitialize(void) {
     return 0;
 }
 
-int sceShellUIUtilLaunchByUri(const char* uri) {
+int sceShellUIUtilLaunchByUri(const char* uri, SceShellUIUtilLaunchByUriParam* Param) {
     (void)uri;
+    (void)Param;
     return 0;
 }
 
+int sceAppInstUtilAppUnInstallAddcont(const char* title_id, const char* content_id) {
+    (void)title_id;
+    (void)content_id;
+    return 0;
+}
+
+int sceAppInstUtilAppUnInstallPat(const char* tid) {
+    (void)tid;
+    return 0;
+}
+
+int malloc_stats_fast(LibcMallocManagedSize* ManagedSize) {
+    (void)ManagedSize;
+    return 0;
+}
+
+// From utils.h extern "C" block (lines 466-545)
+int32_t sceSystemServiceParamGetInt(int32_t paramId, int32_t* value) {
+    (void)paramId;
+    (void)value;
+    return 0;
+}
+
+uint32_t sceLncUtilLaunchApp(const char* tid, const char* argv[], LncAppParam* param) {
+    (void)tid;
+    (void)argv;
+    (void)param;
+    return 0;
+}
+
+int sceAppInstUtilAppGetInsertedDiscTitleId(const char* tid) {
+    (void)tid;
+    return 0;
+}
+
+int sceAppInstUtilTerminate(void) {
+    return 0;
+}
+
+int sceSysUtilSendSystemNotificationWithText(int messageType, const char* message) {
+    (void)messageType;
+    (void)message;
+    return 0;
+}
+
+// From installpkg.h extern "C" block (lines 172-204)
 int sceAppInstUtilInitialize(void) {
     return 0;
 }
 
-int sceAppInstUtilAppUnInstallPat(const char* titleId, int* result) {
-    (void)titleId;
-    (void)result;
+int sceAppInstUtilAppUnInstall(const char* title_id) {
+    (void)title_id;
     return 0;
 }
 
-int sceAppInstUtilAppUnInstallAddcont(const char* titleId, const char* addcontId, int* result) {
-    (void)titleId;
-    (void)addcontId;
-    (void)result;
+int sceAppInstUtilAppGetSize(const char* title_id, uint64_t* buf) {
+    (void)title_id;
+    if (buf) *buf = 0;
     return 0;
 }
 
-// sceAppInstUtilAppGetSize - NOT in extern "C" in headers (C++ linkage)
-int sceAppInstUtilAppGetSize(const char* titleId, uint64_t* size) {
-    (void)titleId;
-    if (size) *size = 0;
+int sceBgftServiceInit(struct bgft_init_params* params) {
+    (void)params;
     return 0;
+}
+
+int sceBgftServiceTerm(void) {
+    return 0;
+}
+
+// From net.h extern "C" block (line 9 to end)
+int sceNetCtlGetInfo(int info_id, void* info) {
+    (void)info_id;
+    (void)info;
+    return 0;
+}
+
+int sceNetCtlInit(void) {
+    return 0;
+}
+
+// From log.cpp - sceKernelDebugOutText
+int sceKernelDebugOutText(int DBG_CHANNEL, const char* text) {
+    (void)DBG_CHANNEL;
+    (void)text;
+    return 0;
+}
+
+// Custom functions used in codebase
+int loadModulesVanilla(void) {
+    return 0;
+}
+
+} // extern "C" for additional PS4 SDK functions
+
+// ============================================================
+// Global variables (from headers)
+// ============================================================
+
+// tl - text length (declared in GLES2_common.h:818 as extern float tl)
+float tl = 0.0f;
+
+// ============================================================
+// C++ linkage functions (not in extern "C" in headers)
+// ============================================================
+
+// query_dlc_database - declared in utils.h:703 WITHOUT extern "C" (C++ linkage)
+std::vector<std::tuple<std::string, std::string, std::string>> query_dlc_database(const std::string& title_id) {
+    (void)title_id;
+    return {};
+}
+
+// loadModulesVanilla - custom function, no header declaration (C++ linkage)
+// Already defined above in extern "C" block, but needs C++ version for internal use
+// int loadModulesVanilla(void) - already provided in extern "C"
+
+// ============================================================
+// C linkage functions (declared with extern "C" in headers)
+// ============================================================
+
+extern "C" {
+
+// pthread_getthreadid_np - declared as extern "C" int in sig_handler.cpp:170
+int pthread_getthreadid_np(void) {
+    return 1;
 }
 
 // Dumper function (declared in defines.h with extern "C")
-extern "C" int Dumper(Dumper_Options* options) {
+int Dumper(Dumper_Options* options) {
     (void)options;
     return 0;
 }
+
+} // extern "C" for C linkage functions
 
 // Exception handling frame symbols (required by libc++ unwinder)
 extern "C" {
