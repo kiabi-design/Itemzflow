@@ -2704,9 +2704,6 @@ void UpdateParamSfo(std::string path) {
   }
   modify_sfo(SfoPath.c_str(), "DOWNLOAD_DATA_SIZE", "0");
 }
-int sys_unmount(const char *syspath, int flags) {
-  return syscall(22, syspath, flags);
-}
 bool IsVappmounted(std::string syspath) {
   std::string SfoPath = syspath + "/sce_sys/param.sfo";
   return if_exists(SfoPath.c_str());
