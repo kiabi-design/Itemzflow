@@ -1088,6 +1088,17 @@ int _getpid(void) {
     return 1;
 }
 
+int getpid(void) {
+    return 1;
+}
+
+// getdents with correct signature (matches toolchain dirent.h)
+int getdents(int fd, struct dirent* dirp, size_t nbytes) {
+    (void)fd;
+    (void)dirp;
+    (void)nbytes;
+    return 0;
+}
 
 int madvise(void* addr, size_t length, int advice) {
     (void)addr;
@@ -1148,6 +1159,46 @@ int* __error(void) {
     return &errno_val;
 }
 
+// Additional system calls needed by toolchain libc
+int getrandom(void* buf, size_t buflen, unsigned int flags) {
+    (void)buf;
+    (void)buflen;
+    (void)flags;
+    return -1;
+}
+
+int fcntl(int fd, int cmd, ...) {
+    (void)fd;
+    (void)cmd;
+    return -1;
+}
+
+int open(const char* path, int flags, ...) {
+    (void)path;
+    (void)flags;
+    return -1;
+}
+
+int close(int fd) {
+    (void)fd;
+    return 0;
+}
+
+int ioctl(int fd, unsigned long request, ...) {
+    (void)fd;
+    (void)request;
+    return 0;
+}
+
+int fstatfs(int fd, struct statfs* buf) {
+    (void)fd;
+    (void)buf;
+    return -1;
+}
+
+// freetype-gl text layout function (tl)
+extern "C" void* tl;
+
 } // extern "C" for system call stubs
 
 // PS4 SDK function stubs (C++ linkage to match header declarations)
@@ -1171,8 +1222,161 @@ int sceUserServiceGetForegroundUser(uint32_t* userId) {
     return 0;
 }
 
+int sceUserServiceGetRegisteredUserIdList(int* userIds, int* count) {
+    (void)userIds;
+    if (count) *count = 0;
+    return 0;
+}
+
 int sceShellUIUtilInitialize(void) {
     return 0;
+}
+
+int sceShellUIUtilLaunchByUri(const char* uri) {
+    (void)uri;
+    return 0;
+}
+
+int sceAppInstUtilInitialize(void) {
+    return 0;
+}
+
+int sceAppInstUtilAppUnInstallPat(const char* titleId, int* result) {
+    (void)titleId;
+    (void)result;
+    return 0;
+}
+
+int sceAppInstUtilAppUnInstall(const char* titleId, int* result) {
+    (void)titleId;
+    (void)result;
+    return 0;
+}
+
+int sceAppInstUtilAppUnInstallAddcont(const char* titleId, const char* addcontId, int* result) {
+    (void)titleId;
+    (void)addcontId;
+    (void)result;
+    return 0;
+}
+
+int sceAppInstUtilAppGetSize(const char* titleId, uint64_t* size) {
+    (void)titleId;
+    if (size) *size = 0;
+    return 0;
+}
+
+int sceSystemServiceGetAppIdOfMiniApp(uint32_t* appId) {
+    (void)appId;
+    return 0;
+}
+
+// Dumper function (declared in defines.h)
+extern "C" int Dumper(void* options) {
+    (void)options;
+    return 0;
+}
+
+// sqlite3 stubs (for sql.cpp)
+struct sqlite3;
+struct sqlite3_stmt;
+
+extern "C" {
+    int sqlite3_open_v2(const char* filename, struct sqlite3** ppDb, int flags, const char* zVfs) {
+        (void)filename;
+        (void)ppDb;
+        (void)flags;
+        (void)zVfs;
+        return 0;
+    }
+
+    int sqlite3_close(struct sqlite3* db) {
+        (void)db;
+        return 0;
+    }
+
+    int sqlite3_exec(struct sqlite3* db, const char* sql, int (*callback)(void*,int,char**,char**), void* arg, char** errmsg) {
+        (void)db;
+        (void)sql;
+        (void)callback;
+        (void)arg;
+        (void)errmsg;
+        return 0;
+    }
+
+    const char* sqlite3_errmsg(struct sqlite3* db) {
+        (void)db;
+        return "";
+    }
+
+    void sqlite3_free(void* z) {
+        (void)z;
+    }
+
+    int sqlite3_prepare_v2(struct sqlite3* db, const char* zSql, int nByte, struct sqlite3_stmt** ppStmt, const char** pzTail) {
+        (void)db;
+        (void)zSql;
+        (void)nByte;
+        (void)ppStmt;
+        (void)pzTail;
+        return 0;
+    }
+
+    int sqlite3_step(struct sqlite3_stmt* stmt) {
+        (void)stmt;
+        return 101; // SQLITE_DONE
+    }
+
+    int sqlite3_column_count(struct sqlite3_stmt* stmt) {
+        (void)stmt;
+        return 0;
+    }
+
+    const char* sqlite3_column_name(struct sqlite3_stmt* stmt, int iCol) {
+        (void)stmt;
+        (void)iCol;
+        return "";
+    }
+
+    int sqlite3_column_type(struct sqlite3_stmt* stmt, int iCol) {
+        (void)stmt;
+        (void)iCol;
+        return 0;
+    }
+
+    const unsigned char* sqlite3_column_text(struct sqlite3_stmt* stmt, int iCol) {
+        (void)stmt;
+        (void)iCol;
+        return (const unsigned char*)"";
+    }
+
+    int sqlite3_column_int(struct sqlite3_stmt* stmt, int iCol) {
+        (void)stmt;
+        (void)iCol;
+        return 0;
+    }
+
+    int64_t sqlite3_column_int64(struct sqlite3_stmt* stmt, int iCol) {
+        (void)stmt;
+        (void)iCol;
+        return 0;
+    }
+
+    double sqlite3_column_double(struct sqlite3_stmt* stmt, int iCol) {
+        (void)stmt;
+        (void)iCol;
+        return 0.0;
+    }
+
+    int sqlite3_finalize(struct sqlite3_stmt* stmt) {
+        (void)stmt;
+        return 0;
+    }
+
+    int sqlite3_reset(struct sqlite3_stmt* stmt) {
+        (void)stmt;
+        return 0;
+    }
 }
 
 // Exception handling frame symbols (required by libc++ unwinder)
