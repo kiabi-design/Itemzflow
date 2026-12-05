@@ -1088,12 +1088,6 @@ int _getpid(void) {
     return 1;
 }
 
-int getdents(int fd, void* buf, size_t nbytes) {
-    (void)fd;
-    (void)buf;
-    (void)nbytes;
-    return 0;
-}
 
 int madvise(void* addr, size_t length, int advice) {
     (void)addr;
@@ -1154,7 +1148,9 @@ int* __error(void) {
     return &errno_val;
 }
 
-// PS4 SDK function stubs
+} // extern "C" for system call stubs
+
+// PS4 SDK function stubs (C++ linkage to match header declarations)
 int sceKernelLoadStartModule(const char* path, int flags, void* argp, int argp_size, int* modid, int* ret) {
     (void)path;
     (void)flags;
@@ -1170,7 +1166,7 @@ int sceSystemServiceKillApp(uint32_t pid) {
     return 0;
 }
 
-int sceUserServiceGetForegroundUser(int* userId) {
+int sceUserServiceGetForegroundUser(uint32_t* userId) {
     if (userId) *userId = 0;
     return 0;
 }
@@ -1178,13 +1174,6 @@ int sceUserServiceGetForegroundUser(int* userId) {
 int sceShellUIUtilInitialize(void) {
     return 0;
 }
-
-int sceShellUIUtilOpenPsStore(const char* url) {
-    (void)url;
-    return 0;
-}
-
-} // extern "C" for system call stubs
 
 // Exception handling frame symbols (required by libc++ unwinder)
 extern "C" {
