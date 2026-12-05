@@ -1136,7 +1136,8 @@ int* __error(void) {
 }
 
 // getdents - directory reading (used by readdir)
-int getdents(int fd, char* buf, int nbytes) {
+// Must match toolchain dirent.h signature: int getdents(int, struct dirent *, size_t)
+int getdents(int fd, struct dirent* buf, size_t nbytes) {
     (void)fd;
     (void)buf;
     (void)nbytes;
@@ -1147,13 +1148,15 @@ int getdents(int fd, char* buf, int nbytes) {
 // PS4 SDK functions (referenced by utils.cpp, itemzcore_init.cpp)
 // ============================================================
 
-int sceKernelLoadStartModule(const char* path, int flags, void* opt, int optlen, int* result, int* modid) {
+// Must match defines.h declaration exactly (C++ linkage, NOT extern "C")
+// defines.h: int sceKernelLoadStartModule(const char *path, int flags, void *argp, int argp_size, int *modid, int *ret);
+int sceKernelLoadStartModule(const char* path, int flags, void* argp, int argp_size, int* modid, int* ret) {
     (void)path;
     (void)flags;
-    (void)opt;
-    (void)optlen;
-    (void)result;
+    (void)argp;
+    (void)argp_size;
     (void)modid;
+    (void)ret;
     return 0;
 }
 
