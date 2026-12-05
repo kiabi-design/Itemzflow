@@ -987,6 +987,529 @@ int orbisGlSwapBuffers(int ctx) {
 }
 
 // ============================================================
+// GLES2 (OpenGL ES 2.0) Stubs
+// These replace linking against libGLESv2 which doesn't exist in OpenOrbis
+// ============================================================
+
+// Shader/Program management
+unsigned int glCreateProgram(void) {
+    return 1; // Return dummy program ID
+}
+
+void glDeleteProgram(unsigned int program) {
+    (void)program;
+}
+
+unsigned int glCreateShader(unsigned int type) {
+    (void)type;
+    return 1; // Return dummy shader ID
+}
+
+void glDeleteShader(unsigned int shader) {
+    (void)shader;
+}
+
+void glShaderSource(unsigned int shader, int count, const char* const* string, const int* length) {
+    (void)shader;
+    (void)count;
+    (void)string;
+    (void)length;
+}
+
+void glCompileShader(unsigned int shader) {
+    (void)shader;
+}
+
+void glAttachShader(unsigned int program, unsigned int shader) {
+    (void)program;
+    (void)shader;
+}
+
+void glLinkProgram(unsigned int program) {
+    (void)program;
+}
+
+void glGetProgramiv(unsigned int program, unsigned int pname, int* params) {
+    (void)program;
+    (void)pname;
+    if (params) *params = 1; // LINK_STATUS = true
+}
+
+void glGetShaderiv(unsigned int shader, unsigned int pname, int* params) {
+    (void)shader;
+    (void)pname;
+    if (params) *params = 1; // COMPILE_STATUS = true
+}
+
+void glGetProgramInfoLog(unsigned int program, int bufSize, int* length, char* infoLog) {
+    (void)program;
+    (void)bufSize;
+    (void)length;
+    (void)infoLog;
+}
+
+void glGetShaderInfoLog(unsigned int shader, int bufSize, int* length, char* infoLog) {
+    (void)shader;
+    (void)bufSize;
+    (void)length;
+    (void)infoLog;
+}
+
+void glUseProgram(unsigned int program) {
+    (void)program;
+}
+
+// Uniforms
+int glGetUniformLocation(unsigned int program, const char* name) {
+    (void)program;
+    (void)name;
+    return 0; // Return dummy location
+}
+
+void glUniform1i(int location, int v0) {
+    (void)location;
+    (void)v0;
+}
+
+void glUniform2i(int location, int v0, int v1) {
+    (void)location;
+    (void)v0;
+    (void)v1;
+}
+
+void glUniform3i(int location, int v0, int v1, int v2) {
+    (void)location;
+    (void)v0;
+    (void)v1;
+    (void)v2;
+}
+
+void glUniform4i(int location, int v0, int v1, int v2, int v3) {
+    (void)location;
+    (void)v0;
+    (void)v1;
+    (void)v2;
+    (void)v3;
+}
+
+void glUniform1f(int location, float v0) {
+    (void)location;
+    (void)v0;
+}
+
+void glUniform2f(int location, float v0, float v1) {
+    (void)location;
+    (void)v0;
+    (void)v1;
+}
+
+void glUniform3f(int location, float v0, float v1, float v2) {
+    (void)location;
+    (void)v0;
+    (void)v1;
+    (void)v2;
+}
+
+void glUniform4f(int location, float v0, float v1, float v2, float v3) {
+    (void)location;
+    (void)v0;
+    (void)v1;
+    (void)v2;
+    (void)v3;
+}
+
+void glUniformMatrix2fv(int location, int count, unsigned char transpose, const float* value) {
+    (void)location;
+    (void)count;
+    (void)transpose;
+    (void)value;
+}
+
+void glUniformMatrix3fv(int location, int count, unsigned char transpose, const float* value) {
+    (void)location;
+    (void)count;
+    (void)transpose;
+    (void)value;
+}
+
+void glUniformMatrix4fv(int location, int count, unsigned char transpose, const float* value) {
+    (void)location;
+    (void)count;
+    (void)transpose;
+    (void)value;
+}
+
+// Attributes
+int glGetAttribLocation(unsigned int program, const char* name) {
+    (void)program;
+    (void)name;
+    return 0;
+}
+
+void glVertexAttribPointer(unsigned int index, int size, unsigned int type, unsigned char normalized, int stride, const void* pointer) {
+    (void)index;
+    (void)size;
+    (void)type;
+    (void)normalized;
+    (void)stride;
+    (void)pointer;
+}
+
+void glEnableVertexAttribArray(unsigned int index) {
+    (void)index;
+}
+
+void glDisableVertexAttribArray(unsigned int index) {
+    (void)index;
+}
+
+void glVertexAttrib1f(unsigned int index, float x) {
+    (void)index;
+    (void)x;
+}
+
+void glVertexAttrib2f(unsigned int index, float x, float y) {
+    (void)index;
+    (void)x;
+    (void)y;
+}
+
+void glVertexAttrib3f(unsigned int index, float x, float y, float z) {
+    (void)index;
+    (void)x;
+    (void)y;
+    (void)z;
+}
+
+void glVertexAttrib4f(unsigned int index, float x, float y, float z, float w) {
+    (void)index;
+    (void)x;
+    (void)y;
+    (void)z;
+    (void)w;
+}
+
+// Buffer objects
+void glGenBuffers(int n, unsigned int* buffers) {
+    (void)n;
+    if (buffers) *buffers = 1;
+}
+
+void glDeleteBuffers(int n, const unsigned int* buffers) {
+    (void)n;
+    (void)buffers;
+}
+
+void glBindBuffer(unsigned int target, unsigned int buffer) {
+    (void)target;
+    (void)buffer;
+}
+
+void glBufferData(unsigned int target, long size, const void* data, unsigned int usage) {
+    (void)target;
+    (void)size;
+    (void)data;
+    (void)usage;
+}
+
+void glBufferSubData(unsigned int target, long offset, long size, const void* data) {
+    (void)target;
+    (void)offset;
+    (void)size;
+    (void)data;
+}
+
+// Textures
+void glGenTextures(int n, unsigned int* textures) {
+    (void)n;
+    if (textures) *textures = 1;
+}
+
+void glDeleteTextures(int n, const unsigned int* textures) {
+    (void)n;
+    (void)textures;
+}
+
+void glBindTexture(unsigned int target, unsigned int texture) {
+    (void)target;
+    (void)texture;
+}
+
+void glActiveTexture(unsigned int texture) {
+    (void)texture;
+}
+
+void glTexImage2D(unsigned int target, int level, int internalformat, int width, int height, int border, unsigned int format, unsigned int type, const void* pixels) {
+    (void)target;
+    (void)level;
+    (void)internalformat;
+    (void)width;
+    (void)height;
+    (void)border;
+    (void)format;
+    (void)type;
+    (void)pixels;
+}
+
+void glTexSubImage2D(unsigned int target, int level, int xoffset, int yoffset, int width, int height, unsigned int format, unsigned int type, const void* pixels) {
+    (void)target;
+    (void)level;
+    (void)xoffset;
+    (void)yoffset;
+    (void)width;
+    (void)height;
+    (void)format;
+    (void)type;
+    (void)pixels;
+}
+
+void glTexParameteri(unsigned int target, unsigned int pname, int param) {
+    (void)target;
+    (void)pname;
+    (void)param;
+}
+
+void glTexParameterf(unsigned int target, unsigned int pname, float param) {
+    (void)target;
+    (void)pname;
+    (void)param;
+}
+
+void glGenerateMipmap(unsigned int target) {
+    (void)target;
+}
+
+// Draw calls
+void glDrawArrays(unsigned int mode, int first, int count) {
+    (void)mode;
+    (void)first;
+    (void)count;
+}
+
+void glDrawElements(unsigned int mode, int count, unsigned int type, const void* indices) {
+    (void)mode;
+    (void)count;
+    (void)type;
+    (void)indices;
+}
+
+// State management
+void glEnable(unsigned int cap) {
+    (void)cap;
+}
+
+void glDisable(unsigned int cap) {
+    (void)cap;
+}
+
+void glBlendFunc(unsigned int sfactor, unsigned int dfactor) {
+    (void)sfactor;
+    (void)dfactor;
+}
+
+void glBlendEquation(unsigned int mode) {
+    (void)mode;
+}
+
+void glCullFace(unsigned int mode) {
+    (void)mode;
+}
+
+void glFrontFace(unsigned int mode) {
+    (void)mode;
+}
+
+void glDepthFunc(unsigned int func) {
+    (void)func;
+}
+
+void glDepthMask(unsigned char flag) {
+    (void)flag;
+}
+
+void glColorMask(unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha) {
+    (void)red;
+    (void)green;
+    (void)blue;
+    (void)alpha;
+}
+
+// Clear
+void glClear(unsigned int mask) {
+    (void)mask;
+}
+
+void glClearColor(float red, float green, float blue, float alpha) {
+    (void)red;
+    (void)green;
+    (void)blue;
+    (void)alpha;
+}
+
+void glClearDepthf(float d) {
+    (void)d;
+}
+
+void glClearStencil(int s) {
+    (void)s;
+}
+
+// Viewport
+void glViewport(int x, int y, int width, int height) {
+    (void)x;
+    (void)y;
+    (void)width;
+    (void)height;
+}
+
+// Scissor
+void glScissor(int x, int y, int width, int height) {
+    (void)x;
+    (void)y;
+    (void)width;
+    (void)height;
+}
+
+// Error checking
+unsigned int glGetError(void) {
+    return 0; // GL_NO_ERROR
+}
+
+// Pixel storage
+void glPixelStorei(unsigned int pname, int param) {
+    (void)pname;
+    (void)param;
+}
+
+// Read pixels
+void glReadPixels(int x, int y, int width, int height, unsigned int format, unsigned int type, void* pixels) {
+    (void)x;
+    (void)y;
+    (void)width;
+    (void)height;
+    (void)format;
+    (void)type;
+    (void)pixels;
+}
+
+// Framebuffer (minimal)
+void glBindFramebuffer(unsigned int target, unsigned int framebuffer) {
+    (void)target;
+    (void)framebuffer;
+}
+
+void glFramebufferTexture2D(unsigned int target, unsigned int attachment, unsigned int textarget, unsigned int texture, int level) {
+    (void)target;
+    (void)attachment;
+    (void)textarget;
+    (void)texture;
+    (void)level;
+}
+
+unsigned int glCheckFramebufferStatus(unsigned int target) {
+    (void)target;
+    return 0x8CD5; // GL_FRAMEBUFFER_COMPLETE
+}
+
+// ============================================================
+// EGL Stubs (minimal)
+// ============================================================
+
+typedef void* EGLDisplay;
+typedef void* EGLSurface;
+typedef void* EGLContext;
+typedef void* EGLConfig;
+typedef int EGLint;
+
+EGLDisplay eglGetDisplay(void* native_display) {
+    (void)native_display;
+    return (EGLDisplay)1;
+}
+
+EGLBoolean eglInitialize(EGLDisplay dpy, EGLint* major, EGLint* minor) {
+    (void)dpy;
+    if (major) *major = 1;
+    if (minor) *minor = 4;
+    return 1;
+}
+
+EGLBoolean eglTerminate(EGLDisplay dpy) {
+    (void)dpy;
+    return 1;
+}
+
+EGLBoolean eglChooseConfig(EGLDisplay dpy, const EGLint* attrib_list, EGLConfig* configs, EGLint config_size, EGLint* num_config) {
+    (void)dpy;
+    (void)attrib_list;
+    (void)configs;
+    (void)config_size;
+    if (num_config) *num_config = 1;
+    return 1;
+}
+
+EGLContext eglCreateContext(EGLDisplay dpy, EGLConfig config, EGLContext share_context, const EGLint* attrib_list) {
+    (void)dpy;
+    (void)config;
+    (void)share_context;
+    (void)attrib_list;
+    return (EGLContext)1;
+}
+
+EGLBoolean eglDestroyContext(EGLDisplay dpy, EGLContext ctx) {
+    (void)dpy;
+    (void)ctx;
+    return 1;
+}
+
+EGLSurface eglCreateWindowSurface(EGLDisplay dpy, EGLConfig config, void* native_window, const EGLint* attrib_list) {
+    (void)dpy;
+    (void)config;
+    (void)native_window;
+    (void)attrib_list;
+    return (EGLSurface)1;
+}
+
+EGLBoolean eglDestroySurface(EGLDisplay dpy, EGLSurface surface) {
+    (void)dpy;
+    (void)surface;
+    return 1;
+}
+
+EGLBoolean eglMakeCurrent(EGLDisplay dpy, EGLSurface draw, EGLSurface read, EGLContext ctx) {
+    (void)dpy;
+    (void)draw;
+    (void)read;
+    (void)ctx;
+    return 1;
+}
+
+EGLBoolean eglSwapBuffers(EGLDisplay dpy, EGLSurface surface) {
+    (void)dpy;
+    (void)surface;
+    return 1;
+}
+
+EGLBoolean eglSwapInterval(EGLDisplay dpy, EGLint interval) {
+    (void)dpy;
+    (void)interval;
+    return 1;
+}
+
+const char* eglQueryString(EGLDisplay dpy, EGLint name) {
+    (void)dpy;
+    (void)name;
+    return "";
+}
+
+EGLBoolean eglGetConfigAttrib(EGLDisplay dpy, EGLConfig config, EGLint attribute, EGLint* value) {
+    (void)dpy;
+    (void)config;
+    (void)attribute;
+    (void)value;
+    return 1;
+}
+
+// ============================================================
 // libkernel_sys Stubs
 // ============================================================
 
