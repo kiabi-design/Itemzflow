@@ -59,9 +59,10 @@ BuildPath ?= build
 
 # Linker flags - Minimal set for OpenOrbis toolchain v0.5.4
 # The toolchain only provides .so files in lib/, no static .a libraries or crt files
-# We use -nostartfiles to avoid crt1.o, crti.o, crtbegin.o requirements
+# We use -nostdlib to avoid all default libraries (including libgcc/libgcc_s which don't exist)
 # All PS4 system calls are stubbed in source/ps4_stubs.cpp
-LinkerFlags += -nostartfiles -lc -lc++ -lc++abi -lm -lpthread
+# We explicitly link only what we need: c, c++, c++abi, m, pthread
+LinkerFlags += -nostdlib -lc -lc++ -lc++abi -lm -lpthread
 
 # Compiler flags
 CompilerFlagsCpp += $(TargetFlags)
