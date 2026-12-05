@@ -1007,16 +1007,4 @@ int Dumper(Dumper_Options* options) {
     return 0;
 }
 
-// Additional overloads for different signatures used in codebase
-int sceSystemServiceKillApp(int pid) {
-    (void)pid;
-    return 0;
-}
-
-int sceAppInstUtilAppUnInstall(const char* title_id, int unk) {
-    (void)title_id;
-    (void)unk;
-    return 0;
-}
-
 } // extern "C" for internal forward declarations
