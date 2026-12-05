@@ -894,6 +894,11 @@ pthread_t pthread_self(void) {
     return 1;
 }
 
+// PS4-specific pthread extension
+long pthread_getthreadid_np(void) {
+    return 1;
+}
+
 // Missing pthread functions (required by libc++)
 int pthread_cond_broadcast(pthread_cond_t* cond) {
     (void)cond;
@@ -1230,9 +1235,26 @@ int sceKernelAvailableFlexibleMemorySize(size_t* free_mem) {
     return 0;
 }
 
+// Missing POSIX functions
+uid_t getuid(void) {
+    return 0;
+}
+
+int backtrace(void** buffer, int size) {
+    (void)buffer;
+    (void)size;
+    return 0;
+}
+
 } // extern "C" for system call stubs
 
-// PS4 SDK function stubs (C++ linkage to match header declarations)
+// ============================================================
+// PS4 SDK Function Stubs (all need extern "C" linkage to match headers)
+// ============================================================
+
+extern "C" {
+
+// SceKernel
 int sceKernelLoadStartModule(const char* path, int flags, void* argp, int argp_size, int* modid, int* ret) {
     (void)path;
     (void)flags;
@@ -1243,6 +1265,7 @@ int sceKernelLoadStartModule(const char* path, int flags, void* argp, int argp_s
     return 0;
 }
 
+// SceSystemService
 int sceSystemServiceGetAppIdOfBigApp(uint32_t* appId) {
     (void)appId;
     return 0;
@@ -1253,6 +1276,42 @@ int sceSystemServiceKillApp(uint32_t pid) {
     return 0;
 }
 
+int sceSystemServiceGetAppIdOfMiniApp(uint32_t* appId) {
+    (void)appId;
+    return 0;
+}
+
+int sceSystemServiceLoadExec(const char* path, char* const argv[], char* const envp[]) {
+    (void)path;
+    (void)argv;
+    (void)envp;
+    return 0;
+}
+
+int sceKernelSendNotificationRequest(int unk, void* notification) {
+    (void)unk;
+    (void)notification;
+    return 0;
+}
+
+// SceKernel debugging/backtrace
+int sceKernelBacktraceSelf(void* frames[], size_t numBytesBuffer, uint32_t* pNumReturn, int mode) {
+    (void)frames;
+    (void)numBytesBuffer;
+    (void)pNumReturn;
+    (void)mode;
+    return 0;
+}
+
+int sceKernelVirtualQuery(const void* addr, int flags, void* info, size_t infoSize) {
+    (void)addr;
+    (void)flags;
+    (void)info;
+    (void)infoSize;
+    return 0;
+}
+
+// SceUserService
 int sceUserServiceGetForegroundUser(uint32_t* userId) {
     if (userId) *userId = 0;
     return 0;
@@ -1264,6 +1323,7 @@ int sceUserServiceGetRegisteredUserIdList(int* userIds, int* count) {
     return 0;
 }
 
+// SceShellUIUtil
 int sceShellUIUtilInitialize(void) {
     return 0;
 }
@@ -1273,6 +1333,7 @@ int sceShellUIUtilLaunchByUri(const char* uri) {
     return 0;
 }
 
+// SceAppInstUtil
 int sceAppInstUtilInitialize(void) {
     return 0;
 }
@@ -1302,16 +1363,19 @@ int sceAppInstUtilAppGetSize(const char* titleId, uint64_t* size) {
     return 0;
 }
 
-int sceSystemServiceGetAppIdOfMiniApp(uint32_t* appId) {
+// SceLncUtil
+int sceLncUtilGetAppId(uint32_t* appId) {
     (void)appId;
     return 0;
 }
 
 // Dumper function (declared in defines.h with Dumper_Options*)
-extern "C" int Dumper(Dumper_Options* options) {
+int Dumper(Dumper_Options* options) {
     (void)options;
     return 0;
 }
+
+} // extern "C" for PS4 SDK functions
 
 // Exception handling frame symbols (required by libc++ unwinder)
 extern "C" {
@@ -2116,6 +2180,15 @@ void glFramebufferTexture2D(unsigned int target, unsigned int attachment, unsign
 unsigned int glCheckFramebufferStatus(unsigned int target) {
     (void)target;
     return 0x8CD5; // GL_FRAMEBUFFER_COMPLETE
+}
+
+// Shader binary (used by shader_common.cpp)
+void glShaderBinary(int count, const unsigned int* shaders, unsigned int binaryFormat, const void* binary, int length) {
+    (void)count;
+    (void)shaders;
+    (void)binaryFormat;
+    (void)binary;
+    (void)length;
 }
 
 // ============================================================
