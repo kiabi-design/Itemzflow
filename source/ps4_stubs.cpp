@@ -26,7 +26,11 @@
 #include <locale.h>
 #include <wchar.h>
 #include <sys/resource.h>  // for rlimit
-#include <sys/cpuset.h>    // for cpuset_t, cpuset_getaffinity
+
+// Define cpuset types for cpuset_getaffinity (not provided by toolchain)
+typedef uint64_t cpuset_t;
+typedef uint32_t id_t;
+typedef uint32_t cpuwhich_t;
 
 #include "defines.h"
 #include "dialog.h"
@@ -1023,6 +1027,16 @@ int getrlimit(int resource, struct rlimit* rlim) {
 }
 
 int cpuset_getaffinity(int level, int which, id_t id, size_t setsize, cpuset_t* mask) {
+    (void)level;
+    (void)which;
+    (void)id;
+    (void)setsize;
+    (void)mask;
+    return 0;
+}
+
+// Also provide cpuset_setaffinity if needed
+int cpuset_setaffinity(int level, int which, id_t id, size_t setsize, const cpuset_t* mask) {
     (void)level;
     (void)which;
     (void)id;
