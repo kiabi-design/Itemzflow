@@ -1098,6 +1098,196 @@ int _nanosleep(const struct timespec* req, struct timespec* rem) {
     return 0;
 }
 
+// ============================================================
+// Missing C library functions (referenced by toolchain libc.a)
+// ============================================================
+
+void _exit(int status) {
+    (void)status;
+    while (1) {}
+}
+
+void _Exit(int status) {
+    (void)status;
+    while (1) {}
+}
+
+int raise(int sig) {
+    (void)sig;
+    return 0;
+}
+
+int sigaction(int signum, const struct sigaction* act, struct sigaction* oldact) {
+    (void)signum;
+    (void)act;
+    (void)oldact;
+    return 0;
+}
+
+// __errno_location / __error - errno accessor
+// PS4 toolchain uses __error for errno
+int* __errno_location(void) {
+    static int errno_val = 0;
+    return &errno_val;
+}
+
+int* __error(void) {
+    return __errno_location();
+}
+
+// getdents - directory reading (used by readdir)
+int getdents(int fd, char* buf, int nbytes) {
+    (void)fd;
+    (void)buf;
+    (void)nbytes;
+    return 0;
+}
+
+// ============================================================
+// PS4 SDK functions (referenced by utils.cpp, itemzcore_init.cpp)
+// ============================================================
+
+int sceKernelLoadStartModule(const char* path, int flags, void* opt, int optlen, int* result, int* modid) {
+    (void)path;
+    (void)flags;
+    (void)opt;
+    (void)optlen;
+    (void)result;
+    (void)modid;
+    return 0;
+}
+
+// ============================================================
+// Dialog functions (referenced by utils.cpp)
+// ============================================================
+
+void OrbisMsgDialogParamInitialize(OrbisMsgDialogParam* param) {
+    (void)param;
+}
+
+int sceMsgDialogProgressBarSetValue(int target, int value) {
+    (void)target;
+    (void)value;
+    return 0;
+}
+
+int sceMsgDialogProgressBarSetMsg(int target, const char* msg) {
+    (void)target;
+    (void)msg;
+    return 0;
+}
+
+// ============================================================
+// SQLite functions (referenced by sql.cpp)
+// ============================================================
+
+int sqlite3_open_v2(const char* filename, void** ppDb, int flags, const char* zVfs) {
+    (void)filename;
+    (void)ppDb;
+    (void)flags;
+    (void)zVfs;
+    return 0;
+}
+
+const char* sqlite3_errmsg(void* db) {
+    (void)db;
+    return "SQLite not implemented";
+}
+
+int sqlite3_close(void* db) {
+    (void)db;
+    return 0;
+}
+
+int sqlite3_prepare_v2(void* db, const char* zSql, int nByte, void** ppStmt, const char** pzTail) {
+    (void)db;
+    (void)zSql;
+    (void)nByte;
+    (void)ppStmt;
+    (void)pzTail;
+    return 0;
+}
+
+int sqlite3_step(void* stmt) {
+    (void)stmt;
+    return 101; // SQLITE_DONE
+}
+
+int sqlite3_column_count(void* stmt) {
+    (void)stmt;
+    return 0;
+}
+
+const char* sqlite3_column_name(void* stmt, int iCol) {
+    (void)stmt;
+    (void)iCol;
+    return NULL;
+}
+
+int sqlite3_column_type(void* stmt, int iCol) {
+    (void)stmt;
+    (void)iCol;
+    return 0;
+}
+
+const unsigned char* sqlite3_column_text(void* stmt, int iCol) {
+    (void)stmt;
+    (void)iCol;
+    return NULL;
+}
+
+int sqlite3_column_int(void* stmt, int iCol) {
+    (void)stmt;
+    (void)iCol;
+    return 0;
+}
+
+int64_t sqlite3_column_int64(void* stmt, int iCol) {
+    (void)stmt;
+    (void)iCol;
+    return 0;
+}
+
+double sqlite3_column_double(void* stmt, int iCol) {
+    (void)stmt;
+    (void)iCol;
+    return 0.0;
+}
+
+const void* sqlite3_column_blob(void* stmt, int iCol) {
+    (void)stmt;
+    (void)iCol;
+    return NULL;
+}
+
+int sqlite3_column_bytes(void* stmt, int iCol) {
+    (void)stmt;
+    (void)iCol;
+    return 0;
+}
+
+int sqlite3_finalize(void* stmt) {
+    (void)stmt;
+    return 0;
+}
+
+int sqlite3_exec(void* db, const char* sql, int (*callback)(void*,int,char**,char**), void* arg, char** errmsg) {
+    (void)db;
+    (void)sql;
+    (void)callback;
+    (void)arg;
+    (void)errmsg;
+    return 0;
+}
+
+const char* sqlite3_libversion(void) {
+    return "3.0.0-stub";
+}
+
+int sqlite3_libversion_number(void) {
+    return 3000000;
+}
+
 } // extern "C" for POSIX/PS4 SDK C-linkage functions
 
 // ============================================================
