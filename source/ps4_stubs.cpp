@@ -966,10 +966,10 @@ ssize_t readlink(const char* path, char* buf, size_t bufsiz) {
     return -1;
 }
 
-int getcwd(char* buf, size_t size) {
+char* getcwd(char* buf, size_t size) {
     (void)buf;
     (void)size;
-    return 0;
+    return NULL;
 }
 
 DIR* opendir(const char* name) {
@@ -1225,7 +1225,7 @@ int poll(struct pollfd* fds, int nfds, int timeout) { (void)fds; (void)nfds; (vo
 int select(int nfds, void* readfds, void* writefds, void* exceptfds, void* timeout) { (void)nfds; (void)readfds; (void)writefds; (void)exceptfds; (void)timeout; return 0; }
 
 // Error
-int errno = 0;
+// errno is a macro provided by the toolchain (expands to *__errno_location())
 char* strerror(int errnum) { (void)errnum; return (char*)"Unknown error"; }
 
 // For C++ exception handling (even with -fno-exceptions, some symbols needed)
