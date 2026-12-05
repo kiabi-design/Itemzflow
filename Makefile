@@ -57,18 +57,11 @@ endif
 OutPath ?= bin
 BuildPath ?= build
 
-# Linker flags - PS4 system libraries
-# Only include libraries that exist in OpenOrbis toolchain v0.5.4
-LinkerFlags += -ltag -lSceShellCoreUtil_stub -ldumper -lc++ -lc++abi -lc++experimental -luser_mem_sys \
-               -lSceLibcInternal_stub -lSceSysmodule_stub -lSceSystemService_stub \
-               -lSceNet_stub -lSceUserService_stub -lSceVideoOut_stub \
-               -lorbis -lorbisGl \
-               -lScePad_stub \
-               -lSceAudioOut_stub \
-               -lfreetype-gl \
-               -lkernel_sys_stub \
-               -lSQLite -lSceSaveData_stub \
-               -lSceSysCore_stub
+# Linker flags - Minimal set for OpenOrbis toolchain v0.5.4
+# The toolchain only provides .so files in lib/, no static .a libraries or crt files
+# We use -nostartfiles to avoid crt1.o, crti.o, crtbegin.o requirements
+# All PS4 system calls are stubbed in source/ps4_stubs.cpp
+LinkerFlags += -nostartfiles -lc -lc++ -lc++abi -lm -lpthread -lgcc -lgcc_s
 
 # Compiler flags
 CompilerFlagsCpp += $(TargetFlags)
@@ -141,6 +134,7 @@ SourceFiles = source/main.cpp \
               source/utils.cpp \
               source/zip.cpp \
               source/feature_classes.cpp \
+              source/ps4_stubs.cpp \
               source/asm.s
 
 # Object files
