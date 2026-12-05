@@ -1264,7 +1264,7 @@ int sceSystemServiceGetAppIdOfMiniApp(uint32_t* appId) {
 }
 
 // Dumper function (declared in defines.h with Dumper_Options*)
-extern "C" int Dumper(struct Dumper_Options* options) {
+extern "C" int Dumper(Dumper_Options* options) {
     (void)options;
     return 0;
 }
