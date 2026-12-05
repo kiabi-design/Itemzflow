@@ -1167,12 +1167,12 @@ int sceKernelDebugOutText(int DBG_CHANNEL, const char* text) {
 }
 
 // Custom functions used in codebase (C linkage)
-int loadModulesVanilla(void) {
-    return 0;
+void loadModulesVanilla(void) {
 }
 
 // pthread_getthreadid_np - declared as extern "C" int in sig_handler.cpp:170
-int pthread_getthreadid_np(void) {
+// Toolchain headers may declare it as returning long
+long pthread_getthreadid_np(void) {
     return 1;
 }
 
