@@ -597,6 +597,213 @@ int cpuset_getaffinity(cpuwhich_t which, id_t id, size_t cpuset_size, cpuset_t* 
     return 0;
 }
 
+// Missing basic POSIX functions (not in toolchain headers with -nostdlib)
+int open(const char* path, int flags, ...) {
+    (void)path;
+    (void)flags;
+    return -1;
+}
+
+int close(int fd) {
+    (void)fd;
+    return 0;
+}
+
+ssize_t read(int fd, void* buf, size_t count) {
+    (void)fd;
+    (void)buf;
+    (void)count;
+    return -1;
+}
+
+ssize_t write(int fd, const void* buf, size_t count) {
+    (void)fd;
+    (void)buf;
+    (void)count;
+    return -1;
+}
+
+off_t lseek(int fd, off_t offset, int whence) {
+    (void)fd;
+    (void)offset;
+    (void)whence;
+    return -1;
+}
+
+int fstat(int fd, struct stat* buf) {
+    (void)fd;
+    (void)buf;
+    return -1;
+}
+
+int stat(const char* path, struct stat* buf) {
+    (void)path;
+    (void)buf;
+    return -1;
+}
+
+int clock_gettime(clockid_t clk_id, struct timespec* tp) {
+    (void)clk_id;
+    (void)tp;
+    return 0;
+}
+
+// Missing pthread functions (not in toolchain headers with -nostdlib)
+int pthread_create(pthread_t* thread, const pthread_attr_t* attr, void* (*start_routine)(void*), void* arg) {
+    (void)thread;
+    (void)attr;
+    (void)start_routine;
+    (void)arg;
+    return 0;
+}
+
+int pthread_join(pthread_t thread, void** retval) {
+    (void)thread;
+    (void)retval;
+    return 0;
+}
+
+int pthread_detach(pthread_t thread) {
+    (void)thread;
+    return 0;
+}
+
+int pthread_self(void) {
+    return 1;
+}
+
+int pthread_equal(pthread_t t1, pthread_t t2) {
+    (void)t1;
+    (void)t2;
+    return 0;
+}
+
+int pthread_mutex_init(pthread_mutex_t* mutex, const pthread_mutexattr_t* attr) {
+    (void)mutex;
+    (void)attr;
+    return 0;
+}
+
+int pthread_mutex_destroy(pthread_mutex_t* mutex) {
+    (void)mutex;
+    return 0;
+}
+
+int pthread_mutex_lock(pthread_mutex_t* mutex) {
+    (void)mutex;
+    return 0;
+}
+
+int pthread_mutex_unlock(pthread_mutex_t* mutex) {
+    (void)mutex;
+    return 0;
+}
+
+int pthread_mutex_trylock(pthread_mutex_t* mutex) {
+    (void)mutex;
+    return 0;
+}
+
+int pthread_cond_init(pthread_cond_t* cond, const pthread_condattr_t* attr) {
+    (void)cond;
+    (void)attr;
+    return 0;
+}
+
+int pthread_cond_destroy(pthread_cond_t* cond) {
+    (void)cond;
+    return 0;
+}
+
+int pthread_cond_wait(pthread_cond_t* cond, pthread_mutex_t* mutex) {
+    (void)cond;
+    (void)mutex;
+    return 0;
+}
+
+int pthread_cond_signal(pthread_cond_t* cond) {
+    (void)cond;
+    return 0;
+}
+
+int pthread_cond_timedwait(pthread_cond_t* cond, pthread_mutex_t* mutex, const struct timespec* abstime) {
+    (void)cond;
+    (void)mutex;
+    (void)abstime;
+    return 0;
+}
+
+int pthread_cond_broadcast(pthread_cond_t* cond) {
+    (void)cond;
+    return 0;
+}
+
+int pthread_mutexattr_init(pthread_mutexattr_t* attr) {
+    (void)attr;
+    return 0;
+}
+
+int pthread_mutexattr_destroy(pthread_mutexattr_t* attr) {
+    (void)attr;
+    return 0;
+}
+
+int pthread_mutexattr_settype(pthread_mutexattr_t* attr, int type) {
+    (void)attr;
+    (void)type;
+    return 0;
+}
+
+int pthread_once(pthread_once_t* once_control, void (*init_routine)(void)) {
+    (void)once_control;
+    (void)init_routine;
+    return 0;
+}
+
+int pthread_key_create(pthread_key_t* key, void (*destructor)(void*)) {
+    (void)key;
+    (void)destructor;
+    return 0;
+}
+
+int pthread_key_delete(pthread_key_t key) {
+    (void)key;
+    return 0;
+}
+
+void* pthread_getspecific(pthread_key_t key) {
+    (void)key;
+    return NULL;
+}
+
+int pthread_setspecific(pthread_key_t key, const void* value) {
+    (void)key;
+    (void)value;
+    return 0;
+}
+
+int pthread_attr_init(pthread_attr_t* attr) {
+    (void)attr;
+    return 0;
+}
+
+int pthread_attr_destroy(pthread_attr_t* attr) {
+    (void)attr;
+    return 0;
+}
+
+int pthread_attr_setdetachstate(pthread_attr_t* attr, int detachstate) {
+    (void)attr;
+    (void)detachstate;
+    return 0;
+}
+
+int pthread_attr_getdetachstate(const pthread_attr_t* attr, int* detachstate) {
+    (void)attr;
+    (void)detachstate;
+    return 0;
+}
+
 size_t sceKernelGetDirectMemorySize(void) {
     return 0;
 }
