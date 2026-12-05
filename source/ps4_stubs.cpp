@@ -785,32 +785,6 @@ int scePadGetHandle(int uid, int idc, int idc_1) {
     return 0;
 }
 
-// orbisFile
-extern size_t _orbisFile_lastopenFile_size;
-unsigned char* orbisFileGetFileContent(const char* filename) {
-    _orbisFile_lastopenFile_size = 0;
-    return NULL;
-}
-
-// Syscalls (from utils.cpp extern "C" block)
-int64_t sys_dynlib_load_prx(char* prxPath, int* moduleID) {
-    (void)prxPath;
-    (void)moduleID;
-    return 0;
-}
-
-int64_t sys_dynlib_unload_prx(int64_t prxID) {
-    (void)prxID;
-    return 0;
-}
-
-int64_t sys_dynlib_dlsym(int64_t moduleHandle, const char* functionName, void* destFuncOffset) {
-    (void)moduleHandle;
-    (void)functionName;
-    (void)destFuncOffset;
-    return 0;
-}
-
 // SceSystemService (from utils.h extern "C")
 int sceSystemServiceGetAppIdOfBigApp(void) {
     return 0;
