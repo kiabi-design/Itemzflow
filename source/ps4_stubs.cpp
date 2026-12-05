@@ -1023,12 +1023,6 @@ int64_t sceKernelSendNotificationRequest(int64_t unk1, const char* Buffer, size_
     return 0;
 }
 
-// pthread stubs - only those not in toolchain headers
-int pthread_cond_broadcast(pthread_cond_t* cond) {
-    (void)cond;
-    return 0;
-}
-
 int pthread_rwlock_init(pthread_rwlock_t* rwlock, const pthread_rwlockattr_t* attr) {
     (void)rwlock;
     (void)attr;
