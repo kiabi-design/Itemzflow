@@ -668,8 +668,8 @@ int pthread_detach(pthread_t thread) {
     return 0;
 }
 
-int pthread_self(void) {
-    return 1;
+pthread_t pthread_self(void) {
+    return (pthread_t)1;
 }
 
 int pthread_equal(pthread_t t1, pthread_t t2) {
