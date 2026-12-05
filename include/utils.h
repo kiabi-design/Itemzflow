@@ -207,7 +207,6 @@ enum CHECK_OPTS
     NUM_OF_STRING
 };
 
-#define SCE_SYSMODULE_INTERNAL_SYSUTIL 0x80000018
 extern int g_idx;
 
 // indexed options

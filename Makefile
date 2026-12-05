@@ -61,7 +61,7 @@ BuildPath ?= build
 # The toolchain only provides .so files in lib/, no static .a libraries or crt files
 # We use -nostartfiles to avoid crt1.o, crti.o, crtbegin.o requirements
 # All PS4 system calls are stubbed in source/ps4_stubs.cpp
-LinkerFlags += -nostartfiles -lc -lc++ -lc++abi -lm -lpthread -lgcc -lgcc_s
+LinkerFlags += -nostartfiles -lc -lc++ -lc++abi -lm -lpthread
 
 # Compiler flags
 CompilerFlagsCpp += $(TargetFlags)
