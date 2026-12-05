@@ -667,9 +667,9 @@ int sys_unmount(const char* path, int flags) {
     return 0;
 }
 
-int nmount(void* iov, int niov, int flags) {
+extern "C" int nmount(struct iovec* iov, unsigned long iovlen, int flags) {
     (void)iov;
-    (void)niov;
+    (void)iovlen;
     (void)flags;
     return 0;
 }
@@ -1210,6 +1210,26 @@ int fstatfs(int fd, struct statfs* buf) {
     return -1;
 }
 
+// Additional missing system calls
+int sysctlbyname(const char* name, void* oldp, size_t* oldlenp, void* newp, size_t newlen) {
+    (void)name;
+    (void)oldp;
+    (void)oldlenp;
+    (void)newp;
+    (void)newlen;
+    return 0;
+}
+
+void malloc_stats_fast(void) {
+    // No-op stub
+}
+
+// PS4 kernel memory functions
+int sceKernelAvailableFlexibleMemorySize(unsigned int* size) {
+    if (size) *size = 0x4000000; // 64MB default
+    return 0;
+}
+
 } // extern "C" for system call stubs
 
 // PS4 SDK function stubs (C++ linkage to match header declarations)
@@ -1560,8 +1580,10 @@ int dumperDumpSaveData(const char* title_id, void* options) {
 }
 
 // ============================================================
-// sqlite3 Stubs (minimal)
+// sqlite3 Stubs (minimal) - C library, needs extern "C"
 // ============================================================
+
+extern "C" {
 
 typedef struct sqlite3 sqlite3;
 typedef struct sqlite3_stmt sqlite3_stmt;
@@ -1633,6 +1655,13 @@ const char* sqlite3_errmsg(sqlite3* db) {
     (void)db;
     return "sqlite3 stub";
 }
+
+void sqlite3_free(void* p) {
+    (void)p;
+    // No-op for stub
+}
+
+} // extern "C" for sqlite3
 
 // ============================================================
 // orbisGl Stubs
