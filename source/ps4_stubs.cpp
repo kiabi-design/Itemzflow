@@ -640,6 +640,56 @@ int statfs(const char* path, void* buf) {
     return 0;
 }
 
+// Additional POSIX filesystem/system call stubs (required by libc++ and libc)
+int fchmod(int fd, int mode) {
+    (void)fd;
+    (void)mode;
+    return 0;
+}
+
+int ftruncate(int fd, long length) {
+    (void)fd;
+    (void)length;
+    return 0;
+}
+
+int chdir(const char* path) {
+    (void)path;
+    return 0;
+}
+
+int rename(const char* oldpath, const char* newpath) {
+    (void)oldpath;
+    (void)newpath;
+    return 0;
+}
+
+int truncate(const char* path, long length) {
+    (void)path;
+    (void)length;
+    return 0;
+}
+
+int getrlimit(int resource, void* rlim) {
+    (void)resource;
+    (void)rlim;
+    return 0;
+}
+
+int cpuset_getaffinity(int level, int which, int id, size_t cpuset_size, void* cpuset) {
+    (void)level;
+    (void)which;
+    (void)id;
+    (void)cpuset_size;
+    (void)cpuset;
+    return 0;
+}
+
+int sceKernelGetDirectMemorySize(unsigned int* size) {
+    if (size) *size = 0x40000000; // 1GB default
+    return 0;
+}
+
 // ============================================================
 // TagLib Stubs
 // ============================================================
