@@ -1118,6 +1118,86 @@ int sceKernelLoadStartModule(const char* path, int flags, void* argp, int argp_s
     return 0;
 }
 
+// orbisAudio / sceAudioOut functions (matching orbisAudio.h signatures, C linkage)
+int orbisAudioInit(void) {
+    return 0;
+}
+
+void orbisAudioFinish(void) {
+}
+
+int orbisAudioInitChannel(int channel, int bufferSize, int sampleRate, int format) {
+    (void)channel;
+    (void)bufferSize;
+    (void)sampleRate;
+    (void)format;
+    return 0;
+}
+
+int orbisAudioReleaseChannel(int channel) {
+    (void)channel;
+    return 0;
+}
+
+int orbisAudioGetHandle(int channel) {
+    (void)channel;
+    return 0;
+}
+
+// Callback function type: void callback(OrbisAudioSample* buffer, unsigned int length, void* userdata)
+typedef void (*OrbisAudioCallback)(int16_t* buffer, unsigned int length, void* userdata);
+
+int orbisAudioSetCallback(int channel, OrbisAudioCallback callback, void* userdata) {
+    (void)channel;
+    (void)callback;
+    (void)userdata;
+    return 0;
+}
+
+int orbisAudioRemoveCallback(int channel) {
+    (void)channel;
+    return 0;
+}
+
+int orbisAudioPause(int channel) {
+    (void)channel;
+    return 0;
+}
+
+int orbisAudioResume(int channel) {
+    (void)channel;
+    return 0;
+}
+
+int orbisAudioWrite(int channel, const void* buffer, size_t size) {
+    (void)channel;
+    (void)buffer;
+    (void)size;
+    return 0;
+}
+
+int orbisAudioGetBuffered(int channel) {
+    (void)channel;
+    return 0;
+}
+
+int orbisAudioGetFree(int channel) {
+    (void)channel;
+    return 0;
+}
+
+// sceAudioOutOutput - matches orbisAudio.h signature
+int sceAudioOutOutput(int handle, void* buffer) {
+    (void)handle;
+    (void)buffer;
+    return 0;
+}
+
+// getpid - standard POSIX function
+pid_t getpid(void) {
+    return 1;
+}
+
 // ============================================================
 // Missing C library functions (referenced by toolchain libc.a)
 // ============================================================
