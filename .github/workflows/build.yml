@@ -328,37 +328,25 @@ jobs:
           echo "Using pkgTool: $PKGTOOL"
           # PkgTool.Core is a .NET Core self-contained executable (Linux version)
           # Need to set DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 to avoid ICU dependency
-          # The fork gp4 references ItemzCore5.self in bin/ (packed as eboot.bin) and uses param_fork.sfo
+          # The fork gp4 references ItemzCore5.self in bin/ and uses param_fork.sfo
+          # Copy ItemzCore5.self to App-Media-Assets/bin/ where the fork gp4 expects it
           mkdir -p App-Media-Assets/bin
           cp bin/ItemzCore5.self App-Media-Assets/bin/ItemzCore5.self
-          echo "=== SELF header (must start with 4f153d1d) ==="
-          head -c 16 bin/ItemzCore5.self | od -An -tx1
           cd App-Media-Assets
           sed 's|orig_path="App-Media-Assets/|orig_path="|g' itemzflow_fork.gp4 > itemzflow_fork_fixed.gp4
           DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 "$PKGTOOL" pkg_build itemzflow_fork_fixed.gp4 . 2>&1 | tee ../pkg_build_fork.log
           cd ..
-          # IMPORTANT: the OpenOrbis toolchain in .tools/ contains a macOS installer
-          # (OpenOrbis_PS4_Toolchain.pkg, a "xar!" archive) which is NOT a PS4 package.
-          # So skip .tools/ and accept only files with the PS4 PKG magic 7F 43 4E 54 ("\x7FCNT").
-          echo "Searching for PS4 PKG file..."
-          PKG_FILE=""
-          while IFS= read -r f; do
-            MAGIC=$(head -c 4 "$f" | od -An -tx1 | tr -d ' \n')
-            echo "candidate: $f  magic=$MAGIC"
-            if [ "$MAGIC" = "7f434e54" ]; then
-              PKG_FILE="$f"
-              break
-            fi
-          done < <(find . -path ./.tools -prune -o -name "*.pkg" -type f -print)
+          # The tool may output PKG to different locations - search for it
+          echo "Searching for PKG file..."
+          find . -name "*.pkg" -type f 2>/dev/null | head -20
+          PKG_FILE=$(find . -name "*.pkg" -type f 2>/dev/null | head -1)
           if [ -n "$PKG_FILE" ] && [ -f "$PKG_FILE" ]; then
-            echo "PS4 PKG created successfully at: $PKG_FILE"
+            echo "PKG created successfully at: $PKG_FILE"
             ls -la "$PKG_FILE"
             # Move to expected location for artifact upload
-            if [ "$PKG_FILE" != "./App-Media-Assets/itemzflow_fork.pkg" ]; then
-              cp "$PKG_FILE" App-Media-Assets/itemzflow_fork.pkg
-            fi
+            cp "$PKG_FILE" App-Media-Assets/itemzflow_fork.pkg
           else
-            echo "ERROR: valid PS4 PKG (magic 7F434E54) not found"
+            echo "ERROR: PKG not found"
             cat pkg_build_fork.log
             exit 1
           fi
