@@ -168,31 +168,24 @@ install:
 	@cp $(OutPath)/homebrew.self /hostapp/homebrew.self
 	@echo "Installed!"
 
-# Create SELF - use create-fself from OpenOrbis toolchain (proper SELF signing)
-# Fallback to make_fself.py if create-fself not available
+# Create SELF - use make_fself.py (working, creates fSELF for HEN)
+# create-fself in OpenOrbis v0.5.4 panics with GenerateDynlibData error
 eboot:
 	@echo "Creating ItemzCore5.self..."
 	@mkdir -p bin
-	@CREATE_FSELF=$$(find $(ORBISDEV) -name "create-fself" -type f 2>/dev/null | head -1); \
-	if [ -n "$$CREATE_FSELF" ]; then \
-		echo "Using create-fself: $$CREATE_FSELF"; \
-		$$CREATE_FSELF -in bin/homebrew.elf -eboot bin/ItemzCore5.self 2>&1 | tee eboot.log; \
+	@MAKE_FSELF=$$(find $(ORBISDEV) -name "make_fself.py" -type f 2>/dev/null | head -1); \
+	if [ -z "$$MAKE_FSELF" ]; then \
+		MAKE_FSELF=$$(find .tools/scripts -name "make_fself.py" -type f 2>/dev/null | head -1); \
+	fi; \
+	if [ -z "$$MAKE_FSELF" ]; then \
+		echo "ERROR: make_fself.py not found"; \
+		exit 1; \
+	fi; \
+	echo "Using make_fself.py..."; \
+	if [ -n "$(AUTH_INFO)" ]; then \
+		python3 $$MAKE_FSELF --auth-info $(AUTH_INFO) bin/homebrew.elf bin/ItemzCore5.self; \
 	else \
-		echo "create-fself not found, falling back to make_fself.py..."; \
-		MAKE_FSELF=$$(find $(ORBISDEV) -name "make_fself.py" -type f 2>/dev/null | head -1); \
-		if [ -z "$$MAKE_FSELF" ]; then \
-			MAKE_FSELF=$$(find .tools/scripts -name "make_fself.py" -type f 2>/dev/null | head -1); \
-		fi; \
-		if [ -z "$$MAKE_FSELF" ]; then \
-			echo "ERROR: make_fself.py not found"; \
-			exit 1; \
-		fi; \
-		echo "Using make_fself.py..."; \
-		if [ -n "$(AUTH_INFO)" ]; then \
-			python3 $$MAKE_FSELF --auth-info $(AUTH_INFO) bin/homebrew.elf bin/ItemzCore5.self; \
-		else \
-			python3 $$MAKE_FSELF bin/homebrew.elf bin/ItemzCore5.self; \
-		fi; \
+		python3 $$MAKE_FSELF bin/homebrew.elf bin/ItemzCore5.self; \
 	fi
 	# Verify SELF was created
 	@if [ -f bin/ItemzCore5.self ] && [ -s bin/ItemzCore5.self ]; then \
