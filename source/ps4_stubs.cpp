@@ -1670,18 +1670,9 @@ int Dumper(Dumper_Options* options) {
 // ============================================================
 
 // Socket functions
+// Note: sendto and recvfrom are provided by toolchain's sys/socket.h
 extern "C" int __sys_socketex(int domain, int type, int protocol, int flags) {
     (void)domain; (void)type; (void)protocol; (void)flags;
-    return -1;
-}
-
-extern "C" int sendto(int sockfd, const void* buf, size_t len, int flags, const struct sockaddr* dest_addr, socklen_t addrlen) {
-    (void)sockfd; (void)buf; (void)len; (void)flags; (void)dest_addr; (void)addrlen;
-    return -1;
-}
-
-extern "C" int recvfrom(int sockfd, void* buf, size_t len, int flags, struct sockaddr* src_addr, socklen_t* addrlen) {
-    (void)sockfd; (void)buf; (void)len; (void)flags; (void)src_addr; (void)addrlen;
     return -1;
 }
 
@@ -1710,8 +1701,10 @@ extern "C" int sysctlbyname(const char* name, void* oldp, size_t* oldlenp, const
 }
 
 // PS4 kernel functions
-extern "C" size_t sceKernelAvailableFlexibleMemorySize(void) {
-    return 1024 * 1024 * 128; // 128MB
+// Matches utils.h: int sceKernelAvailableFlexibleMemorySize(size_t* free_mem)
+extern "C" int sceKernelAvailableFlexibleMemorySize(size_t* free_mem) {
+    if (free_mem) *free_mem = 1024 * 1024 * 128; // 128MB
+    return 0;
 }
 
 // Mount
