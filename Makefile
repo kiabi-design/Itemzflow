@@ -10,7 +10,9 @@ endif
 
 target ?= ps4_elf_sce
 TargetFile = homebrew.elf
-AUTH_INFO = 000000000000000000000000001C004000FF000000000080000000000000000000000000000000000000008000400040000000000000008000000000000000080040FFFF000000F00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+# AUTH_INFO must be exactly 136 hex chars (68 bytes) for make_fself.py validation
+# Using default (None) for fake SELF type - remove --auth-info flag
+AUTH_INFO =000000000
 
 # ---------------------------------------------------------------------------
 # Compiler selection
@@ -180,7 +182,11 @@ eboot:
 		exit 1; \
 	fi; \
 	echo "Using make_fself.py..."; \
-	python3 $$MAKE_FSELF --auth-info $(AUTH_INFO) bin/homebrew.elf bin/ItemzCore5.self
+	if [ -n "$(AUTH_INFO)" ]; then \
+		python3 $$MAKE_FSELF --auth-info $(AUTH_INFO) bin/homebrew.elf bin/ItemzCore5.self; \
+	else \
+		python3 $$MAKE_FSELF bin/homebrew.elf bin/ItemzCore5.self; \
+	fi
 	# Verify SELF was created
 	@if [ -f bin/ItemzCore5.self ] && [ -s bin/ItemzCore5.self ]; then \
 		echo "ItemzCore5.self created successfully:"; \
