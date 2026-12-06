@@ -162,10 +162,11 @@ install:
 	@cp $(OutPath)/homebrew.self /hostapp/homebrew.self
 	@echo "Installed!"
 
-# Create OELF - create-fself uses -out flag for output OELF path
-# Need -ptype for homebrew app (npdrm_exec)
+# Create OELF - create-fself uses -lib flag for library output (OELF format)
+# The error says "Need either an output eboot path or output library path"
+# -lib is the library output path, -out might be deprecated or require -lib
 oelf:
-	export OO_PS4_TOOLCHAIN="$(ORBISDEV)" && $(ORBISDEV)/bin/linux/create-fself -in bin/homebrew.elf -out bin/homebrew.oelf -ptype npdrm_exec
+	export OO_PS4_TOOLCHAIN="$(ORBISDEV)" && $(ORBISDEV)/bin/linux/create-fself -in bin/homebrew.elf -lib bin/homebrew.oelf -ptype npdrm_dynlib
 
 # Create SELF - use create-fself binary from toolchain
 # create-fself uses -authinfo (not --auth-info), -in for input, -eboot for output
