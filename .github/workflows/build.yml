@@ -99,11 +99,16 @@ jobs:
           sed -i "s/MAGIC = '\\\\x7FELF'/MAGIC = b'\\\\x7FELF'/g" "$MAKE_FSELF"
           # SignedElfFile.MAGIC = '\x4F\x15\x3D\x1D' -> b'\x4F\x15\x3D\x1D'
           sed -i "s/MAGIC = '\\\\x4F\\\\x15\\\\x3D\\\\x1D'/MAGIC = b'\\\\x4F\\\\x15\\\\x3D\\\\x1D'/g" "$MAKE_FSELF"
+          # Fix: xrange -> range (Python 3 compatibility)
+          sed -i "s/xrange/range/g" "$MAKE_FSELF"
+          # Fix: raw_input -> input (Python 3 compatibility)
+          sed -i "s/raw_input/input/g" "$MAKE_FSELF"
           # Verify patches applied
           echo "Checking patched file..."
           grep -n "MAGIC = b" "$MAKE_FSELF"
           grep -n "fromhex" "$MAKE_FSELF" | head -5
           grep -n "re.sub" "$MAKE_FSELF" | head -5
+          grep -n "range" "$MAKE_FSELF" | head -5
           python3 "$MAKE_FSELF" --help 2>&1 | head -20
 
       # Patch toolchain math.h to fix signbit/fpclassify/isfinite/isinf/isnan conflicts
