@@ -2212,6 +2212,11 @@ bool xml_document::remove_attribute(const xml_attribute& attr) { (void)attr; ret
 void xml_document::reset() {}
 void xml_document::reset(xml_parse_result* result) { (void)result; }
 
+// xml_parse_result - out-of-line definition for conversion operator
+bool xml_parse_result::operator bool() const {
+    return status == status_ok;
+}
+
 // xml_node
 xml_node::xml_node() : _root(nullptr) {}
 xml_node::xml_node(xml_node_struct* root) : _root(root) {}
