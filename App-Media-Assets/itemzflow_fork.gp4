@@ -49,7 +49,7 @@
     <file targ_path="assets/fonts/default.ttf" orig_path="App-Media-Assets/assets/fonts/default.ttf" />
     <file targ_path="assets/fonts/HelveticaWorld-Multi.ttf" orig_path="App-Media-Assets/assets/fonts/HelveticaWorld-Multi.ttf" />
     <file targ_path="assets/fonts/NotoSansJP-Regular.ttf" orig_path="App-Media-Assets/assets/fonts/NotoSansJP-Regular.ttf" />
-    <file targ_path="eboot.bin" orig_path="bin/ItemzCore5.self" />
+    <file targ_path="ItemzCore5.self" orig_path="bin/ItemzCore5.self" />
     <file targ_path="Media/curl.prx" orig_path="App-Media-Assets/Media/curl.prx" />
     <file targ_path="Media/store_api.prx" orig_path="App-Media-Assets/Media/store_api.prx" />
     <file targ_path="Media/jb.prx" orig_path="App-Media-Assets/Media/jb.prx" />
