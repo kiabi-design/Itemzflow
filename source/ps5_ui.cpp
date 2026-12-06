@@ -28,6 +28,9 @@ extern void ftgl_render_vbo(vertex_buffer_t *vbo, vec3 *offset);
 extern void add_text(vertex_buffer_t *buffer, texture_font_t *font,
                      const char *text, vec4 *color, vec2 *pen);
 
+// Global PS5 UI state definition
+PS5UIState g_ps5UI;
+
 // App data for the strip (matching HTML concept)
 struct PS5AppData {
     const char* id;
@@ -531,8 +534,8 @@ static void PS5UI_RenderSettingsModal(int width, int height) {
 // MAIN RENDER FUNCTION
 // ============================================================================
 
-void PS5UI_Render(int width, int height) {
-    g_ps5UI.lastUpdateTime += 1.0/60.0;  // Approximate delta time
+void PS5UI_Render(int width, int height, double deltaTime) {
+    g_ps5UI.lastUpdateTime += deltaTime;
 
     // 1. Render dynamic PS5 background
     GLES2_PS5Background_Render(width, height);
