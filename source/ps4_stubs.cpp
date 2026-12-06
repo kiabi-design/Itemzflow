@@ -1832,7 +1832,8 @@ extern "C" ssize_t recvfrom(int sockfd, void *__restrict buf, size_t len, int fl
 // ============================================================================
 // Missing PS4 SDK functions
 // ============================================================================
-extern "C" int sceSysmoduleLoadModuleInternal(int module_id) {
+// Note: sceSysmoduleLoadModuleInternal is declared without extern "C" in defines.h
+int sceSysmoduleLoadModuleInternal(int module_id) {
     (void)module_id;
     return 0;
 }
@@ -1884,43 +1885,21 @@ extern "C" int sceBgftServiceIntDebugDownloadRegisterPkg(int64_t* task_id, const
 // ============================================================================
 // freetype-gl stubs
 // ============================================================================
-extern "C" void* texture_font_new_from_memory(void* atlas, float pt_size,
-                                               const void* memory_base, size_t memory_size) {
-    (void)atlas; (void)pt_size; (void)memory_base; (void)memory_size;
+// Matches freetype-gl.h: texture_font_t* texture_font_new_from_memory(texture_atlas_t* atlas, int font_size, const unsigned char* data, size_t size)
+extern "C" texture_font_t* texture_font_new_from_memory(texture_atlas_t* atlas, int font_size, const unsigned char* data, size_t size) {
+    (void)atlas; (void)font_size; (void)data; (void)size;
     return nullptr;
 }
 
-// tl global variable (freetype-gl texture atlas)
-void* tl = nullptr;
+// tl global variable (freetype-gl texture atlas) - declared as extern float in GLES2_panel.cpp, demo-font.cpp, GLES2_ani.cpp
+float tl = 0.0f;
 
 // ============================================================================
 // PS4 Kernel - additional
 // ============================================================================
-extern "C" int sceKernelGetCpuTemperature(int* temperature) {
+// Matches utils.h: uint32_t sceKernelGetCpuTemperature(uint32_t* res)
+extern "C" uint32_t sceKernelGetCpuTemperature(uint32_t* temperature) {
     (void)temperature;
     if (temperature) *temperature = 45; // Default reasonable temperature
     return 0;
 }
-
-// ============================================================================
-// pugixml stubs (C++ namespace)
-// ============================================================================
-namespace pugi {
-
-xml_document::xml_document() {
-}
-
-xml_document::~xml_document() {
-}
-
-bool xml_document::load_file(const char* path, unsigned int options, char_t encoding) {
-    (void)path; (void)options; (void)encoding;
-    return false;
-}
-
-bool xml_document::load_file(const char_t* path, unsigned int options, char_t encoding) {
-    (void)path; (void)options; (void)encoding;
-    return false;
-}
-
-} // namespace pugi
