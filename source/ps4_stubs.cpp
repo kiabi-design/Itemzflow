@@ -1952,20 +1952,54 @@ extern "C" int sceKernelUsleep(uint64_t microseconds) {
 }
 
 // ============================================================================
-// Internal GLES2 function stubs (matching defines.h declarations)
-// ============================================================================
-extern "C" int GLES2_RenderFillRects_init(int width, int height) {
+// Internal GLES2 function stubs (matching main.cpp declarations)
+// main.cpp: extern void GLES2_RenderFillRects_init(int width, int height);
+// main.cpp: extern void GLES2_RenderFillRects_fini(void);
+// defines.h: void GLES2_Init_badge(void);
+void GLES2_RenderFillRects_init(int width, int height) {
     (void)width; (void)height;
-    return 0;
 }
 
-// defines.h declares: void GLES2_Init_badge(void); (no extern "C")
 void GLES2_Init_badge(void) {
 }
 
-extern "C" void GLES2_RenderFillRects_fini(void) {
+void GLES2_RenderFillRects_fini(void) {
 }
 
-// Note: pugixml is a header-only library (pugixml.hpp) with inline functions.
-// It provides its own implementations when included in translation units that use it.
-// No stubs needed here - GLES2_itemzflow.cpp includes pugixml.hpp directly.
+// ============================================================================
+// pugixml stubs (header-only library not providing inline definitions)
+// Provide stubs matching pugixml.hpp signatures
+// ============================================================================
+namespace pugi {
+
+struct xml_document {
+    xml_document() {}
+    ~xml_document() {}
+    bool load_file(const char* path, unsigned int options, xml_encoding encoding) {
+        (void)path; (void)options; (void)encoding;
+        return false;
+    }
+};
+
+struct xml_parse_result {
+    xml_parse_result() : status(status_ok), offset(0), encoding(encoding_auto) {}
+    operator bool() const { return status == status_ok; }
+    int status;
+    size_t offset;
+    int encoding;
+};
+
+struct xml_node {
+    xml_node() {}
+    xml_node child(const char* name) const { (void)name; return xml_node(); }
+    operator bool() const { return false; }
+    xml_attribute attribute(const char* name) const { (void)name; return xml_attribute(); }
+    xml_node next_sibling(const char* name) const { (void)name; return xml_node(); }
+};
+
+struct xml_attribute {
+    xml_attribute() {}
+    const char* value() const { return ""; }
+};
+
+} // namespace pugi
