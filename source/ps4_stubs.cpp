@@ -1968,52 +1968,8 @@ void GLES2_RenderFillRects_fini(void) {
 
 // ============================================================================
 // pugixml - header-only library (pugixml.hpp)
-// Include the header to get all type definitions.
-// Also provide explicit out-of-line definitions for functions that the linker needs.
+// Include the header to get all type definitions and inline implementations.
 // The CI downloads pugixml.hpp to external/pugixml/
+// The inline functions from pugixml.hpp will be instantiated in this translation unit.
 // ============================================================================
 #include "../external/pugixml/pugixml.hpp"
-
-// Explicit out-of-line definitions for pugixml functions that the linker needs
-// These match the inline declarations in pugixml.hpp but provide linkage for the linker
-namespace pugi {
-
-xml_document::xml_document() {
-}
-
-xml_document::~xml_document() {
-}
-
-bool xml_document::load_file(const char* path, unsigned int options, xml_encoding encoding) {
-    (void)path; (void)options; (void)encoding;
-    return false;
-}
-
-xml_parse_result::operator bool() const {
-    return status == status_ok;
-}
-
-xml_node xml_node::child(const char* name) const {
-    (void)name;
-    return xml_node();
-}
-
-xml_node::operator bool() const {
-    return false;
-}
-
-xml_attribute xml_node::attribute(const char* name) const {
-    (void)name;
-    return xml_attribute();
-}
-
-const char* xml_attribute::value() const {
-    return "";
-}
-
-xml_node xml_node::next_sibling(const char* name) const {
-    (void)name;
-    return xml_node();
-}
-
-} // namespace pugi
