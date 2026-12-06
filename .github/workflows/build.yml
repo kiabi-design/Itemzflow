@@ -116,6 +116,11 @@ jobs:
           # Fix: any other f.write with string that needs bytes
           # Fix self.signature assignment to ensure it's bytes
           sed -i "s/self.signature = signature/self.signature = signature.encode() if isinstance(signature, str) else signature/g" "$MAKE_FSELF"
+          # Fix: entry.data must be bytes for f.write in Python 3 (line 692)
+          sed -i "s/f.write(entry.data)/f.write(entry.data.encode() if isinstance(entry.data, str) else entry.data)/g" "$MAKE_FSELF"
+          # Fix: any other f.write with string that needs bytes in save method
+          # Fix segment data writing - find all f.write calls in save method
+          sed -i "s/f.write(self.segments\\[i\\]\\.data)/f.write(self.segments[i].data.encode() if isinstance(self.segments[i].data, str) else self.segments[i].data)/g" "$MAKE_FSELF"
           # Verify patches applied
           echo "Checking patched file..."
           grep -n "MAGIC = b" "$MAKE_FSELF"
