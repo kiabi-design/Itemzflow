@@ -1966,53 +1966,6 @@ void GLES2_Init_badge(void) {
 extern "C" void GLES2_RenderFillRects_fini(void) {
 }
 
-// ============================================================================
-// pugixml stubs (include actual header for type definitions)
-// pugixml.hpp is downloaded to external/pugixml/ by CI
-// ============================================================================
-#include "../external/pugixml/pugixml.hpp"
-
-namespace pugi {
-
-xml_document::xml_document() {
-}
-
-xml_document::~xml_document() {
-}
-
-bool xml_document::load_file(const char* path, unsigned int options, xml_encoding encoding) {
-    (void)path; (void)options; (void)encoding;
-    return false;
-}
-
-xml_parse_result::xml_parse_result() : status(status_ok), offset(0), encoding(encoding_auto) {}
-xml_parse_result::~xml_parse_result() {}
-
-xml_parse_result::operator bool() const {
-    return status == status_ok;
-}
-
-xml_node xml_node::child(const char* name) const {
-    (void)name;
-    return xml_node();
-}
-
-xml_node::operator bool() const {
-    return false;
-}
-
-xml_attribute xml_node::attribute(const char* name) const {
-    (void)name;
-    return xml_attribute();
-}
-
-const char* xml_attribute::value() const {
-    return "";
-}
-
-xml_node xml_node::next_sibling(const char* name) const {
-    (void)name;
-    return xml_node();
-}
-
-} // namespace pugi
+// Note: pugixml is a header-only library (pugixml.hpp) with inline functions.
+// It provides its own implementations when included in translation units that use it.
+// No stubs needed here - GLES2_itemzflow.cpp includes pugixml.hpp directly.
