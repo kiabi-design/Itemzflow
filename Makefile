@@ -166,32 +166,37 @@ install:
 
 # Create SELF - use create-fself from toolchain to create proper fself
 # Correct syntax: create-fself -authinfo <auth> -in <input.elf> -eboot <output.self>
+# Use subshells with || true to catch panics (SIGABRT) and continue to fallbacks
 eboot:
 	@echo "Creating ItemzCore5.self using create-fself..."
 	@mkdir -p bin
 	export OO_PS4_TOOLCHAIN="$(ORBISDEV)" && \
-	if command -v create-fself >/dev/null 2>&1; then \
-		echo "Using create-fself with -in -eboot syntax..."; \
-		create-fself -authinfo $(AUTH_INFO) -in bin/homebrew.elf -eboot bin/ItemzCore5.self; \
-	else \
-		echo "create-fself not in PATH, searching toolchain..."; \
-		CREATE_FSELF=$$(find $(ORBISDEV) -name "create-fself" -type f 2>/dev/null | head -1); \
-		if [ -n "$$CREATE_FSELF" ]; then \
-			echo "Found at: $$CREATE_FSELF"; \
-			$$CREATE_FSELF -authinfo $(AUTH_INFO) -in bin/homebrew.elf -eboot bin/ItemzCore5.self; \
+	( \
+		if command -v create-fself >/dev/null 2>&1; then \
+			echo "Using create-fself with -in -eboot syntax..."; \
+			create-fself -authinfo $(AUTH_INFO) -in bin/homebrew.elf -eboot bin/ItemzCore5.self 2>/dev/null; \
 		else \
-			echo "create-fself not found in toolchain"; \
-		fi; \
-	fi
+			echo "create-fself not in PATH, searching toolchain..."; \
+			CREATE_FSELF=$$(find $(ORBISDEV) -name "create-fself" -type f 2>/dev/null | head -1); \
+			if [ -n "$$CREATE_FSELF" ]; then \
+				echo "Found at: $$CREATE_FSELF"; \
+				$$CREATE_FSELF -authinfo $(AUTH_INFO) -in bin/homebrew.elf -eboot bin/ItemzCore5.self 2>/dev/null; \
+			else \
+				echo "create-fself not found in toolchain"; \
+			fi; \
+		fi \
+	) || true
 	# If create-fself failed, try orbis-elf-create -> create-fself pipeline
 	if [ ! -f bin/ItemzCore5.self ] || [ ! -s bin/ItemzCore5.self ]; then \
 		echo "Trying orbis-elf-create -> create-fself pipeline..."; \
-		if command -v orbis-elf-create >/dev/null 2>&1; then \
-			orbis-elf-create bin/homebrew.elf bin/homebrew.oelf && \
-			create-fself -authinfo $(AUTH_INFO) -in bin/homebrew.oelf -lib bin/ItemzCore5.self; \
-		else \
-			echo "orbis-elf-create not found"; \
-		fi; \
+		( \
+			if command -v orbis-elf-create >/dev/null 2>&1; then \
+				orbis-elf-create bin/homebrew.elf bin/homebrew.oelf 2>/dev/null && \
+				create-fself -authinfo $(AUTH_INFO) -in bin/homebrew.oelf -lib bin/ItemzCore5.self 2>/dev/null; \
+			else \
+				echo "orbis-elf-create not found"; \
+			fi \
+		) || true; \
 	fi
 	# Final fallback: copy ELF (unsigned, works only with HEN + proper patches)
 	if [ ! -f bin/ItemzCore5.self ] || [ ! -s bin/ItemzCore5.self ]; then \
