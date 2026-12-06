@@ -59,13 +59,15 @@ BuildPath ?= build
 
 # Linker flags - Minimal set for OpenOrbis toolchain v0.5.4
 # The toolchain only provides .so files in lib/, no static .a libraries or crt files
-# We use -nostdlib to avoid all default libraries (including libgcc/libgcc_s which don't exist)
+# We use -nodefaultlibs -nostartfiles to avoid default libraries/startup but keep dynamic linking
 # All PS4 system calls AND GLES2/EGL functions are stubbed in source/ps4_stubs.cpp
 # We explicitly link only what we need: c, c++, c++abi, m, pthread
 # Link as EXECUTABLE (ET_EXEC) for create-fself -eboot compatibility
 # Use -nostartfiles and provide our own _start in asm.s that calls main
 # Add dynamic linker path for PS4 (/libexec/ld-elf.so.1)
-LinkerFlags += -nostdlib -nostartfiles -fPIC -Wl,--dynamic-linker=/libexec/ld-elf.so.1 -Wl,-e,_start -lc -lc++ -lc++abi -lm -lpthread
+# --export-dynamic: export all symbols to .dynsym for create-fself
+# --no-as-needed: force DT_NEEDED entries for all specified libraries
+LinkerFlags += -nodefaultlibs -nostartfiles -fPIC -Wl,--dynamic-linker=/libexec/ld-elf.so.1 -Wl,-e,_start -Wl,--export-dynamic -Wl,--no-as-needed -lc -lc++ -lc++abi -lm -lpthread
 
 # Compiler flags
 CompilerFlagsCpp += $(TargetFlags)

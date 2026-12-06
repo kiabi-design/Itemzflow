@@ -185,11 +185,17 @@ jobs:
         run: |
           set -o pipefail
           make -j$(nproc) 2>&1 | tee build.log
+          # Verify ELF was created
+          if [ ! -f bin/homebrew.elf ]; then
+            echo "ERROR: ELF not found after build"
+            exit 1
+          fi
 
       # Create SELF (ItemzCore.self)
       - name: Create SELF
         run: |
           export OO_PS4_TOOLCHAIN="${ORBISDEV}"
+          set -o pipefail
           make eboot 2>&1 | tee eboot.log
 
       # Verify build outputs
