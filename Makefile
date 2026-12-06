@@ -162,15 +162,14 @@ install:
 	@cp $(OutPath)/homebrew.self /hostapp/homebrew.self
 	@echo "Installed!"
 
-# Create OELF - use create-fself with -out flag
-oelf:
-	export OO_PS4_TOOLCHAIN="$(ORBISDEV)" && $(ORBISDEV)/bin/linux/create-fself -in bin/homebrew.elf -out bin/homebrew.oelf
+# Create SELF directly from ELF - create-fself requires -eboot flag for output
+# Skip OELF step since create-fself doesn't support -out for OELF creation
+eboot:
+	export OO_PS4_TOOLCHAIN="$(ORBISDEV)" && $(ORBISDEV)/bin/linux/create-fself -authinfo $(AUTH_INFO) -in bin/homebrew.elf -eboot bin/ItemzCore.self
 
-# Create SELF - use create-fself binary from toolchain
-# create-fself uses -authinfo (not --auth-info), -in for input, -eboot for output
-# Depends on oelf target to create homebrew.oelf first
-eboot: oelf
-	export OO_PS4_TOOLCHAIN="$(ORBISDEV)" && $(ORBISDEV)/bin/linux/create-fself -authinfo $(AUTH_INFO) -in bin/homebrew.oelf -eboot bin/ItemzCore.self
+# Keep oelf as alias for backward compatibility (does nothing)
+oelf:
+	@echo "OELF step skipped - creating SELF directly from ELF"
 
 # Build PKG - use PkgTool.Core from toolchain
 pkg_build:
