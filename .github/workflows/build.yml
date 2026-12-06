@@ -259,9 +259,9 @@ jobs:
           # PkgTool.Core is a .NET Core self-contained executable (Linux version)
           # Need to set DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 to avoid ICU dependency
           # The fork gp4 references ItemzCore5.self in bin/ and uses param_fork.sfo
-          # Also copy ItemzCore.self to App-Media-Assets/bin/ItemzCore5.self where the fork gp4 expects it
+          # Copy ItemzCore5.self to App-Media-Assets/bin/ where the fork gp4 expects it
           mkdir -p App-Media-Assets/bin
-          cp bin/ItemzCore.self App-Media-Assets/bin/ItemzCore5.self
+          cp bin/ItemzCore5.self App-Media-Assets/bin/ItemzCore5.self
           cd App-Media-Assets
           sed 's|orig_path="App-Media-Assets/|orig_path="|g' itemzflow_fork.gp4 > itemzflow_fork_fixed.gp4
           DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 "$PKGTOOL" pkg_build itemzflow_fork_fixed.gp4 . 2>&1 | tee ../pkg_build_fork.log
