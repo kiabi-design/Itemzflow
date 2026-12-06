@@ -268,9 +268,15 @@ jobs:
           sed 's|orig_path="App-Media-Assets/|orig_path="|g' itemzflow.gp4 > itemzflow_fixed.gp4
           DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 "$PKGTOOL" pkg_build itemzflow_fixed.gp4 . 2>&1 | tee ../pkg_build.log
           cd ..
-          if [ -f App-Media-Assets/itemzflow.pkg ]; then
-            echo "PKG created successfully"
-            ls -la App-Media-Assets/itemzflow.pkg
+          # The tool may output PKG to different locations - search for it
+          echo "Searching for PKG file..."
+          find . -name "*.pkg" -type f 2>/dev/null | head -20
+          PKG_FILE=$(find . -name "*.pkg" -type f 2>/dev/null | head -1)
+          if [ -n "$PKG_FILE" ] && [ -f "$PKG_FILE" ]; then
+            echo "PKG created successfully at: $PKG_FILE"
+            ls -la "$PKG_FILE"
+            # Move to expected location for artifact upload
+            cp "$PKG_FILE" App-Media-Assets/itemzflow.pkg
           else
             echo "ERROR: PKG not found"
             cat pkg_build.log
