@@ -289,10 +289,10 @@ jobs:
           path: |
             bin/homebrew.elf
             bin/homebrew.self
-            bin/ItemzCore.self
-            App-Media-Assets/itemzflow.pkg
+            bin/ItemzCore5.self
+            App-Media-Assets/itemzflow_fork.pkg
             build.log
-            pkg_build.log
+            pkg_build_fork.log
           retention-days: 30
 
       # Upload to release
@@ -303,7 +303,7 @@ jobs:
           files: |
             bin/homebrew.elf
             bin/homebrew.self
-            bin/ItemzCore.self
-            App-Media-Assets/itemzflow.pkg
+            bin/ItemzCore5.self
+            App-Media-Assets/itemzflow_fork.pkg
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
