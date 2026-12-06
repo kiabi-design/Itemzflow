@@ -167,8 +167,9 @@ oelf:
 	orbis-elf-create bin/homebrew.elf bin/homebrew.oelf >/dev/null 2>&1
 
 # Create SELF - use create-fself binary from toolchain
+# create-fself uses -authinfo (not --auth-info), -in for input, -eboot for output
 eboot:
-	$(ORBISDEV)/bin/linux/create-fself --auth-info $(AUTH_INFO) bin/homebrew.oelf bin/ItemzCore.self
+	$(ORBISDEV)/bin/linux/create-fself -authinfo $(AUTH_INFO) -in bin/homebrew.oelf -eboot bin/ItemzCore.self
 
 # Build PKG - use PkgTool.Core from toolchain
 pkg_build:
