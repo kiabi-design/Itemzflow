@@ -168,39 +168,45 @@ install:
 	@echo "Installed!"
 
 # Create SELF - use create-fself from toolchain to create proper fself
-# Correct syntax: create-fself -authinfo <auth> -in <input.elf> -eboot <output.self>
-# ELF must be ET_EXEC executable with proper dynamic linker for -eboot to work
+# Try orbis-elf-create -> create-fself -lib pipeline FIRST (works better)
+# Fall back to create-fself -eboot if orbis-elf-create not available
 eboot:
-	@echo "Creating ItemzCore5.self using create-fself..."
+	@echo "Creating ItemzCore5.self..."
 	@mkdir -p bin
 	export OO_PS4_TOOLCHAIN="$(ORBISDEV)" && \
 	( \
-		if command -v create-fself >/dev/null 2>&1; then \
-			echo "Using create-fself with -in -eboot syntax..."; \
-			create-fself -authinfo $(AUTH_INFO) -in bin/homebrew.elf -eboot bin/ItemzCore5.self; \
+		# First, try to find orbis-elf-create and use the OELF pipeline
+		if command -v orbis-elf-create >/dev/null 2>&1; then \
+			echo "Using orbis-elf-create -> create-fself pipeline..."; \
+			orbis-elf-create bin/homebrew.elf bin/homebrew.oelf && \
+			( \
+				if command -v create-fself >/dev/null 2>&1; then \
+					create-fself -authinfo $(AUTH_INFO) -in bin/homebrew.oelf -lib bin/ItemzCore5.self; \
+				else \
+					CREATE_FSELF=$$(find $(ORBISDEV) -name "create-fself" -type f 2>/dev/null | head -1); \
+					if [ -n "$$CREATE_FSELF" ]; then \
+						$$CREATE_FSELF -authinfo $(AUTH_INFO) -in bin/homebrew.oelf -lib bin/ItemzCore5.self; \
+					else \
+						echo "ERROR: create-fself not found"; \
+						exit 1; \
+					fi; \
+				fi \
+			); \
 		else \
-			echo "create-fself not in PATH, searching toolchain..."; \
-			CREATE_FSELF=$$(find $(ORBISDEV) -name "create-fself" -type f 2>/dev/null | head -1); \
-			if [ -n "$$CREATE_FSELF" ]; then \
-				echo "Found at: $$CREATE_FSELF"; \
-				$$CREATE_FSELF -authinfo $(AUTH_INFO) -in bin/homebrew.elf -eboot bin/ItemzCore5.self; \
+			echo "orbis-elf-create not found, trying create-fself -eboot directly..."; \
+			if command -v create-fself >/dev/null 2>&1; then \
+				create-fself -authinfo $(AUTH_INFO) -in bin/homebrew.elf -eboot bin/ItemzCore5.self; \
 			else \
-				echo "ERROR: create-fself not found in toolchain"; \
-				exit 1; \
+				CREATE_FSELF=$$(find $(ORBISDEV) -name "create-fself" -type f 2>/dev/null | head -1); \
+				if [ -n "$$CREATE_FSELF" ]; then \
+					$$CREATE_FSELF -authinfo $(AUTH_INFO) -in bin/homebrew.elf -eboot bin/ItemzCore5.self; \
+				else \
+					echo "ERROR: create-fself not found in toolchain"; \
+					exit 1; \
+				fi; \
 			fi; \
 		fi \
 	)
-	# If create-fself failed, try orbis-elf-create -> create-fself pipeline
-	if [ ! -f bin/ItemzCore5.self ] || [ ! -s bin/ItemzCore5.self ]; then \
-		echo "Trying orbis-elf-create -> create-fself pipeline..."; \
-		if command -v orbis-elf-create >/dev/null 2>&1; then \
-			orbis-elf-create bin/homebrew.elf bin/homebrew.oelf && \
-			create-fself -authinfo $(AUTH_INFO) -in bin/homebrew.oelf -lib bin/ItemzCore5.self; \
-		else \
-			echo "ERROR: orbis-elf-create not found"; \
-			exit 1; \
-		fi; \
-	fi
 	# Verify SELF was created
 	@if [ -f bin/ItemzCore5.self ] && [ -s bin/ItemzCore5.self ]; then \
 		echo "ItemzCore5.self created successfully:"; \
