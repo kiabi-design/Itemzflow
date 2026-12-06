@@ -166,13 +166,13 @@ install:
 oelf:
 	orbis-elf-create bin/homebrew.elf bin/homebrew.oelf >/dev/null 2>&1
 
-# Create SELF
+# Create SELF - use create-fself binary from toolchain
 eboot:
-	$(ORBISDEV)/linux/bin/make_fself.py --auth-info $(AUTH_INFO) bin/homebrew.oelf bin/ItemzCore.self
+	$(ORBISDEV)/bin/linux/create-fself --auth-info $(AUTH_INFO) bin/homebrew.oelf bin/ItemzCore.self
 
-# Build PKG
+# Build PKG - use PkgTool.Core from toolchain
 pkg_build:
-	$(ORBISDEV)/linux/bin/pkgTool pkg_build ../App-Media-Assets/itemzflow.gp4 .
+	DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 $(ORBISDEV)/bin/linux/PkgTool.Core pkg_build App-Media-Assets/itemzflow.gp4 .
 
 # Clean
 clean:
