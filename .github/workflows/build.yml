@@ -111,6 +111,11 @@ jobs:
           # Fix self.content_id and self.random_pad assignments to ensure they're bytes
           sed -i "s/self.content_id = content_id/self.content_id = content_id.encode() if isinstance(content_id, str) else content_id/g" "$MAKE_FSELF"
           sed -i "s/self.random_pad = random_pad/self.random_pad = random_pad.encode() if isinstance(random_pad, str) else random_pad/g" "$MAKE_FSELF"
+          # Fix: self.signature must be bytes for f.write in Python 3 (line 687)
+          sed -i "s/f.write(self.signature)/f.write(self.signature.encode() if isinstance(self.signature, str) else self.signature)/g" "$MAKE_FSELF"
+          # Fix: any other f.write with string that needs bytes
+          # Fix self.signature assignment to ensure it's bytes
+          sed -i "s/self.signature = signature/self.signature = signature.encode() if isinstance(signature, str) else signature/g" "$MAKE_FSELF"
           # Verify patches applied
           echo "Checking patched file..."
           grep -n "MAGIC = b" "$MAKE_FSELF"
