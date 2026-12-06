@@ -1813,3 +1813,114 @@ extern "C" const char* TagLib_String_toCString(const TagLib_String* str, int enc
     (void)str; (void)encoding;
     return "";
 }
+
+// ============================================================================
+// Missing C library functions - exact signatures from toolchain sys/socket.h
+// ============================================================================
+extern "C" ssize_t sendto(int sockfd, const void *buf, size_t len, int flags,
+                          const struct sockaddr *dest_addr, socklen_t addrlen) {
+    (void)sockfd; (void)buf; (void)len; (void)flags; (void)dest_addr; (void)addrlen;
+    return -1;
+}
+
+extern "C" ssize_t recvfrom(int sockfd, void *__restrict buf, size_t len, int flags,
+                            struct sockaddr *__restrict src_addr, socklen_t *__restrict addrlen) {
+    (void)sockfd; (void)buf; (void)len; (void)flags; (void)src_addr; (void)addrlen;
+    return -1;
+}
+
+// ============================================================================
+// Missing PS4 SDK functions
+// ============================================================================
+extern "C" int sceSysmoduleLoadModuleInternal(int module_id) {
+    (void)module_id;
+    return 0;
+}
+
+extern "C" int sceCommonDialogInitialize(void) {
+    return 0;
+}
+
+// globalConf variable (used by freetype-gl)
+void* globalConf = nullptr;
+
+extern "C" int sceBgftServiceDownloadGetProgress(int64_t task_id, int* progress) {
+    (void)task_id; (void)progress;
+    return 0;
+}
+
+extern "C" void pthread_exit(void* retval) {
+    (void)retval;
+    // On PS4, this should not return
+    while (1) {}
+}
+
+extern "C" int sceAppInstUtilGetTitleIdFromPkg(const char* pkg_path, char* title_id, size_t title_id_size) {
+    (void)pkg_path; (void)title_id; (void)title_id_size;
+    return -1;
+}
+
+extern "C" int sceBgftServiceIntDownloadRegisterTaskByStorageEx(int64_t* task_id, const char* url, const char* content_id,
+                                                                const char* title, const char* icon_url, uint64_t size,
+                                                                int storage_type, int priority, int flags) {
+    (void)task_id; (void)url; (void)content_id; (void)title; (void)icon_url;
+    (void)size; (void)storage_type; (void)priority; (void)flags;
+    return 0;
+}
+
+extern "C" int sceBgftServiceDownloadStartTask(int64_t task_id) {
+    (void)task_id;
+    return 0;
+}
+
+extern "C" int sceBgftServiceIntDebugDownloadRegisterPkg(int64_t* task_id, const char* pkg_path,
+                                                          const char* title, const char* icon_url,
+                                                          uint64_t size, int storage_type, int priority) {
+    (void)task_id; (void)pkg_path; (void)title; (void)icon_url;
+    (void)size; (void)storage_type; (void)priority;
+    return 0;
+}
+
+// ============================================================================
+// freetype-gl stubs
+// ============================================================================
+extern "C" void* texture_font_new_from_memory(void* atlas, float pt_size,
+                                               const void* memory_base, size_t memory_size) {
+    (void)atlas; (void)pt_size; (void)memory_base; (void)memory_size;
+    return nullptr;
+}
+
+// tl global variable (freetype-gl texture atlas)
+void* tl = nullptr;
+
+// ============================================================================
+// PS4 Kernel - additional
+// ============================================================================
+extern "C" int sceKernelGetCpuTemperature(int* temperature) {
+    (void)temperature;
+    if (temperature) *temperature = 45; // Default reasonable temperature
+    return 0;
+}
+
+// ============================================================================
+// pugixml stubs (C++ namespace)
+// ============================================================================
+namespace pugi {
+
+xml_document::xml_document() {
+}
+
+xml_document::~xml_document() {
+}
+
+bool xml_document::load_file(const char* path, unsigned int options, char_t encoding) {
+    (void)path; (void)options; (void)encoding;
+    return false;
+}
+
+bool xml_document::load_file(const char_t* path, unsigned int options, char_t encoding) {
+    (void)path; (void)options; (void)encoding;
+    return false;
+}
+
+} // namespace pugi
