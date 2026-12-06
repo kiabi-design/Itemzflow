@@ -66,10 +66,11 @@ BuildPath ?= build
 # Link as SHARED LIBRARY (ET_DYN) for create-fself compatibility
 # create-fself expects ET_DYN with main entry point for -eboot
 # -shared -fPIC: create position-independent shared library
+# -nostartfiles: avoid needing crti.o, crtbeginS.o, crtendS.o, crtn.o (not in toolchain)
 # -Wl,-e,main: set entry point to main (not _start)
 # --export-dynamic: export all symbols to .dynsym
 # --no-as-needed: force DT_NEEDED entries for all specified libraries
-LinkerFlags += -nodefaultlibs -shared -fPIC -Wl,-e,main -Wl,--export-dynamic -Wl,--no-as-needed -lc -lc++ -lc++abi -lm -lpthread
+LinkerFlags += -nodefaultlibs -nostartfiles -shared -fPIC -Wl,-e,main -Wl,--export-dynamic -Wl,--no-as-needed -lc -lc++ -lc++abi -lm -lpthread
 
 # Compiler flags
 CompilerFlagsCpp += $(TargetFlags)
