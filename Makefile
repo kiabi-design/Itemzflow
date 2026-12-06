@@ -168,7 +168,8 @@ oelf:
 
 # Create SELF - use create-fself binary from toolchain
 # create-fself uses -authinfo (not --auth-info), -in for input, -eboot for output
-eboot:
+# Depends on oelf target to create homebrew.oelf first
+eboot: oelf
 	$(ORBISDEV)/bin/linux/create-fself -authinfo $(AUTH_INFO) -in bin/homebrew.oelf -eboot bin/ItemzCore.self
 
 # Build PKG - use PkgTool.Core from toolchain
