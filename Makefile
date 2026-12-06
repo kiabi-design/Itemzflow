@@ -12,7 +12,9 @@ target ?= ps4_elf_sce
 TargetFile = homebrew.elf
 # AUTH_INFO must be exactly 136 hex chars (68 bytes) for make_fself.py validation
 # Using default (None) for fake SELF type - remove --auth-info flag
-AUTH_INFO =000000000
+# AUTH_INFO must be exactly 136 hex chars (68 bytes) for make_fself.py validation
+# Using default (None) for fake SELF type - remove --auth-info flag
+AUTH_INFO =
 
 # ---------------------------------------------------------------------------
 # Compiler selection
