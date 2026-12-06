@@ -1937,35 +1937,41 @@ extern "C" int pthread_sigmask(int how, const sigset_t* set, sigset_t* oldset) {
 }
 
 // ============================================================================
-// PS4 SDK stubs
+// PS4 SDK stubs (matching actual SDK signatures)
 // ============================================================================
-extern "C" int scePadRead(int port, void* data, int count) {
-    (void)port; (void)data; (void)count;
+// libScePad.h: int scePadRead(ScePadHandle handle, ScePadData* data, int count);
+extern "C" int scePadRead(ScePadHandle handle, ScePadData* data, int count) {
+    (void)handle; (void)data; (void)count;
     return 0;
 }
 
-extern "C" int sceKernelUsleep(unsigned int useconds) {
-    (void)useconds;
+// libkernel.h: int sceKernelUsleep(uint64_t microseconds);
+extern "C" int sceKernelUsleep(uint64_t microseconds) {
+    (void)microseconds;
     return 0;
 }
 
 // ============================================================================
-// Internal GLES2 function stubs (used by codebase but not implemented)
+// Internal GLES2 function stubs (matching defines.h declarations)
 // ============================================================================
 extern "C" int GLES2_RenderFillRects_init(int width, int height) {
     (void)width; (void)height;
     return 0;
 }
 
-extern "C" void GLES2_Init_badge(void) {
+// defines.h declares: void GLES2_Init_badge(void); (no extern "C")
+void GLES2_Init_badge(void) {
 }
 
 extern "C" void GLES2_RenderFillRects_fini(void) {
 }
 
 // ============================================================================
-// pugixml stubs (header-only library not linking properly)
+// pugixml stubs (include actual header for type definitions)
+// pugixml.hpp is downloaded to external/pugixml/ by CI
 // ============================================================================
+#include "../external/pugixml/pugixml.hpp"
+
 namespace pugi {
 
 xml_document::xml_document() {
