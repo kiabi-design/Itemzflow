@@ -162,16 +162,49 @@ install:
 	@cp $(OutPath)/homebrew.self /hostapp/homebrew.self
 	@echo "Installed!"
 
-# Create SELF - create-fself in this toolchain version panics on static executables
-# Workaround: copy ELF as SELF (works on jailbroken PS4 with HEN)
-# For proper signing, a working create-fself or different toolchain is needed
+# Create SELF - use create-fself from toolchain to create proper fself
+# Try multiple approaches: direct ELF->SELF, or via OELF if orbis-elf-create available
 eboot:
-	cp bin/homebrew.elf bin/ItemzCore5.self
-	@echo "Created ItemzCore5.self (unsigned ELF) - for jailbroken PS4 with HEN"
+	@echo "Creating ItemzCore5.self using create-fself..."
+	@mkdir -p bin
+	# Try create-fself with ELF directly (positional args)
+	export OO_PS4_TOOLCHAIN="$(ORBISDEV)" && \
+	if command -v create-fself >/dev/null 2>&1; then \
+		create-fself -authinfo $(AUTH_INFO) -in bin/homebrew.elf -eboot -out bin/ItemzCore5.self 2>/dev/null || \
+		create-fself bin/homebrew.elf bin/ItemzCore5.self 2>/dev/null || \
+		(create-fself --help 2>&1 | head -20 && echo "Trying alternative syntax..." && \
+		 create-fself -authinfo $(AUTH_INFO) bin/homebrew.elf bin/ItemzCore5.self 2>/dev/null); \
+	else \
+		echo "create-fself not found, checking toolchain..."; \
+		find $(ORBISDEV) -name "create-fself" -type f 2>/dev/null | head -5; \
+	fi
+	# If create-fself failed, try orbis-elf-create -> create-fself pipeline
+	if [ ! -f bin/ItemzCore5.self ] || [ ! -s bin/ItemzCore5.self ]; then \
+		echo "Trying orbis-elf-create -> create-fself pipeline..."; \
+		if command -v orbis-elf-create >/dev/null 2>&1; then \
+			orbis-elf-create bin/homebrew.elf bin/homebrew.oelf && \
+			create-fself -authinfo $(AUTH_INFO) -in bin/homebrew.oelf -lib -out bin/ItemzCore5.self; \
+		else \
+			echo "orbis-elf-create not found"; \
+		fi; \
+	fi
+	# Final fallback: copy ELF (unsigned, works only with HEN + proper patches)
+	if [ ! -f bin/ItemzCore5.self ] || [ ! -s bin/ItemzCore5.self ]; then \
+		echo "WARNING: create-fself failed, falling back to ELF copy (unsigned)"; \
+		cp bin/homebrew.elf bin/ItemzCore5.self; \
+	fi
+	@if [ -f bin/ItemzCore5.self ]; then \
+		echo "ItemzCore5.self created:"; \
+		ls -la bin/ItemzCore5.self; \
+		file bin/ItemzCore5.self; \
+	else \
+		echo "ERROR: Failed to create ItemzCore5.self"; \
+		exit 1; \
+	fi
 
-# Keep oelf as alias
+# Keep oelf as alias for backward compatibility
 oelf:
-	@echo "OELF step skipped"
+	@echo "OELF step skipped (using create-fself directly)"
 
 # Build PKG - use PkgTool.Core from toolchain (fork version)
 pkg_build:
