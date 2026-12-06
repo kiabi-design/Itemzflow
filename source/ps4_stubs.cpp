@@ -1967,29 +1967,87 @@ void GLES2_RenderFillRects_fini(void) {
 }
 
 // ============================================================================
-// pugixml stubs - include header for exact type definitions, provide out-of-line definitions
-// pugixml.hpp is a header-only library but inline functions may not be emitted in all TUs
-// Include pugixml.hpp to get exact type definitions (xml_encoding, xml_parse_result, etc.)
-// Then provide out-of-line definitions matching the exact signatures from pugixml v1.14
+// pugixml stubs - provide exact signatures matching linker errors
+// Do NOT include pugixml.hpp - provide minimal type definitions matching linker expectations
+// The linker errors show the exact mangled names needed
 // ============================================================================
-#include "../external/pugixml/pugixml.hpp"
-
 namespace pugi {
 
-// Out-of-line definitions matching pugixml.hpp inline declarations
-xml_document::xml_document() {
-}
+// xml_encoding enum (used as 3rd param to load_file)
+enum xml_encoding {
+    encoding_auto = 0,
+    encoding_utf8 = 1,
+    encoding_utf16_le = 2,
+    encoding_utf16_be = 3,
+    encoding_utf16 = encoding_utf16_le,
+    encoding_utf32_le = 4,
+    encoding_utf32_be = 5,
+    encoding_utf32 = encoding_utf32_le,
+    encoding_wchar = encoding_utf16,
+    encoding_latin1 = 6
+};
 
-xml_document::~xml_document() {
-}
+// xml_parse_result struct
+struct xml_parse_result {
+    xml_parse_result() : status(status_ok), offset(0), encoding(encoding_auto) {}
+    operator bool() const { return status == status_ok; }
+    int status;
+    size_t offset;
+    xml_encoding encoding;
+
+    enum {
+        status_ok = 0,
+        status_file_not_found = -1,
+        status_io_error = -2,
+        status_out_of_memory = -3,
+        status_internal_error = -4,
+        status_unrecognized_tag = -5,
+        status_bad_pi = -6,
+        status_bad_comment = -7,
+        status_bad_cdata = -8,
+        status_bad_doctype = -9,
+        status_bad_pcdata = -10,
+        status_bad_start_element = -11,
+        status_bad_attribute = -12,
+        status_bad_end_element = -13,
+        status_end_element_mismatch = -14,
+        status_append_invalid_root = -15,
+        status_no_document_element = -16
+    };
+};
+
+// Forward declarations
+struct xml_node;
+struct xml_attribute;
+
+struct xml_document {
+    xml_document() {}
+    ~xml_document() {}
+    xml_parse_result load_file(const char* path, unsigned int options, xml_encoding encoding);
+    xml_node child(const char* name) const;
+};
+
+struct xml_node {
+    xml_node() {}
+    xml_node child(const char* name) const;
+    xml_node next_sibling(const char* name) const;
+    xml_attribute attribute(const char* name) const;
+    // Safe bool idiom - returns pointer-to-member for bool conversion
+    operator void (xml_node::*)() const;
+};
+
+struct xml_attribute {
+    xml_attribute() {}
+    const char* value() const;
+};
+
+// Out-of-line definitions matching exact linker signatures
+xml_document::xml_document() {}
+xml_document::~xml_document() {}
 
 xml_parse_result xml_document::load_file(const char* path, unsigned int options, xml_encoding encoding) {
     (void)path; (void)options; (void)encoding;
     return xml_parse_result();
-}
-
-xml_parse_result::operator bool() const {
-    return status == status_ok;
 }
 
 xml_node xml_document::child(const char* name) const {
@@ -2016,9 +2074,9 @@ const char* xml_attribute::value() const {
     return "";
 }
 
-// Safe bool idiom for xml_node (old-style bool conversion)
+// Safe bool idiom for xml_node - out-of-line definition
 xml_node::operator void (xml_node::*)() const {
-    return 0;
+    return nullptr;
 }
 
 } // namespace pugi
