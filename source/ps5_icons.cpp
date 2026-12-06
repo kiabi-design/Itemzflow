@@ -258,6 +258,40 @@ void PS5Icons_Render(const PS5IconParams& params) {
         case ICON_SEARCH:
             PS5IconsInternal::DrawSearch(params.rect, params.accentColor, params.isSelected, params.time);
             break;
+        // PS5 DualSense Button Glyphs
+        case ICON_CROSS:
+            PS5IconsInternal::DrawCross(params.rect, params.accentColor, params.isSelected, params.time);
+            break;
+        case ICON_CIRCLE:
+            PS5IconsInternal::DrawCircle(params.rect, params.accentColor, params.isSelected, params.time);
+            break;
+        case ICON_TRIANGLE:
+            PS5IconsInternal::DrawTriangle(params.rect, params.accentColor, params.isSelected, params.time);
+            break;
+        case ICON_SQUARE:
+            PS5IconsInternal::DrawSquare(params.rect, params.accentColor, params.isSelected, params.time);
+            break;
+        case ICON_OPTIONS:
+            PS5IconsInternal::DrawOptions(params.rect, params.accentColor, params.isSelected, params.time);
+            break;
+        case ICON_L1:
+            PS5IconsInternal::DrawL1(params.rect, params.accentColor, params.isSelected, params.time);
+            break;
+        case ICON_R1:
+            PS5IconsInternal::DrawR1(params.rect, params.accentColor, params.isSelected, params.time);
+            break;
+        case ICON_DPAD_UP:
+            PS5IconsInternal::DrawDpadUp(params.rect, params.accentColor, params.isSelected, params.time);
+            break;
+        case ICON_DPAD_DOWN:
+            PS5IconsInternal::DrawDpadDown(params.rect, params.accentColor, params.isSelected, params.time);
+            break;
+        case ICON_DPAD_LEFT:
+            PS5IconsInternal::DrawDpadLeft(params.rect, params.accentColor, params.isSelected, params.time);
+            break;
+        case ICON_DPAD_RIGHT:
+            PS5IconsInternal::DrawDpadRight(params.rect, params.accentColor, params.isSelected, params.time);
+            break;
         default:
             break;
     }
@@ -764,4 +798,155 @@ void PS5IconsInternal::DrawSearch(const vec4& rect, const vec3& accent, bool sel
         float pulse = sinf(time * 3.0f) * 0.5f + 0.5f;
         DrawCircleOutline(lensX, lensY, lensR * (1.0f + pulse * 0.1f), s*0.03f, {1,1,1,pulse*0.5f});
     }
+}
+
+// PS5 DualSense Button Glyphs
+// ============================================================================
+
+void PS5IconsInternal::DrawCross(const vec4& rect, const vec3& accent, bool selected, float time) {
+    (void)accent; (void)selected; (void)time;
+    float cx = rect.x + rect.z * 0.5f;
+    float cy = rect.y + rect.w * 0.5f;
+    float s = fminf(rect.z, rect.w) * 0.45f;
+    vec4 white = {1, 1, 1, 1};
+
+    // Cross shape (X)
+    float armL = s * 0.7f;
+    float armW = s * 0.12f;
+
+    // Top-left to bottom-right
+    DrawLine(cx - armL, cy - armL, cx + armL, cy + armL, armW, white);
+    // Top-right to bottom-left
+    DrawLine(cx + armL, cy - armL, cx - armL, cy + armL, armW, white);
+}
+
+void PS5IconsInternal::DrawCircle(const vec4& rect, const vec3& accent, bool selected, float time) {
+    (void)accent; (void)selected; (void)time;
+    float cx = rect.x + rect.z * 0.5f;
+    float cy = rect.y + rect.w * 0.5f;
+    float s = fminf(rect.z, rect.w) * 0.45f;
+    vec4 white = {1, 1, 1, 1};
+
+    DrawCircleOutline(cx, cy, s, s * 0.1f, white);
+}
+
+void PS5IconsInternal::DrawTriangle(const vec4& rect, const vec3& accent, bool selected, float time) {
+    (void)accent; (void)selected; (void)time;
+    float cx = rect.x + rect.z * 0.5f;
+    float cy = rect.y + rect.w * 0.5f;
+    float s = fminf(rect.z, rect.w) * 0.45f;
+    vec4 white = {1, 1, 1, 1};
+
+    // Upward pointing triangle
+    float h = s * 1.1f;
+    float w = s * 0.95f;
+    DrawTriangle(cx, cy - h, cx - w, cy + h * 0.5f, cx + w, cy + h * 0.5f, white);
+}
+
+void PS5IconsInternal::DrawSquare(const vec4& rect, const vec3& accent, bool selected, float time) {
+    (void)accent; (void)selected; (void)time;
+    float cx = rect.x + rect.z * 0.5f;
+    float cy = rect.y + rect.w * 0.5f;
+    float s = fminf(rect.z, rect.w) * 0.45f;
+    vec4 white = {1, 1, 1, 1};
+
+    DrawRoundedRect({cx - s, cy - s, s * 2, s * 2}, s * 0.15f, white);
+}
+
+void PS5IconsInternal::DrawOptions(const vec4& rect, const vec3& accent, bool selected, float time) {
+    (void)accent; (void)selected; (void)time;
+    float cx = rect.x + rect.z * 0.5f;
+    float cy = rect.y + rect.w * 0.5f;
+    float s = fminf(rect.z, rect.w) * 0.35f;
+    vec4 white = {1, 1, 1, 1};
+
+    // Three horizontal lines (hamburger menu style)
+    float lineW = s * 1.5f;
+    float lineH = s * 0.12f;
+    float gap = s * 0.35f;
+
+    DrawRoundedRect({cx - lineW * 0.5f, cy - gap, lineW, lineH}, lineH * 0.5f, white);
+    DrawRoundedRect({cx - lineW * 0.5f, cy, lineW, lineH}, lineH * 0.5f, white);
+    DrawRoundedRect({cx - lineW * 0.5f, cy + gap, lineW, lineH}, lineH * 0.5f, white);
+}
+
+void PS5IconsInternal::DrawL1(const vec4& rect, const vec3& accent, bool selected, float time) {
+    (void)accent; (void)selected; (void)time;
+    float cx = rect.x + rect.z * 0.5f;
+    float cy = rect.y + rect.w * 0.5f;
+    float s = fminf(rect.z, rect.w) * 0.4f;
+    vec4 white = {1, 1, 1, 1};
+
+    // L1 shoulder button shape
+    float w = s * 1.6f;
+    float h = s * 0.8f;
+    float r = h * 0.5f;
+    DrawRoundedRect({cx - w * 0.5f, cy - h * 0.5f, w, h}, r, white);
+    // "L1" text indicator (small)
+    DrawLine(cx - s*0.3f, cy - s*0.2f, cx - s*0.3f, cy + s*0.2f, s*0.08f, {0.2f, 0.2f, 0.2f, 1});
+    DrawLine(cx + s*0.1f, cy - s*0.2f, cx + s*0.1f, cy + s*0.2f, s*0.08f, {0.2f, 0.2f, 0.2f, 1});
+    DrawLine(cx + s*0.1f, cy, cx + s*0.35f, cy, s*0.08f, {0.2f, 0.2f, 0.2f, 1});
+}
+
+void PS5IconsInternal::DrawR1(const vec4& rect, const vec3& accent, bool selected, float time) {
+    (void)accent; (void)selected; (void)time;
+    float cx = rect.x + rect.z * 0.5f;
+    float cy = rect.y + rect.w * 0.5f;
+    float s = fminf(rect.z, rect.w) * 0.4f;
+    vec4 white = {1, 1, 1, 1};
+
+    // R1 shoulder button shape
+    float w = s * 1.6f;
+    float h = s * 0.8f;
+    float r = h * 0.5f;
+    DrawRoundedRect({cx - w * 0.5f, cy - h * 0.5f, w, h}, r, white);
+    // "R1" text indicator
+    DrawLine(cx - s*0.35f, cy, cx - s*0.1f, cy, s*0.08f, {0.2f, 0.2f, 0.2f, 1});
+    DrawLine(cx + s*0.1f, cy - s*0.2f, cx + s*0.1f, cy + s*0.2f, s*0.08f, {0.2f, 0.2f, 0.2f, 1});
+    DrawLine(cx + s*0.3f, cy - s*0.2f, cx + s*0.3f, cy + s*0.2f, s*0.08f, {0.2f, 0.2f, 0.2f, 1});
+    DrawLine(cx + s*0.1f, cy - s*0.2f, cx + s*0.3f, cy - s*0.2f, s*0.08f, {0.2f, 0.2f, 0.2f, 1});
+}
+
+void PS5IconsInternal::DrawDpadUp(const vec4& rect, const vec3& accent, bool selected, float time) {
+    (void)accent; (void)selected; (void)time;
+    float cx = rect.x + rect.z * 0.5f;
+    float cy = rect.y + rect.w * 0.5f;
+    float s = fminf(rect.z, rect.w) * 0.35f;
+    vec4 white = {1, 1, 1, 1};
+
+    // Up arrow
+    DrawTriangle(cx, cy - s, cx - s*0.7f, cy + s*0.4f, cx + s*0.7f, cy + s*0.4f, white);
+}
+
+void PS5IconsInternal::DrawDpadDown(const vec4& rect, const vec3& accent, bool selected, float time) {
+    (void)accent; (void)selected; (void)time;
+    float cx = rect.x + rect.z * 0.5f;
+    float cy = rect.y + rect.w * 0.5f;
+    float s = fminf(rect.z, rect.w) * 0.35f;
+    vec4 white = {1, 1, 1, 1};
+
+    // Down arrow
+    DrawTriangle(cx, cy + s, cx - s*0.7f, cy - s*0.4f, cx + s*0.7f, cy - s*0.4f, white);
+}
+
+void PS5IconsInternal::DrawDpadLeft(const vec4& rect, const vec3& accent, bool selected, float time) {
+    (void)accent; (void)selected; (void)time;
+    float cx = rect.x + rect.z * 0.5f;
+    float cy = rect.y + rect.w * 0.5f;
+    float s = fminf(rect.z, rect.w) * 0.35f;
+    vec4 white = {1, 1, 1, 1};
+
+    // Left arrow
+    DrawTriangle(cx - s, cy, cx + s*0.4f, cy - s*0.7f, cx + s*0.4f, cy + s*0.7f, white);
+}
+
+void PS5IconsInternal::DrawDpadRight(const vec4& rect, const vec3& accent, bool selected, float time) {
+    (void)accent; (void)selected; (void)time;
+    float cx = rect.x + rect.z * 0.5f;
+    float cy = rect.y + rect.w * 0.5f;
+    float s = fminf(rect.z, rect.w) * 0.35f;
+    vec4 white = {1, 1, 1, 1};
+
+    // Right arrow
+    DrawTriangle(cx + s, cy, cx - s*0.4f, cy - s*0.7f, cx - s*0.4f, cy + s*0.7f, white);
 }

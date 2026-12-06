@@ -21,6 +21,20 @@ enum PS5IconType {
     ICON_GAME_LIBRARY,      // Game Library - Grid of squares
     ICON_SETTINGS,          // Settings - Gear
     ICON_SEARCH,            // Search - Magnifying glass
+
+    // PS5 DualSense button glyphs
+    ICON_CROSS,             // Cross button (confirm)
+    ICON_CIRCLE,            // Circle button (cancel/back)
+    ICON_TRIANGLE,          // Triangle button (search)
+    ICON_SQUARE,            // Square button
+    ICON_OPTIONS,           // Options button (settings)
+    ICON_L1,                // L1 button
+    ICON_R1,                // R1 button
+    ICON_DPAD_UP,           // D-Pad Up
+    ICON_DPAD_DOWN,         // D-Pad Down
+    ICON_DPAD_LEFT,         // D-Pad Left
+    ICON_DPAD_RIGHT,        // D-Pad Right
+
     ICON_COUNT
 };
 

@@ -3,11 +3,13 @@
     Replaces the existing UI rendering with PS5-style design
 */
 
+// Must include GLES2_common.h FIRST to get freetype-gl types (texture_font_t, vertex_buffer_t, mat4, vec2/3/4, etc.)
+#include "GLES2_common.h"
+
 #include "ps5_ui.h"
 #include "ps5_icons.h"
 #include "GLES2_ps5_background.h"
 #include "GLES2_ps5_tiles.h"
-#include "GLES2_common.h"
 #include "utils.h"
 #include "log.h"
 #include "libScePad.h"
@@ -15,7 +17,7 @@
 #include <stdio.h>
 #include <math.h>
 
-// External freetype-gl state and functions (from demo-font.cpp / GLES2_fonts.cpp)
+// External freetype-gl state and functions (from GLES2_fonts.cpp / demo-font.cpp)
 extern GLuint shader;
 extern texture_atlas_t *atlas;
 extern texture_font_t *titl_font;
@@ -84,6 +86,17 @@ static const PS5AppData s_defaultApps[] = {
 
 static const int s_defaultAppCount = sizeof(s_defaultApps) / sizeof(s_defaultApps[0]);
 
+// Button prompt icons and labels
+static const PS5IconType s_buttonPrompts[] = {
+    ICON_CROSS,     // Play Game
+    ICON_TRIANGLE,  // Search
+    ICON_CIRCLE,    // Reload Apps
+    ICON_OPTIONS    // Settings
+};
+static const char* s_buttonPromptLabels[] = {
+    "Play Game", "Search", "Reload Apps", "Settings"
+};
+
 // ============================================================================
 // FREETYPE-GL TEXT RENDERING HELPERS
 // ============================================================================
@@ -103,8 +116,8 @@ static void PS5UI_RenderText(const char* text, float x, float y, texture_font_t*
     // Add text to buffer using freetype-gl's add_text
     add_text(textBuffer, font, text, &col, &pen);
 
-    // Set up orthographic projection for screen coordinates
-    mat4_set_orthographic(&projection, 0, width, 0, height, -1, 1);
+    // Set up orthographic projection for screen coordinates (origin top-left)
+    mat4_set_orthographic(&projection, 0, width, height, 0, -1, 1);
     mat4_set_identity(&model);
     mat4_set_identity(&view);
 
@@ -115,7 +128,7 @@ static void PS5UI_RenderText(const char* text, float x, float y, texture_font_t*
     vertex_buffer_delete(textBuffer);
 }
 
-// Helper to measure text width
+// Helper to measure text width using freetype-gl glyph metrics
 static float PS5UI_MeasureTextWidth(const char* text, texture_font_t* font) {
     if (!text || !*text || !font) return 0.0f;
     float width = 0.0f;
@@ -133,10 +146,14 @@ static float PS5UI_MeasureTextWidth(const char* text, texture_font_t* font) {
     return width;
 }
 
-// Helper to get text height (approximate)
+// Helper to get approximate text height (use fixed values per font size since texture_font_t is opaque)
 static float PS5UI_GetTextHeight(texture_font_t* font) {
     if (!font) return 18.0f;
-    return (float)font->height;
+    // Since texture_font_t is opaque, use known font sizes:
+    // titl_font = 32pt, sub_font = 25pt, main_font = 18pt
+    if (font == titl_font) return 32.0f;
+    if (font == sub_font) return 25.0f;
+    return 18.0f; // main_font or default
 }
 
 // ============================================================================
@@ -156,13 +173,13 @@ static void PS5UI_RenderHeader(int width, int height) {
     // Games tab
     vec4 gamesColor = (g_ps5UI.currentView == PS5UIState::VIEW_GAMES) ?
         (vec4){1.0f, 1.0f, 1.0f, 1.0f} : (vec4){1.0f, 1.0f, 1.0f, 0.5f};
-    PS5UI_RenderText("Games", tabX, (float)screenH - tabY, titl_font, gamesColor, screenW, screenH);
+    PS5UI_RenderText("Games", tabX, tabY, titl_font, gamesColor, screenW, screenH);
 
     // Media tab
     float mediaX = tabX + PS5UI_MeasureTextWidth("Games", titl_font) + tabGap;
     vec4 mediaColor = (g_ps5UI.currentView == PS5UIState::VIEW_MEDIA) ?
         (vec4){1.0f, 1.0f, 1.0f, 1.0f} : (vec4){1.0f, 1.0f, 1.0f, 0.5f};
-    PS5UI_RenderText("Media", mediaX, (float)screenH - tabY, titl_font, mediaColor, screenW, screenH);
+    PS5UI_RenderText("Media", mediaX, tabY, titl_font, mediaColor, screenW, screenH);
 
     // --- Right side: Search, Settings, Avatar, Clock, Version ---
     float rightX = screenW - 40.0f;
@@ -170,10 +187,10 @@ static void PS5UI_RenderHeader(int width, int height) {
     // Version text (bottom-right)
     vec4 versionColor = {1.0f, 1.0f, 1.0f, 0.75f};
     PS5UI_RenderText("Itemzflow V1.8-V", rightX - PS5UI_MeasureTextWidth("Itemzflow V1.8-V", sub_font),
-                     (float)screenH - 60.0f, sub_font, versionColor, screenW, screenH);
+                     60.0f, sub_font, versionColor, screenW, screenH);
     vec4 modeColor = {1.0f, 1.0f, 1.0f, 0.55f};
     PS5UI_RenderText("PS4 Home Menu", rightX - PS5UI_MeasureTextWidth("PS4 Home Menu", main_font),
-                     (float)screenH - 80.0f, main_font, modeColor, screenW, screenH);
+                     80.0f, main_font, modeColor, screenW, screenH);
 
     // Clock
     time_t now = time(NULL);
@@ -182,7 +199,7 @@ static void PS5UI_RenderHeader(int width, int height) {
     snprintf(clockBuf, sizeof(clockBuf), "%02d:%02d", tm_info->tm_hour, tm_info->tm_min);
     vec4 clockColor = {1.0f, 1.0f, 1.0f, 0.95f};
     float clockW = PS5UI_MeasureTextWidth(clockBuf, titl_font);
-    PS5UI_RenderText(clockBuf, rightX - clockW, (float)screenH - 110.0f, titl_font, clockColor, screenW, screenH);
+    PS5UI_RenderText(clockBuf, rightX - clockW, 110.0f, titl_font, clockColor, screenW, screenH);
 }
 
 // Render hero section: Title, TitleID, Play button, Options button, Description
@@ -193,7 +210,7 @@ static void PS5UI_RenderHero(int width, int height) {
     const PS5AppData& app = s_defaultApps[g_ps5UI.selectedAppIndex];
 
     // Hero area starts below app strip
-    float heroY = (float)screenH - 220.0f;  // Adjusted for 1080p
+    float heroY = 220.0f;  // From top for 1080p
     float heroX = 60.0f;
     float maxWidth = 600.0f;
 
@@ -204,10 +221,10 @@ static void PS5UI_RenderHero(int width, int height) {
     // --- Title ID (small, uppercase) ---
     float titleH = PS5UI_GetTextHeight(titl_font);
     vec4 tidColor = {1.0f, 1.0f, 1.0f, 0.75f};
-    PS5UI_RenderText(g_ps5UI.hero.titleId, heroX, heroY - titleH - 8.0f, sub_font, tidColor, screenW, screenH);
+    PS5UI_RenderText(g_ps5UI.hero.titleId, heroX, heroY + titleH + 8.0f, sub_font, tidColor, screenW, screenH);
 
     // --- Buttons: Play Game + Options ---
-    float buttonY = heroY - titleH - 60.0f;
+    float buttonY = heroY + titleH + 60.0f;
     float buttonX = heroX;
 
     // Play button (pill)
@@ -216,9 +233,9 @@ static void PS5UI_RenderHero(int width, int height) {
     float playBtnH = 48.0f;
 
     vec4 playAccent = { app.accentColor.r, app.accentColor.g, app.accentColor.b };
-    vec4 pillRect = { buttonX, (float)screenH - buttonY - playBtnH, playBtnW, playBtnH };
+    vec4 pillRect = { buttonX, buttonY, playBtnW, playBtnH };
 
-    // Render pill button background via shader
+    // Render pill button background via shader (text rendered separately)
     GLES2_PS5PillButton_Render(pillRect, playAccent, false, false, false, playText);
 
     // Render button text centered
@@ -227,16 +244,26 @@ static void PS5UI_RenderHero(int width, int height) {
     float textX = buttonX + (playBtnW - textW) * 0.5f;
     float textY = buttonY + (playBtnH - textH) * 0.5f;
     vec4 btnTextColor = {1.0f, 1.0f, 1.0f, 1.0f};
-    PS5UI_RenderText(playText, textX, (float)screenH - textY, sub_font, btnTextColor, screenW, screenH);
+    PS5UI_RenderText(playText, textX, textY, sub_font, btnTextColor, screenW, screenH);
 
-    // Options button (small pill with X icon)
+    // Options button (small pill with options icon)
     float optBtnSize = 48.0f;
     float optBtnX = buttonX + playBtnW + 12.0f;
-    vec4 optRect = { optBtnX, (float)screenH - buttonY - optBtnSize, optBtnSize, optBtnSize };
+    vec4 optRect = { optBtnX, buttonY, optBtnSize, optBtnSize };
     GLES2_PS5PillButton_Render(optRect, playAccent, false, false, false, "");
 
+    // Render options icon on options button
+    PS5IconParams optIconParams = {
+        ICON_OPTIONS,
+        { optBtnX + optBtnSize * 0.2f, buttonY + optBtnSize * 0.2f, optBtnSize * 0.6f, optBtnSize * 0.6f },
+        {1.0f, 1.0f, 1.0f},
+        false,
+        0.0f
+    };
+    PS5Icons_Render(optIconParams);
+
     // --- Description ---
-    float descY = buttonY - 60.0f;
+    float descY = buttonY + 60.0f;
     vec4 descColor = {1.0f, 1.0f, 1.0f, 0.70f};
 
     // Word-wrap description (simple implementation)
@@ -258,13 +285,13 @@ static void PS5UI_RenderHero(int width, int height) {
         if (lineW > maxLineW && currentLine[0] != word[0]) {
             // Render current line
             PS5UI_RenderText(currentLine, heroX, lineY, main_font, descColor, screenW, screenH);
-            lineY -= PS5UI_GetTextHeight(main_font) + 4.0f;
+            lineY += PS5UI_GetTextHeight(main_font) + 4.0f;
             strcpy(currentLine, "");
             strncat(currentLine, word, wordLen);
         } else if (lineW > maxLineW) {
             // Single word too long, render anyway
             PS5UI_RenderText(currentLine, heroX, lineY, main_font, descColor, screenW, screenH);
-            lineY -= PS5UI_GetTextHeight(main_font) + 4.0f;
+            lineY += PS5UI_GetTextHeight(main_font) + 4.0f;
             strcpy(currentLine, "");
         }
 
@@ -281,48 +308,36 @@ static void PS5UI_RenderHero(int width, int height) {
 static void PS5UI_RenderBottomBar(int width, int height) {
     int screenW = width;
     int screenH = height;
-    float bottomY = 40.0f;
+    float bottomY = screenH - 40.0f;
     float leftX = 40.0f;
 
     // --- Storage Info (Left) ---
     vec4 storageLabelColor = {1.0f, 1.0f, 1.0f, 0.9f};
-    PS5UI_RenderText("Storage", leftX, bottomY + 70.0f, sub_font, storageLabelColor, screenW, screenH);
+    PS5UI_RenderText("Storage", leftX, bottomY - 70.0f, sub_font, storageLabelColor, screenW, screenH);
 
     vec4 storageValColor = {1.0f, 1.0f, 1.0f, 0.6f};
-    PS5UI_RenderText(g_ps5UI.storage.usbPath, leftX, bottomY + 45.0f, main_font, storageValColor, screenW, screenH);
+    PS5UI_RenderText(g_ps5UI.storage.usbPath, leftX, bottomY - 45.0f, main_font, storageValColor, screenW, screenH);
     char usbInfo[128];
     snprintf(usbInfo, sizeof(usbInfo), "%s, %s", g_ps5UI.storage.usbUsage, g_ps5UI.storage.usbFree);
-    PS5UI_RenderText(usbInfo, leftX, bottomY + 25.0f, main_font, storageValColor, screenW, screenH);
+    PS5UI_RenderText(usbInfo, leftX, bottomY - 25.0f, main_font, storageValColor, screenW, screenH);
 
-    PS5UI_RenderText(g_ps5UI.storage.userPath, leftX, bottomY + 5.0f, main_font, storageValColor, screenW, screenH);
+    PS5UI_RenderText(g_ps5UI.storage.userPath, leftX, bottomY - 5.0f, main_font, storageValColor, screenW, screenH);
     char userInfo[128];
     snprintf(userInfo, sizeof(userInfo), "%s, %s", g_ps5UI.storage.userUsage, g_ps5UI.storage.userFree);
-    PS5UI_RenderText(userInfo, leftX, bottomY - 15.0f, main_font, storageValColor, screenW, screenH);
+    PS5UI_RenderText(userInfo, leftX, bottomY + 15.0f, main_font, storageValColor, screenW, screenH);
 
     // --- DualSense Button Prompts (Right) ---
     if (!g_ps5UI.showButtonPrompts) return;
 
     float rightX = screenW - 40.0f;
-    float promptY = bottomY + 20.0f;
+    float promptY = bottomY - 20.0f;
     float promptGap = 120.0f;
-
-    struct PromptInfo {
-        const char* label;
-        PS5IconType icon;
-    };
-
-    PromptInfo prompts[] = {
-        { "Play Game", ICON_CROSS },
-        { "Search", ICON_TRIANGLE },
-        { "Reload Apps", ICON_CIRCLE },
-        { "Settings", ICON_OPTIONS }
-    };
     int promptCount = 4;
 
-    // Render from right to left
+    // Calculate total width
     float totalW = 0;
     for (int i = 0; i < promptCount; i++) {
-        float labelW = PS5UI_MeasureTextWidth(prompts[i].label, main_font);
+        float labelW = PS5UI_MeasureTextWidth(s_buttonPromptLabels[i], main_font);
         totalW += 40.0f + 8.0f + labelW + promptGap;
     }
     totalW -= promptGap;
@@ -331,16 +346,26 @@ static void PS5UI_RenderBottomBar(int width, int height) {
     float currX = startX;
 
     for (int i = 0; i < promptCount; i++) {
-        // Render button glyph circle via prompt shader
-        vec4 glyphRect = { currX, (float)screenH - promptY - 32.0f, 32.0f, 32.0f };
+        // Render button glyph background via prompt shader
+        vec4 glyphRect = { currX, promptY - 32.0f, 32.0f, 32.0f };
         vec3 glyphColor = { 0.04f, 0.09f, 0.22f };  // Dark blue for glyph
         GLES2_PS5ButtonPrompt_Render(glyphRect, glyphColor, 0, false);
 
+        // Render icon on top using PS5Icons system
+        PS5IconParams iconParams = {
+            s_buttonPrompts[i],
+            { currX + 4.0f, promptY - 28.0f, 24.0f, 24.0f },
+            {1.0f, 1.0f, 1.0f},
+            false,
+            0.0f
+        };
+        PS5Icons_Render(iconParams);
+
         // Render label
-        float labelW = PS5UI_MeasureTextWidth(prompts[i].label, main_font);
+        float labelW = PS5UI_MeasureTextWidth(s_buttonPromptLabels[i], main_font);
         float labelX = currX + 16.0f - labelW * 0.5f;
         vec4 labelColor = {1.0f, 1.0f, 1.0f, 0.9f};
-        PS5UI_RenderText(prompts[i].label, labelX, promptY, main_font, labelColor, screenW, screenH);
+        PS5UI_RenderText(s_buttonPromptLabels[i], labelX, promptY, main_font, labelColor, screenW, screenH);
 
         currX += 40.0f + 8.0f + labelW + promptGap;
     }
@@ -368,8 +393,8 @@ static void PS5UI_RenderToast(int width, int height) {
     vec4 titleColor = {1.0f, 1.0f, 1.0f, 1.0f};
     vec4 subColor = {1.0f, 1.0f, 1.0f, 0.7f};
 
-    PS5UI_RenderText(g_ps5UI.toast.title, textX, (float)screenH - textY, sub_font, titleColor, screenW, screenH);
-    PS5UI_RenderText(g_ps5UI.toast.subtitle, textX, (float)screenH - textY - 22.0f, main_font, subColor, screenW, screenH);
+    PS5UI_RenderText(g_ps5UI.toast.title, textX, textY, sub_font, titleColor, screenW, screenH);
+    PS5UI_RenderText(g_ps5UI.toast.subtitle, textX, textY + 22.0f, main_font, subColor, screenW, screenH);
 }
 
 // Render modal backdrop
@@ -424,13 +449,13 @@ static void PS5UI_RenderSearchModal(int width, int height) {
 
     // Title
     vec4 titleColor = {1.0f, 1.0f, 1.0f, 1.0f};
-    PS5UI_RenderText("Search Installed Apps", modalX + 24.0f, (float)screenH - modalY - 40.0f, titl_font, titleColor, screenW, screenH);
+    PS5UI_RenderText("Search Installed Apps", modalX + 24.0f, modalY + 40.0f, titl_font, titleColor, screenW, screenH);
 
-    // Search input box (render as rect + text)
+    // Search input box
     float inputY = modalY + modalH - 100.0f;
     vec4 inputTextColor = {1.0f, 1.0f, 1.0f, 1.0f};
     PS5UI_RenderText(g_ps5UI.modal.searchQuery[0] ? g_ps5UI.modal.searchQuery : "Type app name or Title ID...",
-                     modalX + 32.0f, (float)screenH - inputY, main_font,
+                     modalX + 32.0f, inputY, main_font,
                      g_ps5UI.modal.searchQuery[0] ? inputTextColor : (vec4){1.0f,1.0f,1.0f,0.45f},
                      screenW, screenH);
 
@@ -443,13 +468,13 @@ static void PS5UI_RenderSearchModal(int width, int height) {
 
         char resultLine[128];
         snprintf(resultLine, sizeof(resultLine), "%s  [%s]", app.name, app.id);
-        PS5UI_RenderText(resultLine, modalX + 32.0f, (float)screenH - resultY, main_font, resultColor, screenW, screenH);
-        resultY -= 36.0f;
+        PS5UI_RenderText(resultLine, modalX + 32.0f, resultY, main_font, resultColor, screenW, screenH);
+        resultY += 36.0f;
     }
 
     // Close hint
     vec4 hintColor = {1.0f, 1.0f, 1.0f, 0.6f};
-    PS5UI_RenderText("ESC / Circle to close  |  Cross to select", modalX + 24.0f, (float)screenH - modalY - modalH + 30.0f, main_font, hintColor, screenW, screenH);
+    PS5UI_RenderText("ESC / Circle to close  |  Cross to select", modalX + 24.0f, modalY + modalH - 30.0f, main_font, hintColor, screenW, screenH);
 }
 
 // Render Settings modal
@@ -468,7 +493,7 @@ static void PS5UI_RenderSettingsModal(int width, int height) {
 
     // Title
     vec4 titleColor = {1.0f, 1.0f, 1.0f, 1.0f};
-    PS5UI_RenderText("Itemzflow PS5 Settings", modalX + 24.0f, (float)screenH - modalY - 40.0f, titl_font, titleColor, screenW, screenH);
+    PS5UI_RenderText("Itemzflow PS5 Settings", modalX + 24.0f, modalY + 40.0f, titl_font, titleColor, screenW, screenH);
 
     // Settings items
     struct SettingItem {
@@ -486,20 +511,20 @@ static void PS5UI_RenderSettingsModal(int width, int height) {
     float itemY = modalY + modalH - 100.0f;
     for (int i = 0; i < settingsCount; i++) {
         vec4 labelColor = {1.0f, 1.0f, 1.0f, 0.9f};
-        PS5UI_RenderText(settings[i].label, modalX + 40.0f, (float)screenH - itemY, main_font, labelColor, screenW, screenH);
+        PS5UI_RenderText(settings[i].label, modalX + 40.0f, itemY, main_font, labelColor, screenW, screenH);
 
         // Checkbox indicator
         const char* checkMark = settings[i].enabled ? "[X]" : "[ ]";
         vec4 checkColor = settings[i].enabled ? (vec4){0.22f, 0.73f, 0.97f, 1.0f} : (vec4){1.0f, 1.0f, 1.0f, 0.5f};
         float checkX = modalX + modalW - 80.0f;
-        PS5UI_RenderText(checkMark, checkX, (float)screenH - itemY, main_font, checkColor, screenW, screenH);
+        PS5UI_RenderText(checkMark, checkX, itemY, main_font, checkColor, screenW, screenH);
 
-        itemY -= 50.0f;
+        itemY += 50.0f;
     }
 
     // Close hint
     vec4 hintColor = {1.0f, 1.0f, 1.0f, 0.6f};
-    PS5UI_RenderText("Circle / Options to close  |  Cross to toggle", modalX + 24.0f, (float)screenH - modalY - modalH + 30.0f, main_font, hintColor, screenW, screenH);
+    PS5UI_RenderText("Circle / Options to close  |  Cross to toggle", modalX + 24.0f, modalY + modalH - 30.0f, main_font, hintColor, screenW, screenH);
 }
 
 // ============================================================================
