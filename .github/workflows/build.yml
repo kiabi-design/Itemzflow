@@ -78,56 +78,31 @@ jobs:
             "https://raw.githubusercontent.com/zeux/pugixml/v1.14/src/pugiconfig.hpp"
           echo "pugixml headers downloaded to external/pugixml/"
 
-      # Patch make_fself.py in toolchain for Python 3 compatibility
-      # The toolchain already includes make_fself.py in its scripts directory
-      - name: Patch make_fself.py for Python 3
+      # Build fixed create-fself from source (OpenOrbis toolchain v0.5.4 has bug in GenerateDynlibData)
+      # The bug: create-fself unconditionally calls GenerateDynlibData for eboot (executables),
+      # but GenerateDynlibData is only meant for libraries (SPRX). This causes a panic.
+      # Fix: Only call GenerateDynlibData when isLib=true.
+      - name: Build fixed create-fself from source
         run: |
-          MAKE_FSELF="${ORBISDEV}/scripts/make_fself.py"
-          if [ ! -f "$MAKE_FSELF" ]; then
-            # Fallback: check bin/linux directory
-            MAKE_FSELF=$(find "${ORBISDEV}" -name "make_fself.py" -type f 2>/dev/null | head -1)
-          fi
-          echo "Patching $MAKE_FSELF for Python 3..."
-          # Fix: val.decode('hex') -> bytes.fromhex(val) (Python 3 compatibility)
-          sed -i "s/val\.decode('hex')/bytes.fromhex(val)/g" "$MAKE_FSELF"
-          # Fix: invalid escape sequence \s -> \\s (raw string)
-          sed -i "s/re\.sub('\\\\s+', '', val)/re.sub(r'\\\\s+', '', val)/g" "$MAKE_FSELF"
-          # Fix: any other .decode('hex') occurrences
-          sed -i "s/\.decode('hex')/.fromhex()/g" "$MAKE_FSELF"
-          # Fix: MAGIC constants must be bytes literals in Python 3 (b'...' not '...')
-          # ElfEHdr.MAGIC = '\x7FELF' -> b'\x7FELF'
-          sed -i "s/MAGIC = '\\\\x7FELF'/MAGIC = b'\\\\x7FELF'/g" "$MAKE_FSELF"
-          # SignedElfFile.MAGIC = '\x4F\x15\x3D\x1D' -> b'\x4F\x15\x3D\x1D'
-          sed -i "s/MAGIC = '\\\\x4F\\\\x15\\\\x3D\\\\x1D'/MAGIC = b'\\\\x4F\\\\x15\\\\x3D\\\\x1D'/g" "$MAKE_FSELF"
-          # Fix: xrange -> range (Python 3 compatibility)
-          sed -i "s/xrange/range/g" "$MAKE_FSELF"
-          # Fix: raw_input -> input (Python 3 compatibility)
-          sed -i "s/raw_input/input/g" "$MAKE_FSELF"
-          # Fix: struct.pack 's' format requires bytes in Python 3
-          # content_id and random_pad need to be encoded as bytes
-          # Fix content_id in SignedElfNpdrmControlBlock.save
-          sed -i "s/f.write(struct.pack(SignedElfNpdrmControlBlock.FMT, self.type, self.content_id, self.random_pad))/f.write(struct.pack(SignedElfNpdrmControlBlock.FMT, self.type, self.content_id.encode() if isinstance(self.content_id, str) else self.content_id, self.random_pad.encode() if isinstance(self.random_pad, str) else self.random_pad))/g" "$MAKE_FSELF"
-          # Fix any other struct.pack with string arguments that need bytes
-          # Fix self.content_id and self.random_pad assignments to ensure they're bytes
-          sed -i "s/self.content_id = content_id/self.content_id = content_id.encode() if isinstance(content_id, str) else content_id/g" "$MAKE_FSELF"
-          sed -i "s/self.random_pad = random_pad/self.random_pad = random_pad.encode() if isinstance(random_pad, str) else random_pad/g" "$MAKE_FSELF"
-          # Fix: self.signature must be bytes for f.write in Python 3 (line 687)
-          sed -i "s/f.write(self.signature)/f.write(self.signature.encode() if isinstance(self.signature, str) else self.signature)/g" "$MAKE_FSELF"
-          # Fix: any other f.write with string that needs bytes
-          # Fix self.signature assignment to ensure it's bytes
-          sed -i "s/self.signature = signature/self.signature = signature.encode() if isinstance(signature, str) else signature/g" "$MAKE_FSELF"
-          # Fix: entry.data must be bytes for f.write in Python 3 (line 692)
-          sed -i "s/f.write(entry.data)/f.write(entry.data.encode() if isinstance(entry.data, str) else entry.data)/g" "$MAKE_FSELF"
-          # Fix: any other f.write with string that needs bytes in save method
-          # Fix segment data writing - find all f.write calls in save method
-          sed -i "s/f.write(self.segments\\[i\\]\\.data)/f.write(self.segments[i].data.encode() if isinstance(self.segments[i].data, str) else self.segments[i].data)/g" "$MAKE_FSELF"
-          # Verify patches applied
-          echo "Checking patched file..."
-          grep -n "MAGIC = b" "$MAKE_FSELF"
-          grep -n "fromhex" "$MAKE_FSELF" | head -5
-          grep -n "re.sub" "$MAKE_FSELF" | head -5
-          grep -n "range" "$MAKE_FSELF" | head -5
-          python3 "$MAKE_FSELF" --help 2>&1 | head -20
+          cd "${{ github.workspace }}"
+          git clone https://github.com/OpenOrbis/create-fself.git create-fself-src
+          cd create-fself-src
+          # Apply fix: only call GenerateDynlibData for libraries, not executables
+          sed -i '/err = orbisElf.GenerateDynlibData(sdkPath, \*libPath)/,/check(err)/ {
+            s/err = orbisElf.GenerateDynlibData(sdkPath, \*libPath)/if isLib {\n\t\terr = orbisElf.GenerateDynlibData(sdkPath, *libPath)\n\t}/
+            s/check(err)/\tcheck(err)/
+          }' cmd/create-fself/main.go
+          # Verify the fix
+          echo "=== Checking fix applied ==="
+          grep -A5 -B5 "GenerateDynlibData" cmd/create-fself/main.go
+          # Build create-fself
+          cd cmd/create-fself
+          go build -modfile=go-linux.mod -o create-fself
+          # Install to toolchain bin
+          cp create-fself "${ORBISDEV}/bin/linux/create-fself"
+          chmod +x "${ORBISDEV}/bin/linux/create-fself"
+          echo "Fixed create-fself built and installed"
+          "${ORBISDEV}/bin/linux/create-fself" --help 2>&1 | head -20
 
       # Patch toolchain math.h to fix signbit/fpclassify/isfinite/isinf/isnan conflicts
       # The toolchain's math.h declares these as static inline functions for float/double/long double
@@ -255,12 +230,25 @@ jobs:
           echo "=== ELF program headers ==="
           readelf -l bin/homebrew.elf 2>&1 || true
 
-      # Create SELF (ItemzCore.self)
+      # Create SELF (ItemzCore.self) using fixed create-fself
+      # Use -in <input> -eboot <output> for executable (not library)
+      # This creates a proper SELF that runs on PS4 without HEN (requires exploit like 9.00)
       - name: Create SELF
         run: |
           export OO_PS4_TOOLCHAIN="${ORBISDEV}"
           set -o pipefail
-          make eboot 2>&1 | tee eboot.log
+          echo "Creating ItemzCore5.self with fixed create-fself..."
+          mkdir -p bin
+          "${ORBISDEV}/bin/linux/create-fself" -in bin/homebrew.elf -eboot bin/ItemzCore5.self 2>&1 | tee eboot.log
+          # Verify SELF was created
+          if [ -f bin/ItemzCore5.self ] && [ -s bin/ItemzCore5.self ]; then
+            echo "ItemzCore5.self created successfully:"
+            ls -la bin/ItemzCore5.self
+            file bin/ItemzCore5.self
+          else
+            echo "ERROR: Failed to create ItemzCore5.self"
+            exit 1
+          fi
 
       # Verify build outputs
       - name: Verify build outputs

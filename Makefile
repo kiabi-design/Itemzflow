@@ -168,25 +168,22 @@ install:
 	@cp $(OutPath)/homebrew.self /hostapp/homebrew.self
 	@echo "Installed!"
 
-# Create SELF - use make_fself.py (working, creates fSELF for HEN)
-# create-fself in OpenOrbis v0.5.4 panics with GenerateDynlibData error
+# Create SELF - use fixed create-fself (creates proper SELF for PS4)
+# Fixed create-fself skips GenerateDynlibData for executables (eboot), only for libraries (SPRX)
 eboot:
-	@echo "Creating ItemzCore5.self..."
+	@echo "Creating ItemzCore5.self with fixed create-fself..."
 	@mkdir -p bin
-	@MAKE_FSELF=$$(find $(ORBISDEV) -name "make_fself.py" -type f 2>/dev/null | head -1); \
-	if [ -z "$$MAKE_FSELF" ]; then \
-		MAKE_FSELF=$$(find .tools/scripts -name "make_fself.py" -type f 2>/dev/null | head -1); \
-	fi; \
-	if [ -z "$$MAKE_FSELF" ]; then \
-		echo "ERROR: make_fself.py not found"; \
+	@if [ -z "$(OO_PS4_TOOLCHAIN)" ]; then \
+		echo "ERROR: OO_PS4_TOOLCHAIN not set"; \
+		exit 1; \
+	fi
+	@CREATE_FSELF=$$(find $(ORBISDEV) -name "create-fself" -type f 2>/dev/null | grep -v ".exe" | head -1); \
+	if [ -z "$$CREATE_FSELF" ]; then \
+		echo "ERROR: create-fself not found in toolchain"; \
 		exit 1; \
 	fi; \
-	echo "Using make_fself.py..."; \
-	if [ -n "$(AUTH_INFO)" ]; then \
-		python3 $$MAKE_FSELF --auth-info $(AUTH_INFO) bin/homebrew.elf bin/ItemzCore5.self; \
-	else \
-		python3 $$MAKE_FSELF bin/homebrew.elf bin/ItemzCore5.self; \
-	fi
+	echo "Using $$CREATE_FSELF..."; \
+	$$CREATE_FSELF -in bin/homebrew.elf -eboot bin/ItemzCore5.self
 	# Verify SELF was created
 	@if [ -f bin/ItemzCore5.self ] && [ -s bin/ItemzCore5.self ]; then \
 		echo "ItemzCore5.self created successfully:"; \
