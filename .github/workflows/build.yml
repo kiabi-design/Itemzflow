@@ -209,14 +209,18 @@ jobs:
           fi
 
       # Create PKG
-      - name: Find pkgTool (PkgTool.Core)
+      - name: Find pkgTool (PkgTool.Core) - Linux version
         run: |
-          echo "=== Searching for pkgTool/PkgTool.Core ==="
-          # Try exact name first
-          PKGTOOL_PATH=$(find "${ORBISDEV}" -name "pkgTool" -type f 2>/dev/null | head -1)
-          # If not found, try PkgTool.Core (the actual name in OpenOrbis toolchain v0.5.4)
+          echo "=== Searching for pkgTool/PkgTool.Core (Linux) ==="
+          # Prefer Linux version (bin/linux/) over macOS/Windows
+          PKGTOOL_PATH=$(find "${ORBISDEV}/bin/linux" -name "PkgTool.Core" -type f 2>/dev/null | head -1)
+          # Fallback: search everywhere but exclude macOS/Windows
           if [ -z "$PKGTOOL_PATH" ]; then
-            PKGTOOL_PATH=$(find "${ORBISDEV}" -name "PkgTool.Core" -type f 2>/dev/null | head -1)
+            PKGTOOL_PATH=$(find "${ORBISDEV}" -name "PkgTool.Core" -type f 2>/dev/null | grep -v "/macos/" | grep -v "/windows/" | head -1)
+          fi
+          # Fallback: try pkgTool name
+          if [ -z "$PKGTOOL_PATH" ]; then
+            PKGTOOL_PATH=$(find "${ORBISDEV}" -name "pkgTool" -type f 2>/dev/null | head -1)
           fi
           if [ -n "$PKGTOOL_PATH" ]; then
             echo "Found pkgTool at: $PKGTOOL_PATH"
@@ -231,13 +235,14 @@ jobs:
         run: |
           PKGTOOL="${PKGTOOL_PATH}"
           echo "Using pkgTool: $PKGTOOL"
-          # PkgTool.Core is a .NET Core self-contained executable
+          # PkgTool.Core is a .NET Core self-contained executable (Linux version)
           "$PKGTOOL" pkg_build ../App-Media-Assets/itemzflow.gp4 . 2>&1 | tee pkg_build.log
           if [ -f App-Media-Assets/itemzflow.pkg ]; then
             echo "PKG created successfully"
             ls -la App-Media-Assets/itemzflow.pkg
           else
-            echo "WARNING: PKG not found"
+            echo "ERROR: PKG not found"
+            exit 1
           fi
 
       # Upload artifacts
