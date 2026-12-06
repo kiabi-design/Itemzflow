@@ -103,6 +103,14 @@ jobs:
           sed -i "s/xrange/range/g" "$MAKE_FSELF"
           # Fix: raw_input -> input (Python 3 compatibility)
           sed -i "s/raw_input/input/g" "$MAKE_FSELF"
+          # Fix: struct.pack 's' format requires bytes in Python 3
+          # content_id and random_pad need to be encoded as bytes
+          # Fix content_id in SignedElfNpdrmControlBlock.save
+          sed -i "s/f.write(struct.pack(SignedElfNpdrmControlBlock.FMT, self.type, self.content_id, self.random_pad))/f.write(struct.pack(SignedElfNpdrmControlBlock.FMT, self.type, self.content_id.encode() if isinstance(self.content_id, str) else self.content_id, self.random_pad.encode() if isinstance(self.random_pad, str) else self.random_pad))/g" "$MAKE_FSELF"
+          # Fix any other struct.pack with string arguments that need bytes
+          # Fix self.content_id and self.random_pad assignments to ensure they're bytes
+          sed -i "s/self.content_id = content_id/self.content_id = content_id.encode() if isinstance(content_id, str) else content_id/g" "$MAKE_FSELF"
+          sed -i "s/self.random_pad = random_pad/self.random_pad = random_pad.encode() if isinstance(random_pad, str) else random_pad/g" "$MAKE_FSELF"
           # Verify patches applied
           echo "Checking patched file..."
           grep -n "MAGIC = b" "$MAKE_FSELF"
