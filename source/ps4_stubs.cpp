@@ -2023,6 +2023,15 @@ struct xml_parse_result {
 };
 
 // Internal structs (defined FIRST so classes can use them)
+// xml_attribute_struct must be defined before xml_node_struct since xml_node_struct uses xml_attribute_struct*
+struct xml_attribute_struct {
+    xml_attribute_struct* prev_attribute_c;
+    xml_attribute_struct* next_attribute;
+    const char* name;
+    const char* value;
+    // ... other members
+};
+
 struct xml_node_struct {
     xml_node_struct* parent;
     xml_node_struct* first_child;
@@ -2030,14 +2039,6 @@ struct xml_node_struct {
     xml_node_struct* prev_sibling_c;
     xml_node_struct* next_sibling;
     xml_attribute_struct* first_attribute;
-    const char* name;
-    const char* value;
-    // ... other members
-};
-
-struct xml_attribute_struct {
-    xml_attribute_struct* prev_attribute_c;
-    xml_attribute_struct* next_attribute;
     const char* name;
     const char* value;
     // ... other members
