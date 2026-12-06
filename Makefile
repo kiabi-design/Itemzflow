@@ -71,7 +71,7 @@ BuildPath ?= build
 # Add dynamic linker path for PS4 (/libexec/ld-elf.so.1)
 # --export-dynamic: export all symbols to .dynsym
 # --no-as-needed: force DT_NEEDED entries for all specified libraries
-LinkerFlags += -nodefaultlibs -nostartfiles -fPIC -Wl,--dynamic-linker=/libexec/ld-elf.so.1 -Wl,-e,_start -Wl,--export-dynamic -Wl,--no-as-needed -lc -lc++ -lc++abi -lm -lpthread
+LinkerFlags += -nodefaultlibs -nostartfiles -Wl,--dynamic-linker=/libexec/ld-elf.so.1 -Wl,-e,_start -Wl,--export-dynamic -Wl,--no-as-needed -lc -lc++ -lc++abi -lm -lpthread
 
 # Compiler flags
 CompilerFlagsCpp += $(TargetFlags)
