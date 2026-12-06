@@ -162,9 +162,10 @@ install:
 	@cp $(OutPath)/homebrew.self /hostapp/homebrew.self
 	@echo "Installed!"
 
-# Create OELF - create-fself uses -library flag for output library (OELF)
+# Create OELF - create-fself uses -out flag for output OELF path
+# Need -ptype for homebrew app (npdrm_exec)
 oelf:
-	export OO_PS4_TOOLCHAIN="$(ORBISDEV)" && $(ORBISDEV)/bin/linux/create-fself -in bin/homebrew.elf -library bin/homebrew.oelf
+	export OO_PS4_TOOLCHAIN="$(ORBISDEV)" && $(ORBISDEV)/bin/linux/create-fself -in bin/homebrew.elf -out bin/homebrew.oelf -ptype npdrm_exec
 
 # Create SELF - use create-fself binary from toolchain
 # create-fself uses -authinfo (not --auth-info), -in for input, -eboot for output
