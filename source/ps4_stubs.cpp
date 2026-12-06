@@ -2022,10 +2022,30 @@ struct xml_parse_result {
     xml_encoding encoding;
 };
 
+// Internal structs (defined FIRST so classes can use them)
+struct xml_node_struct {
+    xml_node_struct* parent;
+    xml_node_struct* first_child;
+    xml_node_struct* last_child;
+    xml_node_struct* prev_sibling_c;
+    xml_node_struct* next_sibling;
+    xml_attribute_struct* first_attribute;
+    const char* name;
+    const char* value;
+    // ... other members
+};
+
+struct xml_attribute_struct {
+    xml_attribute_struct* prev_attribute_c;
+    xml_attribute_struct* next_attribute;
+    const char* name;
+    const char* value;
+    // ... other members
+};
+
 // Forward declarations
 struct xml_node;
 struct xml_attribute;
-struct xml_node_struct;
 
 // xml_document struct (matching pugixml.hpp)
 struct xml_document {
@@ -2102,6 +2122,9 @@ struct xml_node {
     typedef void (xml_node::*unspecified_bool_type)() const;
     operator unspecified_bool_type() const;
 
+    // Dummy member function for safe bool idiom (return pointer to member FUNCTION)
+    void _safe_bool_dummy() const {}
+
     xml_node_struct* _root;
 };
 
@@ -2123,28 +2146,10 @@ struct xml_attribute {
     typedef void (xml_attribute::*unspecified_bool_type)() const;
     operator unspecified_bool_type() const;
 
+    // Dummy member function for safe bool idiom
+    void _safe_bool_dummy() const {}
+
     xml_attribute_struct* _attr;
-};
-
-// Internal structs (forward declared in pugixml.hpp)
-struct xml_node_struct {
-    xml_node_struct* parent;
-    xml_node_struct* first_child;
-    xml_node_struct* last_child;
-    xml_node_struct* prev_sibling_c;
-    xml_node_struct* next_sibling;
-    xml_attribute_struct* first_attribute;
-    const char* name;
-    const char* value;
-    // ... other members
-};
-
-struct xml_attribute_struct {
-    xml_attribute_struct* prev_attribute_c;
-    xml_attribute_struct* next_attribute;
-    const char* name;
-    const char* value;
-    // ... other members
 };
 
 } // namespace pugi
@@ -2241,9 +2246,9 @@ xml_attribute xml_node::insert_attribute_after(const char* name, const xml_attri
 bool xml_node::remove_attribute(const char* name) { (void)name; return false; }
 bool xml_node::remove_attribute(const xml_attribute& attr) { (void)attr; return false; }
 
-// Safe bool idiom - EXACT signature from pugixml.hpp
+// Safe bool idiom - return pointer to member FUNCTION (not data member)
 xml_node::operator unspecified_bool_type() const {
-    return _root ? &xml_node::_root : nullptr;
+    return _root ? &xml_node::_safe_bool_dummy : nullptr;
 }
 
 // xml_attribute
@@ -2260,7 +2265,7 @@ xml_attribute xml_attribute::next_attribute() const { return xml_attribute(); }
 xml_attribute xml_attribute::previous_attribute() const { return xml_attribute(); }
 
 xml_attribute::operator unspecified_bool_type() const {
-    return _attr ? &xml_attribute::_attr : nullptr;
+    return _attr ? &xml_attribute::_safe_bool_dummy : nullptr;
 }
 
 } // namespace pugi
