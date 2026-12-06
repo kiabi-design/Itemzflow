@@ -189,6 +189,7 @@ jobs:
       # Create SELF (ItemzCore.self)
       - name: Create SELF
         run: |
+          export OO_PS4_TOOLCHAIN="${ORBISDEV}"
           make eboot 2>&1 | tee eboot.log
 
       # Verify build outputs
