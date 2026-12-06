@@ -261,6 +261,9 @@ jobs:
           # The gp4 file is inside App-Media-Assets/ but has orig_path values with
           # "App-Media-Assets/" prefix, causing double path when tool resolves relative to gp4 dir.
           # Fix: create a temporary gp4 file with corrected paths (strip "App-Media-Assets/" prefix)
+          # Also copy ItemzCore.self to App-Media-Assets/bin/ where the tool expects it
+          mkdir -p App-Media-Assets/bin
+          cp bin/ItemzCore.self App-Media-Assets/bin/
           cd App-Media-Assets
           sed 's|orig_path="App-Media-Assets/|orig_path="|g' itemzflow.gp4 > itemzflow_fixed.gp4
           DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 "$PKGTOOL" pkg_build itemzflow_fixed.gp4 . 2>&1 | tee ../pkg_build.log
