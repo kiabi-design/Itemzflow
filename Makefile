@@ -62,9 +62,10 @@ BuildPath ?= build
 # We use -nostdlib to avoid all default libraries (including libgcc/libgcc_s which don't exist)
 # All PS4 system calls AND GLES2/EGL functions are stubbed in source/ps4_stubs.cpp
 # We explicitly link only what we need: c, c++, c++abi, m, pthread
-# IMPORTANT: Link as shared library (-shared) so create-fself can process it (needs dynamic section)
-# Use -Wl,-e,main to set entry point for executable SELF
-LinkerFlags += -nostdlib -shared -fPIC -Wl,-e,main -lc -lc++ -lc++abi -lm -lpthread
+# Link as EXECUTABLE (ET_EXEC) for create-fself -eboot compatibility
+# Use -nostartfiles and provide our own _start in asm.s that calls main
+# Add dynamic linker path for PS4 (/libexec/ld-elf.so.1)
+LinkerFlags += -nostdlib -nostartfiles -fPIC -Wl,--dynamic-linker=/libexec/ld-elf.so.1 -Wl,-e,_start -lc -lc++ -lc++abi -lm -lpthread
 
 # Compiler flags
 CompilerFlagsCpp += $(TargetFlags)
@@ -166,7 +167,7 @@ install:
 
 # Create SELF - use create-fself from toolchain to create proper fself
 # Correct syntax: create-fself -authinfo <auth> -in <input.elf> -eboot <output.self>
-# Use subshells with || true to catch panics (SIGABRT) and continue to fallbacks
+# ELF must be ET_EXEC executable with proper dynamic linker for -eboot to work
 eboot:
 	@echo "Creating ItemzCore5.self using create-fself..."
 	@mkdir -p bin
@@ -174,37 +175,33 @@ eboot:
 	( \
 		if command -v create-fself >/dev/null 2>&1; then \
 			echo "Using create-fself with -in -eboot syntax..."; \
-			create-fself -authinfo $(AUTH_INFO) -in bin/homebrew.elf -eboot bin/ItemzCore5.self 2>/dev/null; \
+			create-fself -authinfo $(AUTH_INFO) -in bin/homebrew.elf -eboot bin/ItemzCore5.self; \
 		else \
 			echo "create-fself not in PATH, searching toolchain..."; \
 			CREATE_FSELF=$$(find $(ORBISDEV) -name "create-fself" -type f 2>/dev/null | head -1); \
 			if [ -n "$$CREATE_FSELF" ]; then \
 				echo "Found at: $$CREATE_FSELF"; \
-				$$CREATE_FSELF -authinfo $(AUTH_INFO) -in bin/homebrew.elf -eboot bin/ItemzCore5.self 2>/dev/null; \
+				$$CREATE_FSELF -authinfo $(AUTH_INFO) -in bin/homebrew.elf -eboot bin/ItemzCore5.self; \
 			else \
-				echo "create-fself not found in toolchain"; \
+				echo "ERROR: create-fself not found in toolchain"; \
+				exit 1; \
 			fi; \
 		fi \
-	) || true
+	)
 	# If create-fself failed, try orbis-elf-create -> create-fself pipeline
 	if [ ! -f bin/ItemzCore5.self ] || [ ! -s bin/ItemzCore5.self ]; then \
 		echo "Trying orbis-elf-create -> create-fself pipeline..."; \
-		( \
-			if command -v orbis-elf-create >/dev/null 2>&1; then \
-				orbis-elf-create bin/homebrew.elf bin/homebrew.oelf 2>/dev/null && \
-				create-fself -authinfo $(AUTH_INFO) -in bin/homebrew.oelf -lib bin/ItemzCore5.self 2>/dev/null; \
-			else \
-				echo "orbis-elf-create not found"; \
-			fi \
-		) || true; \
+		if command -v orbis-elf-create >/dev/null 2>&1; then \
+			orbis-elf-create bin/homebrew.elf bin/homebrew.oelf && \
+			create-fself -authinfo $(AUTH_INFO) -in bin/homebrew.oelf -lib bin/ItemzCore5.self; \
+		else \
+			echo "ERROR: orbis-elf-create not found"; \
+			exit 1; \
+		fi; \
 	fi
-	# Final fallback: copy ELF (unsigned, works only with HEN + proper patches)
-	if [ ! -f bin/ItemzCore5.self ] || [ ! -s bin/ItemzCore5.self ]; then \
-		echo "WARNING: create-fself failed, falling back to ELF copy (unsigned)"; \
-		cp bin/homebrew.elf bin/ItemzCore5.self; \
-	fi
-	@if [ -f bin/ItemzCore5.self ]; then \
-		echo "ItemzCore5.self created:"; \
+	# Verify SELF was created
+	@if [ -f bin/ItemzCore5.self ] && [ -s bin/ItemzCore5.self ]; then \
+		echo "ItemzCore5.self created successfully:"; \
 		ls -la bin/ItemzCore5.self; \
 		file bin/ItemzCore5.self; \
 	else \

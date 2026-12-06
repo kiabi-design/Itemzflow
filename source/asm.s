@@ -6,6 +6,26 @@
 .global    cpu_disable_wp
 .global    call_not_RESOLVED_Exception
 
+# _start - Entry point for PS4 executable (ET_EXEC)
+# Called by dynamic linker with argc, argv, envp on stack
+# We follow FreeBSD x86_64 ABI: rdi=argc, rsi=argv, rdx=envp
+.global _start
+.type _start, @function
+_start:
+    # Stack is already aligned by dynamic linker
+    # rdi = argc, rsi = argv, rdx = envp
+    # Call main(argc, argv, envp)
+    call main
+    # main returns in rax, call exit with return code
+    mov rdi, rax
+    call exit
+    # Should not reach here
+    hlt
+.size _start, .-_start
+
+# Declare exit as external (provided by libc)
+.global exit
+
 kernelRdmsr:
     mov    ecx, edi
     rdmsr
