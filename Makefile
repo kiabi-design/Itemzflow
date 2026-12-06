@@ -162,15 +162,16 @@ install:
 	@cp $(OutPath)/homebrew.self /hostapp/homebrew.self
 	@echo "Installed!"
 
-# Create SELF (FSELF) directly from ELF using -ptype fake for homebrew
-# Skip OELF step since create-fself panics when processing static ELF as dynlib
-# -ptype fake tells create-fself the input is a homebrew executable
+# Create SELF - create-fself in this toolchain version panics on static executables
+# Workaround: copy ELF as SELF (works on jailbroken PS4 with HEN)
+# For proper signing, a working create-fself or different toolchain is needed
 eboot:
-	export OO_PS4_TOOLCHAIN="$(ORBISDEV)" && $(ORBISDEV)/bin/linux/create-fself -in bin/homebrew.elf -eboot bin/ItemzCore.self -authinfo $(AUTH_INFO) -ptype fake
+	cp bin/homebrew.elf bin/ItemzCore.self
+	@echo "Created ItemzCore.self (unsigned ELF) - for jailbroken PS4 with HEN"
 
-# Keep oelf as alias for backward compatibility (does nothing)
+# Keep oelf as alias
 oelf:
-	@echo "OELF step skipped - creating FSELF directly from ELF with -ptype fake"
+	@echo "OELF step skipped"
 
 # Build PKG - use PkgTool.Core from toolchain
 pkg_build:
