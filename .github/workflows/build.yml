@@ -186,6 +186,11 @@ jobs:
           set -o pipefail
           make -j$(nproc) 2>&1 | tee build.log
 
+      # Create SELF (ItemzCore.self)
+      - name: Create SELF
+        run: |
+          make eboot 2>&1 | tee eboot.log
+
       # Verify build outputs
       - name: Verify build outputs
         run: |
@@ -204,8 +209,10 @@ jobs:
           fi
           if [ -f bin/ItemzCore.self ]; then
             echo "ItemzCore.self built successfully"
+            ls -la bin/ItemzCore.self
           else
-            echo "WARNING: ItemzCore.self not found"
+            echo "ERROR: ItemzCore.self not found"
+            exit 1
           fi
 
       # Create PKG
@@ -237,10 +244,12 @@ jobs:
           echo "Using pkgTool: $PKGTOOL"
           # PkgTool.Core is a .NET Core self-contained executable (Linux version)
           # Need to set DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 to avoid ICU dependency
-          DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 "$PKGTOOL" pkg_build ../App-Media-Assets/itemzflow.gp4 . 2>&1 | tee pkg_build.log
-          if [ -f App-Media-Assets/itemzflow.pkg ]; then
+          # gp4 file uses paths relative to repo root, so run from repo root
+          DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 "$PKGTOOL" pkg_build App-Media-Assets/itemzflow.gp4 . 2>&1 | tee pkg_build.log
+          if [ -f itemzflow.pkg ]; then
             echo "PKG created successfully"
-            ls -la App-Media-Assets/itemzflow.pkg
+            ls -la itemzflow.pkg
+            mv itemzflow.pkg App-Media-Assets/
           else
             echo "ERROR: PKG not found"
             exit 1
