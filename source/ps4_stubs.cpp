@@ -1659,3 +1659,223 @@ int Dumper(Dumper_Options* options) {
 }
 
 } // extern "C" for internal forward declarations
+
+// ============================================================
+// Missing C library functions (referenced by toolchain libc.a)
+// These are required when linking with -nostdlib
+// ============================================================
+
+// Socket functions
+extern "C" int __sys_socketex(int domain, int type, int protocol, int flags) {
+    (void)domain; (void)type; (void)protocol; (void)flags;
+    return -1;
+}
+
+extern "C" int sendto(int sockfd, const void* buf, size_t len, int flags, const struct sockaddr* dest_addr, socklen_t addrlen) {
+    (void)sockfd; (void)buf; (void)len; (void)flags; (void)dest_addr; (void)addrlen;
+    return -1;
+}
+
+extern "C" int recvfrom(int sockfd, void* buf, size_t len, int flags, struct sockaddr* src_addr, socklen_t* addrlen) {
+    (void)sockfd; (void)buf; (void)len; (void)flags; (void)src_addr; (void)addrlen;
+    return -1;
+}
+
+// File control
+extern "C" int _fcntl(int fd, int cmd, ...) {
+    (void)fd; (void)cmd;
+    return -1;
+}
+
+// Memory advice
+extern "C" int madvise(void* addr, size_t length, int advice) {
+    (void)addr; (void)length; (void)advice;
+    return 0;
+}
+
+// Error handling - errno location
+extern "C" int* __error(void) {
+    static int errno_val = 0;
+    return &errno_val;
+}
+
+// System control
+extern "C" int sysctlbyname(const char* name, void* oldp, size_t* oldlenp, const void* newp, size_t newlen) {
+    (void)name; (void)oldp; (void)oldlenp; (void)newp; (void)newlen;
+    return -1;
+}
+
+// PS4 kernel functions
+extern "C" size_t sceKernelAvailableFlexibleMemorySize(void) {
+    return 1024 * 1024 * 128; // 128MB
+}
+
+// Mount
+extern "C" int nmount(struct iovec* iov, unsigned long iovlen, int flags) {
+    (void)iov; (void)iovlen; (void)flags;
+    return -1;
+}
+
+// SQLite3 stubs
+extern "C" void sqlite3_free(void* p) {
+    (void)p;
+}
+
+extern "C" int sqlite3_open(const char* filename, void** ppDb) {
+    (void)filename; (void)ppDb;
+    return 0;
+}
+
+extern "C" int sqlite3_close(void* db) {
+    (void)db;
+    return 0;
+}
+
+extern "C" int sqlite3_exec(void* db, const char* sql, int (*callback)(void*, int, char**, char**), void* arg, char** errmsg) {
+    (void)db; (void)sql; (void)callback; (void)arg; (void)errmsg;
+    return 0;
+}
+
+extern "C" int sqlite3_prepare_v2(void* db, const char* sql, int nByte, void** ppStmt, const char** pzTail) {
+    (void)db; (void)sql; (void)nByte; (void)ppStmt; (void)pzTail;
+    return 0;
+}
+
+extern "C" int sqlite3_step(void* stmt) {
+    (void)stmt;
+    return 0;
+}
+
+extern "C" int sqlite3_finalize(void* stmt) {
+    (void)stmt;
+    return 0;
+}
+
+extern "C" const char* sqlite3_errmsg(void* db) {
+    (void)db;
+    return "sqlite3 stub";
+}
+
+extern "C" int sqlite3_column_count(void* stmt) {
+    (void)stmt;
+    return 0;
+}
+
+extern "C" const char* sqlite3_column_name(void* stmt, int i) {
+    (void)stmt; (void)i;
+    return "";
+}
+
+extern "C" int sqlite3_column_type(void* stmt, int i) {
+    (void)stmt; (void)i;
+    return 0;
+}
+
+extern "C" const void* sqlite3_column_text(void* stmt, int i) {
+    (void)stmt; (void)i;
+    return "";
+}
+
+extern "C" int sqlite3_column_int(void* stmt, int i) {
+    (void)stmt; (void)i;
+    return 0;
+}
+
+extern "C" double sqlite3_column_double(void* stmt, int i) {
+    (void)stmt; (void)i;
+    return 0.0;
+}
+
+extern "C" int64_t sqlite3_column_int64(void* stmt, int i) {
+    (void)stmt; (void)i;
+    return 0;
+}
+
+// TagLib stubs
+extern "C" void* TagLib_FileRef_new(const char* file, int readProperties, int audioPropertiesStyle) {
+    (void)file; (void)readProperties; (void)audioPropertiesStyle;
+    return (void*)1;
+}
+
+extern "C" void TagLib_FileRef_delete(void* fileref) {
+    (void)fileref;
+}
+
+extern "C" int TagLib_FileRef_isNull(void* fileref) {
+    (void)fileref;
+    return 0;
+}
+
+extern "C" void* TagLib_FileRef_tag(void* fileref) {
+    (void)fileref;
+    return (void*)1;
+}
+
+extern "C" void* TagLib_FileRef_audioProperties(void* fileref) {
+    (void)fileref;
+    return (void*)1;
+}
+
+extern "C" const char* TagLib_Tag_title(void* tag) {
+    (void)tag;
+    return "";
+}
+
+extern "C" const char* TagLib_Tag_artist(void* tag) {
+    (void)tag;
+    return "";
+}
+
+extern "C" const char* TagLib_Tag_album(void* tag) {
+    (void)tag;
+    return "";
+}
+
+extern "C" const char* TagLib_Tag_comment(void* tag) {
+    (void)tag;
+    return "";
+}
+
+extern "C" const char* TagLib_Tag_genre(void* tag) {
+    (void)tag;
+    return "";
+}
+
+extern "C" int TagLib_Tag_year(void* tag) {
+    (void)tag;
+    return 0;
+}
+
+extern "C" int TagLib_Tag_track(void* tag) {
+    (void)tag;
+    return 0;
+}
+
+extern "C" int TagLib_AudioProperties_length(void* properties) {
+    (void)properties;
+    return 0;
+}
+
+extern "C" int TagLib_AudioProperties_bitrate(void* properties) {
+    (void)properties;
+    return 0;
+}
+
+extern "C" int TagLib_AudioProperties_sampleRate(void* properties) {
+    (void)properties;
+    return 0;
+}
+
+extern "C" int TagLib_AudioProperties_channels(void* properties) {
+    (void)properties;
+    return 0;
+}
+
+extern "C" void TagLib_String_delete(void* string) {
+    (void)string;
+}
+
+extern "C" const char* TagLib_String_toCString(void* string) {
+    (void)string;
+    return "";
+}
