@@ -1457,6 +1457,10 @@ int sqlite3_close(void* db) {
     return 0;
 }
 
+void sqlite3_free(void* p) {
+    (void)p;
+}
+
 int sqlite3_prepare_v2(void* db, const char* zSql, int nByte, void** ppStmt, const char** pzTail) {
     (void)db;
     (void)zSql;
@@ -1716,166 +1720,103 @@ extern "C" int nmount(struct iovec* iov, unsigned long iovlen, int flags) {
     return -1;
 }
 
-// SQLite3 stubs
-extern "C" void sqlite3_free(void* p) {
-    (void)p;
+// SQLite3 functions are already defined above in the POSIX/PS4 SDK C-linkage section
+// (sqlite3_open_v2, sqlite3_errmsg, sqlite3_close, sqlite3_prepare_v2, sqlite3_step,
+//  sqlite3_column_count, sqlite3_column_name, sqlite3_column_type, sqlite3_column_text,
+//  sqlite3_column_int, sqlite3_column_int64, sqlite3_column_double, sqlite3_column_blob,
+//  sqlite3_column_bytes, sqlite3_finalize, sqlite3_exec, sqlite3_libversion,
+//  sqlite3_libversion_number)
+
+// TagLib stubs - matching libtag/fileref.h signatures exactly
+extern "C" TagLib_FileRef* TagLib_FileRef_new(const char* fileName, int readAudioProperties, int audioPropertiesStyle) {
+    (void)fileName; (void)readAudioProperties; (void)audioPropertiesStyle;
+    return (TagLib_FileRef*)1;
 }
 
-extern "C" int sqlite3_open(const char* filename, void** ppDb) {
-    (void)filename; (void)ppDb;
+extern "C" void TagLib_FileRef_delete(TagLib_FileRef* file) {
+    (void)file;
+}
+
+extern "C" int TagLib_FileRef_isNull(const TagLib_FileRef* file) {
+    (void)file;
     return 0;
 }
 
-extern "C" int sqlite3_close(void* db) {
-    (void)db;
-    return 0;
+extern "C" TagLib_Tag* TagLib_FileRef_tag(const TagLib_FileRef* file) {
+    (void)file;
+    return (TagLib_Tag*)1;
 }
 
-extern "C" int sqlite3_exec(void* db, const char* sql, int (*callback)(void*, int, char**, char**), void* arg, char** errmsg) {
-    (void)db; (void)sql; (void)callback; (void)arg; (void)errmsg;
-    return 0;
+extern "C" TagLib_AudioProperties* TagLib_FileRef_audioProperties(const TagLib_FileRef* file) {
+    (void)file;
+    return (TagLib_AudioProperties*)1;
 }
 
-extern "C" int sqlite3_prepare_v2(void* db, const char* sql, int nByte, void** ppStmt, const char** pzTail) {
-    (void)db; (void)sql; (void)nByte; (void)ppStmt; (void)pzTail;
-    return 0;
-}
-
-extern "C" int sqlite3_step(void* stmt) {
-    (void)stmt;
-    return 0;
-}
-
-extern "C" int sqlite3_finalize(void* stmt) {
-    (void)stmt;
-    return 0;
-}
-
-extern "C" const char* sqlite3_errmsg(void* db) {
-    (void)db;
-    return "sqlite3 stub";
-}
-
-extern "C" int sqlite3_column_count(void* stmt) {
-    (void)stmt;
-    return 0;
-}
-
-extern "C" const char* sqlite3_column_name(void* stmt, int i) {
-    (void)stmt; (void)i;
-    return "";
-}
-
-extern "C" int sqlite3_column_type(void* stmt, int i) {
-    (void)stmt; (void)i;
-    return 0;
-}
-
-extern "C" const void* sqlite3_column_text(void* stmt, int i) {
-    (void)stmt; (void)i;
-    return "";
-}
-
-extern "C" int sqlite3_column_int(void* stmt, int i) {
-    (void)stmt; (void)i;
-    return 0;
-}
-
-extern "C" double sqlite3_column_double(void* stmt, int i) {
-    (void)stmt; (void)i;
-    return 0.0;
-}
-
-extern "C" int64_t sqlite3_column_int64(void* stmt, int i) {
-    (void)stmt; (void)i;
-    return 0;
-}
-
-// TagLib stubs
-extern "C" void* TagLib_FileRef_new(const char* file, int readProperties, int audioPropertiesStyle) {
-    (void)file; (void)readProperties; (void)audioPropertiesStyle;
-    return (void*)1;
-}
-
-extern "C" void TagLib_FileRef_delete(void* fileref) {
-    (void)fileref;
-}
-
-extern "C" int TagLib_FileRef_isNull(void* fileref) {
-    (void)fileref;
-    return 0;
-}
-
-extern "C" void* TagLib_FileRef_tag(void* fileref) {
-    (void)fileref;
-    return (void*)1;
-}
-
-extern "C" void* TagLib_FileRef_audioProperties(void* fileref) {
-    (void)fileref;
-    return (void*)1;
-}
-
-extern "C" const char* TagLib_Tag_title(void* tag) {
+extern "C" const TagLib_String* TagLib_Tag_title(const TagLib_Tag* tag) {
     (void)tag;
-    return "";
+    static TagLib_String s = { "", 0 };
+    return &s;
 }
 
-extern "C" const char* TagLib_Tag_artist(void* tag) {
+extern "C" const TagLib_String* TagLib_Tag_artist(const TagLib_Tag* tag) {
     (void)tag;
-    return "";
+    static TagLib_String s = { "", 0 };
+    return &s;
 }
 
-extern "C" const char* TagLib_Tag_album(void* tag) {
+extern "C" const TagLib_String* TagLib_Tag_album(const TagLib_Tag* tag) {
     (void)tag;
-    return "";
+    static TagLib_String s = { "", 0 };
+    return &s;
 }
 
-extern "C" const char* TagLib_Tag_comment(void* tag) {
+extern "C" const TagLib_String* TagLib_Tag_comment(const TagLib_Tag* tag) {
     (void)tag;
-    return "";
+    static TagLib_String s = { "", 0 };
+    return &s;
 }
 
-extern "C" const char* TagLib_Tag_genre(void* tag) {
+extern "C" const TagLib_String* TagLib_Tag_genre(const TagLib_Tag* tag) {
     (void)tag;
-    return "";
+    static TagLib_String s = { "", 0 };
+    return &s;
 }
 
-extern "C" int TagLib_Tag_year(void* tag) {
+extern "C" int TagLib_Tag_year(const TagLib_Tag* tag) {
     (void)tag;
     return 0;
 }
 
-extern "C" int TagLib_Tag_track(void* tag) {
+extern "C" int TagLib_Tag_track(const TagLib_Tag* tag) {
     (void)tag;
     return 0;
 }
 
-extern "C" int TagLib_AudioProperties_length(void* properties) {
-    (void)properties;
+extern "C" int TagLib_AudioProperties_length(const TagLib_AudioProperties* props) {
+    (void)props;
     return 0;
 }
 
-extern "C" int TagLib_AudioProperties_bitrate(void* properties) {
-    (void)properties;
+extern "C" int TagLib_AudioProperties_bitrate(const TagLib_AudioProperties* props) {
+    (void)props;
     return 0;
 }
 
-extern "C" int TagLib_AudioProperties_sampleRate(void* properties) {
-    (void)properties;
+extern "C" int TagLib_AudioProperties_sampleRate(const TagLib_AudioProperties* props) {
+    (void)props;
     return 0;
 }
 
-extern "C" int TagLib_AudioProperties_channels(void* properties) {
-    (void)properties;
+extern "C" int TagLib_AudioProperties_channels(const TagLib_AudioProperties* props) {
+    (void)props;
     return 0;
 }
 
-extern "C" void TagLib_String_delete(void* string) {
-    (void)string;
+extern "C" void TagLib_String_delete(TagLib_String* str) {
+    (void)str;
 }
 
-extern "C" const char* TagLib_String_toCString(void* string) {
-    (void)string;
+extern "C" const char* TagLib_String_toCString(const TagLib_String* str, int encoding) {
+    (void)str; (void)encoding;
     return "";
 }
