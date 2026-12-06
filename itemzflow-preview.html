@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Itemzflow PS5 Fork — UI Preview</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0d0d12;
+            --bg-elevated: #16161f;
+            --bg-card: #1a1a27;
+            --fg: #f0f0f5;
+            --fg-muted: #8a8a9a;
+            --accent: #00d9a5;
+            --accent-dim: #00b88f;
+            --accent-glow: rgba(0, 217, 165, 0.4);
+            --danger: #ff4757;
+            --warning: #ffa502;
+            --card-border: #2a2a3e;
+            --focus-ring: 0 0 0 3px rgba(0, 217, 165, 0.5);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(ellipse 80% 50% at 20% 0%, rgba(0, 217, 165, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse 60% 40% at 80% 100%, rgba(0, 150, 217, 0.06) 0%, transparent 50%),
+                var(--bg);
+        }
+
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(60px, 60px); }
+        }
+
+        /* Particles */
+        .particles { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+        .particle {
+            position: absolute;
+            width: 3px; height: 3px;
+            background: var(--accent);
+            border-radius: 50%;
+            opacity: 0;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(0); opacity: 0; }
+            10% { opacity: 0.6; }
+            50% { transform: translateY(-200px) scale(1); opacity: 0.3; }
+            90% { opacity: 0.6; }
+        }
+
+        /* Header */
+        header {
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--card-border);
+            background: linear-gradient(180deg, var(--bg-elevated) 0%, transparent 100%);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none;
+            color: var(--fg);
+        }
+
+        .logo-icon {
+            width: 48px; height: 48px;
+            background: linear-gradient(135deg, var(--accent) 0%, #0099d9 100%);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 30px var(--accent-glow);
+        }
+
+        .logo-icon svg { width: 28px; height: 28px; }
+
+        .logo-text { font-weight: 700; font-size: 1.5rem; letter-spacing: -0.02em; }
+        .logo-tag { font-size: 0.7rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; margin-top: -4px; }
+
+        .header-actions { display: flex; gap: 12px; align-items: center; }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #0d0d12;
+        }
+        .btn-primary:hover { background: var(--accent-dim); transform: translateY(-1px); box-shadow: 0 4px 20px var(--accent-glow); }
+        .btn-primary:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--fg);
+            border: 1px solid var(--card-border);
+        }
+        .btn-secondary:hover { background: var(--bg-elevated); border-color: var(--accent); }
+        .btn-secondary:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+        .btn-ghost { background: transparent; color: var(--fg-muted); }
+        .btn-ghost:hover { color: var(--fg); background: var(--bg-elevated); }
+
+        /* Main layout */
+        main { max-width: 1600px; margin: 0 auto; padding: 32px; }
+
+        .section { margin-bottom: 48px; }
+
+        .section-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 20px; flex-wrap: wrap; gap: 16px;
+        }
+
+        .section-title {
+            font-size: 1.25rem; font-weight: 600;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .section-title::before {
+            content: ''; width: 4px; height: 24px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .section-subtitle { color: var(--fg-muted); font-size: 0.9rem; }
+
+        /* Game Grid - PS5 Style */
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 24px;
+        }
+
+        .game-tile {
+            background: var(--bg-card);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .game-tile::before {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(0,217,165,0.1) 0%, transparent 50%);
+            opacity: 0; transition: opacity 0.3s;
+            z-index: 1; pointer-events: none;
+        }
+
+        .game-tile:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: var(--accent);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 0 1px var(--accent);
+        }
+        .game-tile:hover::before { opacity: 1; }
+        .game-tile:focus-visible { outline: none; box-shadow: var(--focus-ring); border-color: var(--accent); }
+
+        .game-tile:focus-visible::before { opacity: 1; }
+
+        .game-cover {
+            aspect-ratio: 1 / 1.3;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-cover::after {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.8) 100%);
+        }
+
+        .game-cover-img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .game-tile:hover .game-cover-img { transform: scale(1.08); }
+
+        .game-badge {
+            position: absolute; top: 12px; right: 12px; z-index: 2;
+            padding: 4px 10px; border-radius: 6px;
+            font-size: 0.7rem; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.05em;
+        }
+        .badge-ps4 { background: #0070d1; color: white; }
+        .badge-ps5 { background: linear-gradient(135deg, #00d9a5, #0099d9); color: #0d0d12; }
+        .badge-homebrew { background: var(--accent); color: #0d0d12; }
+        .badge-update { background: var(--warning); color: #0d0d12; }
+
+        .game-play-btn {
+            position: absolute; bottom: 16px; left: 50%; z-index: 2;
+            transform: translateX(-50%) translateY(20px);
+            opacity: 0; transition: all 0.3s ease;
+            width: 56px; height: 56px; border-radius: 50%;
+            background: var(--accent); color: #0d0d12;
+            border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 8px 30px var(--accent-glow);
+        }
+        .game-tile:hover .game-play-btn { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .game-play-btn:hover { transform: translateX(-50%) translateY(0) scale(1.1); }
+        .game-play-btn svg { width: 24px; height: 24px; margin-left: 2px; }
+
+        .game-info { padding: 16px; position: relative; z-index: 2; }
+        .game-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .game-meta { display: flex; gap: 12px; font-size: 0.75rem; color: var(--fg-muted); }
+        .game-meta span { display: flex; align-items: center; gap: 4px; }
+
+        /* Sidebar panels */
+        .layout { display: grid; grid-template-columns: 1fr 320px; gap: 32px; }
+        @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+
+        .panel {
+            background: var(--bg-card);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .panel-title { font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .panel-title svg { width: 20px; height: 20px; color: var(--accent); }
+
+        /* User profile */
+        .user-profile { display: flex; gap: 16px; align-items: flex-start; padding-bottom: 20px; border-bottom: 1px solid var(--card-border); margin-bottom: 20px; }
+        .user-avatar { width: 64px; height: 64px; border-radius: 12px; background: linear-gradient(135deg, var(--accent), #0099d9); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.5rem; color: #0d0d12; flex-shrink: 0; }
+        .user-info { flex: 1; min-width: 0; }
+        .user-name { font-weight: 600; font-size: 1.1rem; margin-bottom: 4px; }
+        .user-status { font-size: 0.85rem; color: var(--fg-muted); display: flex; align-items: center; gap: 6px; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); animation: pulse 2s ease-in-out infinite; }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        /* Quick actions */
+        .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .quick-btn {
+            padding: 14px; border-radius: 10px;
+            background: var(--bg-elevated); border: 1px solid var(--card-border);
+            color: var(--fg); font-size: 0.8rem; font-weight: 500;
+            cursor: pointer; transition: all 0.2s;
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+        }
+        .quick-btn:hover { background: var(--bg-card); border-color: var(--accent); }
+        .quick-btn svg { width: 22px; height: 22px; color: var(--accent); }
+
+        /* Navigation tabs */
+        .nav-tabs { display: flex; gap: 4px; background: var(--bg-elevated); padding: 4px; border-radius: 10px; margin-bottom: 20px; }
+        .nav-tab {
+            flex: 1; padding: 10px 16px; border-radius: 8px;
+            background: transparent; border: none; color: var(--fg-muted);
+            font-weight: 500; font-size: 0.85rem; cursor: pointer;
+            transition: all 0.2s; white-space: nowrap;
+        }
+        .nav-tab.active { background: var(--accent); color: #0d0d12; }
+        .nav-tab:hover:not(.active) { color: var(--fg); background: var(--bg-card); }
+
+        /* Settings list */
+        .setting-item { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--card-border); }
+        .setting-item:last-child { border-bottom: none; }
+        .setting-info { display: flex; flex-direction: column; gap: 2px; }
+        .setting-label { font-weight: 500; }
+        .setting-desc { font-size: 0.75rem; color: var(--fg-muted); }
+
+        /* Toggle switch */
+        .toggle { position: relative; width: 52px; height: 28px; }
+        .toggle input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider {
+            position: absolute; inset: 0; background: var(--bg-elevated);
+            border: 1px solid var(--card-border); border-radius: 14px;
+            transition: all 0.3s; cursor: pointer;
+        }
+        .toggle-slider::before {
+            content: ''; position: absolute;
+            width: 22px; height: 22px; border-radius: 50%;
+            background: var(--fg-muted); top: 2px; left: 2px;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+        .toggle input:checked + .toggle-slider { background: var(--accent); border-color: var(--accent); }
+        .toggle input:checked + .toggle-slider::before { transform: translateX(24px); background: #0d0d12; box-shadow: 0 2px 10px var(--accent-glow); }
+        .toggle input:focus-visible + .toggle-slider { outline: none; box-shadow: var(--focus-ring); }
+
+        /* Install queue */
+        .queue-item { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--bg-elevated); border-radius: 10px; margin-bottom: 10px; }
+        .queue-icon { width: 48px; height: 48px; border-radius: 8px; background: linear-gradient(135deg, #1a1a2e, #16213e); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .queue-info { flex: 1; min-width: 0; }
+        .queue-title { font-weight: 500; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .queue-progress { height: 4px; background: var(--bg); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+        .queue-bar { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.3s ease; }
+        .queue-status { font-size: 0.75rem; color: var(--fg-muted); }
+
+        /* Footer */
+        footer { padding: 32px; border-top: 1px solid var(--card-border); background: var(--bg-elevated); margin-top: 48px; }
+        .footer-content { max-width: 1600px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: center; }
+        .footer-links { display: flex; gap: 24px; flex-wrap: wrap; }
+        .footer-links a { color: var(--fg-muted); text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
+        .footer-links a:hover { color: var(--accent); }
+
+        /* Controls hint */
+        .controls-hint {
+            position: fixed; bottom: 24px; right: 24px;
+            background: var(--bg-card); border: 1px solid var(--card-border);
+            border-radius: 12px; padding: 16px 20px;
+            display: flex; gap: 24px; flex-wrap: wrap;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            z-index: 100;
+        }
+        .hint-item { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--fg-muted); }
+        .hint-key {
+            background: var(--bg-elevated); border: 1px solid var(--card-border);
+            border-radius: 6px; padding: 4px 10px;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+            font-weight: 600; color: var(--accent);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--card-border); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-layer"></div>
+    <div class="bg-grid"></div>
+    <div class="particles" id="particles"></div>
+
+    <header>
+        <div class="header-content">
+            <a href="#" class="logo">
+                <div class="logo-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="logo-text">Itemzflow</div>
+                    <div class="logo-tag">PS5 Fork</div>
+                </div>
+            </a>
+            <div class="header-actions">
+                <button class="btn btn-ghost" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+                <button class="btn btn-secondary" title="Install Package"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Установить PKG</span></button>
+                <button class="btn btn-primary" title="Refresh"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Обновить</span></button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero / Welcome -->
+        <section class="section" aria-labelledby="welcome-title">
+            <div class="panel" style="background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-elevated) 100%); border-color: var(--accent);">
+                <div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: center; justify-content: space-between;">
+                    <div>
+                        <h1 id="welcome-title" style="font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; line-height: 1.2; margin-bottom: 12px; background: linear-gradient(135deg, var(--fg) 0%, var(--accent) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+                            Добро пожаловать в <span style="-webkit-text-fill-color: var(--accent);">Itemzflow</span>
+                        </h1>
+                        <p style="color: var(--fg-muted); font-size: 1.1rem; max-width: 600px; margin-bottom: 20px;">
+                            Современный менеджер игр и homebrew для PS4 в стиле PS5 UI. Устанавливай игры, управляй приложениями, передавай файлы по FTP — всё в одном красивом интерфейсе.
+                        </p>
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                            <span class="badge-homebrew btn" style="padding: 6px 14px; font-size: 0.8rem;">Homebrew</span>
+                            <span class="badge-ps4 btn" style="padding: 6px 14px; font-size: 0.8rem;">PS4 9.00+</span>
+                            <span class="badge-ps5 btn" style="padding: 6px 14px; font-size: 0.8rem;">PS5 Style UI</span>
+                        </div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 0.85rem; color: var(--fg-muted); margin-bottom: 8px;">Content ID</div>
+                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; color: var(--accent); font-weight: 600;">IV0002-ITEM00001_00-STOREUPD00000000</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Layout: Game Grid + Sidebar -->
+        <div class="layout">
+            <div>
+                <!-- Game Library -->
+                <section class="section" aria-labelledby="library-title">
+                    <div class="section-header">
+                        <h2 class="section-title" id="library-title">Библиотека игр</h2>
+                        <div class="nav-tabs" role="tablist">
+                            <button class="nav-tab active" role="tab" aria-selected="true">Все</button>
+                            <button class="nav-tab" role="tab" aria-selected="false">PS4</button>
+                            <button class="nav-tab" role="tab" aria-selected="false">Homebrew</button>
+                            <button class="nav-tab" role="tab" aria-selected="false">Обновления</button>
+                        </div>
+                    </div>
+                    <div class="game-grid" id="gameGrid" role="list">
+                        <!-- Games injected by JS -->
+                    </div>
+                </section>
+
+                <!-- Install Queue -->
+                <section class="section" aria-labelledby="queue-title">
+                    <h2 class="section-title" id="queue-title">Очередь установки</h2>
+                    <div class="panel" style="min-height: 120px;">
+                        <div id="installQueue">
+                            <div class="queue-item">
+                                <div class="queue-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+                                <div class="queue-info">
+                                    <div class="queue-title">God of War Ragnarök</div>
+                                    <div class="queue-progress"><div class="queue-bar" style="width: 65%"></div></div>
+                                    <div class="queue-status">65% • 2.3 GB / 3.5 GB • 45 MB/s</div>
+                                </div>
+                            </div>
+                            <div class="queue-item">
+                                <div class="queue-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+                                <div class="queue-info">
+                                    <div class="queue-title">Spider-Man 2 (Update 1.03)</div>
+                                    <div class="queue-progress"><div class="queue-bar" style="width: 12%"></div></div>
+                                    <div class="queue-status">В очереди • 847 MB</div>
+                                </div>
+                            </div>
+                            <div class="queue-item">
+                                <div class="queue-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+                                <div class="queue-info">
+                                    <div class="queue-title">Homebrew: FTP Server v2.1</div>
+                                    <div class="queue-progress"><div class="queue-bar" style="width: 100%"></div></div>
+                                    <div class="queue-status">Установлен ✓</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Sidebar -->
+            <aside aria-label="Sidebar panels">
+                <!-- User Profile -->
+                <section class="section">
+                    <div class="panel">
+                        <div class="user-profile">
+                            <div class="user-avatar" aria-hidden="true">PS</div>
+                            <div class="user-info">
+                                <div class="user-name">PlayerOne</div>
+                                <div class="user-status"><span class="status-dot" aria-hidden="true"></span>В сети • HEN активен</div>
+                            </div>
+                        </div>
+                        <div class="quick-actions">
+                            <button class="quick-btn" title="FTP Server"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>FTP</button>
+                            <button class="quick-btn" title="Package Installer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>PKG</button>
+                            <button class="quick-btn" title="File Manager"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Файлы</button>
+                            <button class="quick-btn" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Настройки</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Quick Stats -->
+                <section class="section">
+                    <div class="panel">
+                        <h3 class="panel-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>Статистика</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                            <div style="text-align: center; padding: 16px; background: var(--bg-elevated); border-radius: 10px; border: 1px solid var(--card-border);">
+                                <div style="font-size: 2rem; font-weight: 700; color: var(--accent);">247</div>
+                                <div style="font-size: 0.75rem; color: var(--fg-muted); margin-top: 4px;">Игр установлено</div>
+                            </div>
+                            <div style="text-align: center; padding: 16px; background: var(--bg-elevated); border-radius: 10px; border: 1px solid var(--card-border);">
+                                <div style="font-size: 2rem; font-weight: 700; color: var(--accent);">18</div>
+                                <div style="font-size: 0.75rem; color: var(--fg-muted); margin-top: 4px;">Homebrew приложений</div>
+                            </div>
+                            <div style="text-align: center; padding: 16px; background: var(--bg-elevated); border-radius: 10px; border: 1px solid var(--card-border);">
+                                <div style="font-size: 2rem; font-weight: 700; color: var(--warning);">1.2 TB</div>
+                                <div style="font-size: 0.75rem; color: var(--fg-muted); margin-top: 4px;">Свободно на диске</div>
+                            </div>
+                            <div style="text-align: center; padding: 16px; background: var(--bg-elevated); border-radius: 10px; border: 1px solid var(--card-border);">
+                                <div style="font-size: 2rem; font-weight: 700; color: var(--accent);">v1.0.0</div>
+                                <div style="font-size: 0.75rem; color: var(--fg-muted); margin-top: 4px;">Версия Itemzflow</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Settings -->
+                <section class="section">
+                    <div class="panel">
+                        <h3 class="panel-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Настройки</h3>
+                        <div class="nav-tabs" role="tablist" style="margin-bottom: 16px;">
+                            <button class="nav-tab active" role="tab" aria-selected="true">Общие</button>
+                            <button class="nav-tab" role="tab" aria-selected="false">Сеть</button>
+                            <button class="nav-tab" role="tab" aria-selected="false">Вид</button>
+                        </div>
+                        <div class="settings-list">
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <span class="setting-label">FTP сервер</span>
+                                    <span class="setting-desc">Включить FTP для передачи файлов</span>
+                                </div>
+                                <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <span class="setting-label">Автообновление игр</span>
+                                    <span class="setting-desc">Проверять обновления при запуске</span>
+                                </div>
+                                <label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <span class="setting-label">Показывать обложки</span>
+                                    <span class="setting-desc">Загружать обложки из интернета</span>
+                                </div>
+                                <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <span class="setting-label">Тёмная тема</span>
+                                    <span class="setting-desc">Всегда использовать тёмную тему</span>
+                                </div>
+                                <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <span class="setting-label">Звуки интерфейса</span>
+                                    <span class="setting-desc">Воспроизводить звуки навигации</span>
+                                </div>
+                                <label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div style="display: flex; align-items: center; gap: 12px; color: var(--fg-muted); font-size: 0.85rem;">
+                <span>Itemzflow PS5 Fork v1.0.0</span>
+                <span>•</span>
+                <span>Built with OpenOrbis v0.5.4</span>
+                <span>•</span>
+                <span>LLVM 18</span>
+            </div>
+            <div class="footer-links">
+                <a href="https://github.com/LightningMods/Itemzflow" target="_blank">Исходный код</a>
+                <a href="https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain" target="_blank">OpenOrbis Toolchain</a>
+                <a href="#" target="_blank">Документация</a>
+                <a href="#" target="_blank">Сообщить об ошибке</a>
+            </div>
+        </div>
+    </footer>
+
+    <div class="controls-hint" role="region" aria-label="Подсказки управления">
+        <div class="hint-item"><span class="hint-key">← → ↑ ↓</span>Навигация</div>
+        <div class="hint-item"><span class="hint-key">✕</span>Выбрать / Запустить</div>
+        <div class="hint-item"><span class="hint-key">○</span>Назад / Отмена</div>
+        <div class="hint-item"><span class="hint-key">△</span>Меню / Опции</div>
+        <div class="hint-item"><span class="hint-key">L1/R1</span>Вкладки</div>
+        <div class="hint-item"><span class="hint-key">Options</span>Настройки</div>
+    </div>
+
+    <script>
+        // Game data - matches what's in the actual PKG assets
+        const games = [
+            { title: "God of War Ragnarök", platform: "PS5", type: "ps5", cover: "https://via.placeholder.com/200x260/1a1a2e/00d9a5?text=GoW+Ragnar%C3%B6k", progress: 100, size: "98.4 GB" },
+            { title: "Spider-Man 2", platform: "PS5", type: "ps5", cover: "https://via.placeholder.com/200x260/1a1a2e/00d9a5?text=Spider-Man+2", progress: 100, size: "85.2 GB" },
+            { title: "The Last of Us Part I", platform: "PS5", type: "ps5", cover: "https://via.placeholder.com/200x260/1a1a2e/00d9a5?text=TLOU+Part+I", progress: 100, size: "72.8 GB" },
+            { title: "Elden Ring", platform: "PS4", type: "ps4", cover: "https://via.placeholder.com/200x260/1a1a2e/0070d1?text=Elden+Ring", progress: 100, size: "44.3 GB" },
+            { title: "Bloodborne", platform: "PS4", type: "ps4", cover: "https://via.placeholder.com/200x260/1a1a2e/0070d1?text=Bloodborne", progress: 100, size: "35.7 GB" },
+            { title: "Ghost of Tsushima", platform: "PS4", type: "ps4", cover: "https://via.placeholder.com/200x260/1a1a2e/0070d1?text=Ghost+of+Tsushima", progress: 100, size: "41.2 GB" },
+            { title: "FTP Server v2.1", platform: "Homebrew", type: "homebrew", cover: "https://via.placeholder.com/200x260/1a1a2e/00d9a5?text=FTP+Server", progress: 100, size: "2.1 MB" },
+            { title: "PS4 Cheater v1.5", platform: "Homebrew", type: "homebrew", cover: "https://via.placeholder.com/200x260/1a1a2e/00d9a5?text=PS4+Cheater", progress: 100, size: "8.4 MB" },
+            { title: "Save Manager v3.0", platform: "Homebrew", type: "homebrew", cover: "https://via.placeholder.com/200x260/1a1a2e/00d9a5?text=Save+Manager", progress: 100, size: "5.7 MB" },
+            { title: "Theme Installer", platform: "Homebrew", type: "homebrew", cover: "https://via.placeholder.com/200x260/1a1a2e/00d9a5?text=Theme+Installer", progress: 100, size: "3.2 MB" },
+            { title: "Horizon Forbidden West", platform: "PS5", type: "ps5", cover: "https://via.placeholder.com/200x260/1a1a2e/00d9a5?text=Horizon+FW", progress: 0, size: "89.1 GB", update: true },
+            { title: "Gran Turismo 7", platform: "PS5", type: "ps5", cover: "https://via.placeholder.com/200x260/1a1a2e/00d9a5?text=GT7", progress: 0, size: "102 GB", update: true },
+        ];
+
+        const grid = document.getElementById('gameGrid');
+
+        function createGameTile(game) {
+            const tile = document.createElement('article');
+            tile.className = 'game-tile';
+            tile.setAttribute('role', 'listitem');
+            tile.setAttribute('tabindex', '0');
+            tile.innerHTML = `
+                <div class="game-cover">
+                    <img class="game-cover-img" src="${game.cover}" alt="${game.title} cover" loading="lazy">
+                    <span class="game-badge badge-${game.type}">${game.platform}</span>
+                    ${game.update ? '<span class="game-badge badge-update" style="top:40px;">Update</span>' : ''}
+                    <button class="game-play-btn" aria-label="Запустить ${game.title}">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21"/></svg>
+                    </button>
+                </div>
+                <div class="game-info">
+                    <div class="game-title">${game.title}</div>
+                    <div class="game-meta">
+                        <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>${game.size}</span>
+                    </div>
+                </div>
+            `;
+            return tile;
+        }
+
+        games.forEach(game => grid.appendChild(createGameTile(game)));
+
+        // Particle system
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 15; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.style.left = Math.random() * 100 + '%';
+            p.style.animationDelay = Math.random() * 8 + 's';
+            p.style.animationDuration = (6 + Math.random() * 4) + 's';
+            p.style.width = p.style.height = (2 + Math.random() * 3) + 'px';
+            particlesContainer.appendChild(p);
+        }
+
+        // Keyboard navigation for game tiles
+        document.querySelectorAll('.game-tile').forEach(tile => {
+            tile.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    tile.click();
+                }
+            });
+        });
+
+        // Tab switching
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                tab.setAttribute('aria-selected', 'true');
+            });
+        });
+
+        // Toggle switches
+        document.querySelectorAll('.toggle input').forEach(input => {
+            input.addEventListener('change', () => {
+                // Could save to localStorage here
+            });
+        });
+
+        // Respect reduced motion
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.documentElement.style.setProperty('--animation-duration', '0.01ms');
+        }
+
+        console.log('Itemzflow PS5 Fork Preview loaded');
+        console.log('PKG: IV0002-ITEM00001_00-STOREUPD00000000.pkg (23 MB)');
+        console.log('Release: https://github.com/kiabi-design/Itemzflow/releases/tag/v1.0.0');
+    </script>
+</body>
+</html>

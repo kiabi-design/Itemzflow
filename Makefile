@@ -166,16 +166,16 @@ install:
 # Workaround: copy ELF as SELF (works on jailbroken PS4 with HEN)
 # For proper signing, a working create-fself or different toolchain is needed
 eboot:
-	cp bin/homebrew.elf bin/ItemzCore.self
-	@echo "Created ItemzCore.self (unsigned ELF) - for jailbroken PS4 with HEN"
+	cp bin/homebrew.elf bin/ItemzCore5.self
+	@echo "Created ItemzCore5.self (unsigned ELF) - for jailbroken PS4 with HEN"
 
 # Keep oelf as alias
 oelf:
 	@echo "OELF step skipped"
 
-# Build PKG - use PkgTool.Core from toolchain
+# Build PKG - use PkgTool.Core from toolchain (fork version)
 pkg_build:
-	DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 $(ORBISDEV)/bin/linux/PkgTool.Core pkg_build App-Media-Assets/itemzflow.gp4 .
+	DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 $(ORBISDEV)/bin/linux/PkgTool.Core pkg_build App-Media-Assets/itemzflow_fork.gp4 .
 
 # Clean
 clean:

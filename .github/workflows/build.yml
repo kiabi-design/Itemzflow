@@ -216,7 +216,7 @@ jobs:
             exit 1
           fi
 
-      # Create PKG
+      # Create PKG (Fork version - non-conflicting with original)
       - name: Install libssl1.1 for PkgTool.Core (.NET Core dependency)
         run: |
           sudo apt-get update
@@ -252,21 +252,19 @@ jobs:
             exit 1
           fi
 
-      - name: Create PKG
+      - name: Create PKG (Fork - ItemzCore5.self)
         run: |
           PKGTOOL="${PKGTOOL_PATH}"
           echo "Using pkgTool: $PKGTOOL"
           # PkgTool.Core is a .NET Core self-contained executable (Linux version)
           # Need to set DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 to avoid ICU dependency
-          # The gp4 file is inside App-Media-Assets/ but has orig_path values with
-          # "App-Media-Assets/" prefix, causing double path when tool resolves relative to gp4 dir.
-          # Fix: create a temporary gp4 file with corrected paths (strip "App-Media-Assets/" prefix)
-          # Also copy ItemzCore.self to App-Media-Assets/bin/ where the tool expects it
+          # The fork gp4 references ItemzCore5.self in bin/ and uses param_fork.sfo
+          # Also copy ItemzCore.self to App-Media-Assets/bin/ItemzCore5.self where the fork gp4 expects it
           mkdir -p App-Media-Assets/bin
-          cp bin/ItemzCore.self App-Media-Assets/bin/
+          cp bin/ItemzCore.self App-Media-Assets/bin/ItemzCore5.self
           cd App-Media-Assets
-          sed 's|orig_path="App-Media-Assets/|orig_path="|g' itemzflow.gp4 > itemzflow_fixed.gp4
-          DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 "$PKGTOOL" pkg_build itemzflow_fixed.gp4 . 2>&1 | tee ../pkg_build.log
+          sed 's|orig_path="App-Media-Assets/|orig_path="|g' itemzflow_fork.gp4 > itemzflow_fork_fixed.gp4
+          DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 "$PKGTOOL" pkg_build itemzflow_fork_fixed.gp4 . 2>&1 | tee ../pkg_build_fork.log
           cd ..
           # The tool may output PKG to different locations - search for it
           echo "Searching for PKG file..."
@@ -276,10 +274,10 @@ jobs:
             echo "PKG created successfully at: $PKG_FILE"
             ls -la "$PKG_FILE"
             # Move to expected location for artifact upload
-            cp "$PKG_FILE" App-Media-Assets/itemzflow.pkg
+            cp "$PKG_FILE" App-Media-Assets/itemzflow_fork.pkg
           else
             echo "ERROR: PKG not found"
-            cat pkg_build.log
+            cat pkg_build_fork.log
             exit 1
           fi
 
