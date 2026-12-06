@@ -94,8 +94,14 @@ jobs:
           sed -i "s/re\.sub('\\\\s+', '', val)/re.sub(r'\\\\s+', '', val)/g" "$MAKE_FSELF"
           # Fix: any other .decode('hex') occurrences
           sed -i "s/\.decode('hex')/.fromhex()/g" "$MAKE_FSELF"
+          # Fix: MAGIC constants must be bytes literals in Python 3 (b'...' not '...')
+          # ElfEHdr.MAGIC = '\x7FELF' -> b'\x7FELF'
+          sed -i "s/MAGIC = '\\\\x7FELF'/MAGIC = b'\\\\x7FELF'/g" "$MAKE_FSELF"
+          # SignedElfFile.MAGIC = '\x4F\x15\x3D\x1D' -> b'\x4F\x15\x3D\x1D'
+          sed -i "s/MAGIC = '\\\\x4F\\\\x15\\\\x3D\\\\x1D'/MAGIC = b'\\\\x4F\\\\x15\\\\x3D\\\\x1D'/g" "$MAKE_FSELF"
           # Verify patches applied
           echo "Checking patched file..."
+          grep -n "MAGIC = b" "$MAKE_FSELF"
           grep -n "fromhex" "$MAKE_FSELF" | head -5
           grep -n "re.sub" "$MAKE_FSELF" | head -5
           python3 "$MAKE_FSELF" --help 2>&1 | head -20
