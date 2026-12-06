@@ -163,27 +163,30 @@ install:
 	@echo "Installed!"
 
 # Create SELF - use create-fself from toolchain to create proper fself
-# Try multiple approaches: direct ELF->SELF, or via OELF if orbis-elf-create available
+# Correct syntax: create-fself -authinfo <auth> -in <input.elf> -eboot <output.self>
 eboot:
 	@echo "Creating ItemzCore5.self using create-fself..."
 	@mkdir -p bin
-	# Try create-fself with ELF directly (positional args)
 	export OO_PS4_TOOLCHAIN="$(ORBISDEV)" && \
 	if command -v create-fself >/dev/null 2>&1; then \
-		create-fself -authinfo $(AUTH_INFO) -in bin/homebrew.elf -eboot -out bin/ItemzCore5.self 2>/dev/null || \
-		create-fself bin/homebrew.elf bin/ItemzCore5.self 2>/dev/null || \
-		(create-fself --help 2>&1 | head -20 && echo "Trying alternative syntax..." && \
-		 create-fself -authinfo $(AUTH_INFO) bin/homebrew.elf bin/ItemzCore5.self 2>/dev/null); \
+		echo "Using create-fself with -in -eboot syntax..."; \
+		create-fself -authinfo $(AUTH_INFO) -in bin/homebrew.elf -eboot bin/ItemzCore5.self; \
 	else \
-		echo "create-fself not found, checking toolchain..."; \
-		find $(ORBISDEV) -name "create-fself" -type f 2>/dev/null | head -5; \
+		echo "create-fself not in PATH, searching toolchain..."; \
+		CREATE_FSELF=$$(find $(ORBISDEV) -name "create-fself" -type f 2>/dev/null | head -1); \
+		if [ -n "$$CREATE_FSELF" ]; then \
+			echo "Found at: $$CREATE_FSELF"; \
+			$$CREATE_FSELF -authinfo $(AUTH_INFO) -in bin/homebrew.elf -eboot bin/ItemzCore5.self; \
+		else \
+			echo "create-fself not found in toolchain"; \
+		fi; \
 	fi
 	# If create-fself failed, try orbis-elf-create -> create-fself pipeline
 	if [ ! -f bin/ItemzCore5.self ] || [ ! -s bin/ItemzCore5.self ]; then \
 		echo "Trying orbis-elf-create -> create-fself pipeline..."; \
 		if command -v orbis-elf-create >/dev/null 2>&1; then \
 			orbis-elf-create bin/homebrew.elf bin/homebrew.oelf && \
-			create-fself -authinfo $(AUTH_INFO) -in bin/homebrew.oelf -lib -out bin/ItemzCore5.self; \
+			create-fself -authinfo $(AUTH_INFO) -in bin/homebrew.oelf -lib bin/ItemzCore5.self; \
 		else \
 			echo "orbis-elf-create not found"; \
 		fi; \
