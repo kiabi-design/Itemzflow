@@ -2015,8 +2015,8 @@ struct xml_parse_result {
     xml_parse_result(xml_parse_status status_, size_t offset_, xml_encoding encoding_)
         : status(status_), offset(offset_), encoding(encoding_) {}
 
-    // Conversion to bool - matching pugixml.hpp
-    operator bool() const { return status == status_ok; }
+    // Conversion to bool - matching pugixml.hpp (defined out-of-line for linker)
+    operator bool() const;
 
     xml_parse_status status;
     size_t offset;
@@ -2024,7 +2024,6 @@ struct xml_parse_result {
 };
 
 // xml_parse_result::operator bool() - out-of-line definition for linker
-// (inline in struct doesn't get emitted if not used in this TU)
 xml_parse_result::operator bool() const { return status == status_ok; }
 
 // Internal structs (defined FIRST so classes can use them)
