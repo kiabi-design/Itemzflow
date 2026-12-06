@@ -63,15 +63,13 @@ BuildPath ?= build
 
 # Linker flags - Minimal set for OpenOrbis toolchain v0.5.4
 # The toolchain only provides .so files in lib/, no static .a libraries or crt files
-# We use -nodefaultlibs -nostartfiles to avoid default libraries/startup but keep dynamic linking
-# All PS4 system calls AND GLES2/EGL functions are stubbed in source/ps4_stubs.cpp
-# We explicitly link only what we need: c, c++, c++abi, m, pthread
-# Link as EXECUTABLE (ET_EXEC) for make_fself.py compatibility
-# Use -nostartfiles and provide our own _start in asm.s that calls main
-# Add dynamic linker path for PS4 (/libexec/ld-elf.so.1)
+# Link as SHARED LIBRARY (ET_DYN) for create-fself compatibility
+# create-fself expects ET_DYN with main entry point for -eboot
+# -shared -fPIC: create position-independent shared library
+# -Wl,-e,main: set entry point to main (not _start)
 # --export-dynamic: export all symbols to .dynsym
 # --no-as-needed: force DT_NEEDED entries for all specified libraries
-LinkerFlags += -nodefaultlibs -nostartfiles -Wl,--dynamic-linker=/libexec/ld-elf.so.1 -Wl,-e,_start -Wl,--export-dynamic -Wl,--no-as-needed -lc -lc++ -lc++abi -lm -lpthread
+LinkerFlags += -nodefaultlibs -shared -fPIC -Wl,-e,main -Wl,--export-dynamic -Wl,--no-as-needed -lc -lc++ -lc++abi -lm -lpthread
 
 # Compiler flags
 CompilerFlagsCpp += $(TargetFlags)
@@ -110,7 +108,7 @@ IncludePath += $(foreach d,$(wildcard $(ORBISDEV)/lib/clang/*/include),-isystem 
 LibraryPath += -L$(ORBISDEV)/usr/lib
 LibraryPath += -L$(ORBISDEV)/lib
 
-# Source files - ORIGINAL + PS5 UI
+# Source files - ORIGINAL + PS5 UI (asm.s excluded for shared library build)
 SourceFiles = source/main.cpp \
               source/GLES2_rects.cpp \
               source/GLES2_ani.cpp \
@@ -144,8 +142,7 @@ SourceFiles = source/main.cpp \
               source/utils.cpp \
               source/zip.cpp \
               source/feature_classes.cpp \
-              source/ps4_stubs.cpp \
-              source/asm.s
+              source/ps4_stubs.cpp
 
 # Object files
 ObjectFiles = $(SourceFiles:.cpp=.o)
@@ -171,23 +168,31 @@ install:
 	@cp $(OutPath)/homebrew.self /hostapp/homebrew.self
 	@echo "Installed!"
 
-# Create SELF - use make_fself.py (working alternative to broken create-fself in OpenOrbis v0.5.4)
+# Create SELF - use create-fself from OpenOrbis toolchain (proper SELF signing)
+# Fallback to make_fself.py if create-fself not available
 eboot:
 	@echo "Creating ItemzCore5.self..."
 	@mkdir -p bin
-	@MAKE_FSELF=$$(find $(ORBISDEV) -name "make_fself.py" -type f 2>/dev/null | head -1); \
-	if [ -z "$$MAKE_FSELF" ]; then \
-		MAKE_FSELF=$$(find .tools/scripts -name "make_fself.py" -type f 2>/dev/null | head -1); \
-	fi; \
-	if [ -z "$$MAKE_FSELF" ]; then \
-		echo "ERROR: make_fself.py not found"; \
-		exit 1; \
-	fi; \
-	echo "Using make_fself.py..."; \
-	if [ -n "$(AUTH_INFO)" ]; then \
-		python3 $$MAKE_FSELF --auth-info $(AUTH_INFO) bin/homebrew.elf bin/ItemzCore5.self; \
+	@CREATE_FSELF=$$(find $(ORBISDEV) -name "create-fself" -type f 2>/dev/null | head -1); \
+	if [ -n "$$CREATE_FSELF" ]; then \
+		echo "Using create-fself: $$CREATE_FSELF"; \
+		$$CREATE_FSELF -in bin/homebrew.elf -eboot bin/ItemzCore5.self 2>&1 | tee eboot.log; \
 	else \
-		python3 $$MAKE_FSELF bin/homebrew.elf bin/ItemzCore5.self; \
+		echo "create-fself not found, falling back to make_fself.py..."; \
+		MAKE_FSELF=$$(find $(ORBISDEV) -name "make_fself.py" -type f 2>/dev/null | head -1); \
+		if [ -z "$$MAKE_FSELF" ]; then \
+			MAKE_FSELF=$$(find .tools/scripts -name "make_fself.py" -type f 2>/dev/null | head -1); \
+		fi; \
+		if [ -z "$$MAKE_FSELF" ]; then \
+			echo "ERROR: make_fself.py not found"; \
+			exit 1; \
+		fi; \
+		echo "Using make_fself.py..."; \
+		if [ -n "$(AUTH_INFO)" ]; then \
+			python3 $$MAKE_FSELF --auth-info $(AUTH_INFO) bin/homebrew.elf bin/ItemzCore5.self; \
+		else \
+			python3 $$MAKE_FSELF bin/homebrew.elf bin/ItemzCore5.self; \
+		fi; \
 	fi
 	# Verify SELF was created
 	@if [ -f bin/ItemzCore5.self ] && [ -s bin/ItemzCore5.self ]; then \
