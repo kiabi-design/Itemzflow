@@ -78,23 +78,19 @@ jobs:
             "https://raw.githubusercontent.com/zeux/pugixml/v1.14/src/pugiconfig.hpp"
           echo "pugixml headers downloaded to external/pugixml/"
 
-      # Download make_fself.py (working alternative to broken create-fself in OpenOrbis v0.5.4)
-      - name: Download make_fself.py
-        run: |
-          mkdir -p "${{ github.workspace }}/.tools/scripts"
-          curl -L -o "${{ github.workspace }}/.tools/scripts/make_fself.py" \
-            "https://raw.githubusercontent.com/OpenOrbis/OpenOrbis-PS4-Toolchain/v0.5.4/scripts/make_fself.py"
-          chmod +x "${{ github.workspace }}/.tools/scripts/make_fself.py"
-          echo "make_fself.py downloaded to .tools/scripts/"
-
-      # Patch make_fself.py for Python 3 compatibility
+      # Patch make_fself.py in toolchain for Python 3 compatibility
+      # The toolchain already includes make_fself.py in its scripts directory
       - name: Patch make_fself.py for Python 3
         run: |
-          MAKE_FSELF="${{ github.workspace }}/.tools/scripts/make_fself.py"
+          MAKE_FSELF="${ORBISDEV}/scripts/make_fself.py"
+          if [ ! -f "$MAKE_FSELF" ]; then
+            # Fallback: check bin/linux directory
+            MAKE_FSELF=$(find "${ORBISDEV}" -name "make_fself.py" -type f 2>/dev/null | head -1)
+          fi
           echo "Patching $MAKE_FSELF for Python 3..."
           # Fix: val.decode('hex') -> bytes.fromhex(val) (Python 3 compatibility)
           sed -i "s/val\.decode('hex')/bytes.fromhex(val)/g" "$MAKE_FSELF"
-          # Fix: invalid escape sequence \s -> \\s
+          # Fix: invalid escape sequence \s -> \\s (raw string)
           sed -i "s/re\.sub('\\\\s+', '', val)/re.sub(r'\\\\s+', '', val)/g" "$MAKE_FSELF"
           # Fix: any other .decode('hex') occurrences
           sed -i "s/\.decode('hex')/.fromhex()/g" "$MAKE_FSELF"
