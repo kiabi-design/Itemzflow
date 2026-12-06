@@ -209,9 +209,24 @@ jobs:
           fi
 
       # Create PKG
+      - name: Find pkgTool
+        run: |
+          echo "=== Searching for pkgTool ==="
+          PKGTOOL_PATH=$(find "${ORBISDEV}" -name "pkgTool" -type f 2>/dev/null | head -1)
+          if [ -n "$PKGTOOL_PATH" ]; then
+            echo "Found pkgTool at: $PKGTOOL_PATH"
+            echo "PKGTOOL_PATH=$PKGTOOL_PATH" >> $GITHUB_ENV
+          else
+            echo "ERROR: pkgTool not found in toolchain"
+            find "${ORBISDEV}" -type f -name "*.py" 2>/dev/null | head -20
+            exit 1
+          fi
+
       - name: Create PKG
         run: |
-          make pkg_build 2>&1 | tee pkg_build.log
+          PKGTOOL="${PKGTOOL_PATH}"
+          echo "Using pkgTool: $PKGTOOL"
+          "$PKGTOOL" pkg_build ../App-Media-Assets/itemzflow.gp4 . 2>&1 | tee pkg_build.log
           if [ -f App-Media-Assets/itemzflow.pkg ]; then
             echo "PKG created successfully"
             ls -la App-Media-Assets/itemzflow.pkg
