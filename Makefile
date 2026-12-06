@@ -164,13 +164,13 @@ install:
 
 # Create OELF - use create-fself with -out flag
 oelf:
-	$(ORBISDEV)/bin/linux/create-fself -in bin/homebrew.elf -out bin/homebrew.oelf >/dev/null 2>&1
+	export OO_PS4_TOOLCHAIN="$(ORBISDEV)" && $(ORBISDEV)/bin/linux/create-fself -in bin/homebrew.elf -out bin/homebrew.oelf
 
 # Create SELF - use create-fself binary from toolchain
 # create-fself uses -authinfo (not --auth-info), -in for input, -eboot for output
 # Depends on oelf target to create homebrew.oelf first
 eboot: oelf
-	$(ORBISDEV)/bin/linux/create-fself -authinfo $(AUTH_INFO) -in bin/homebrew.oelf -eboot bin/ItemzCore.self
+	export OO_PS4_TOOLCHAIN="$(ORBISDEV)" && $(ORBISDEV)/bin/linux/create-fself -authinfo $(AUTH_INFO) -in bin/homebrew.oelf -eboot bin/ItemzCore.self
 
 # Build PKG - use PkgTool.Core from toolchain
 pkg_build:
