@@ -213,6 +213,19 @@ jobs:
             exit 1
           fi
 
+      # Verify ELF file is valid
+      - name: Verify ELF file
+        run: |
+          echo "=== ELF file info ==="
+          ls -la bin/homebrew.elf
+          file bin/homebrew.elf
+          echo "=== ELF header ==="
+          readelf -h bin/homebrew.elf 2>&1 || true
+          echo "=== ELF sections ==="
+          readelf -S bin/homebrew.elf 2>&1 || true
+          echo "=== ELF program headers ==="
+          readelf -l bin/homebrew.elf 2>&1 || true
+
       # Create SELF (ItemzCore.self)
       - name: Create SELF
         run: |
