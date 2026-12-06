@@ -236,7 +236,8 @@ jobs:
           PKGTOOL="${PKGTOOL_PATH}"
           echo "Using pkgTool: $PKGTOOL"
           # PkgTool.Core is a .NET Core self-contained executable (Linux version)
-          "$PKGTOOL" pkg_build ../App-Media-Assets/itemzflow.gp4 . 2>&1 | tee pkg_build.log
+          # Need to set DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 to avoid ICU dependency
+          DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 "$PKGTOOL" pkg_build ../App-Media-Assets/itemzflow.gp4 . 2>&1 | tee pkg_build.log
           if [ -f App-Media-Assets/itemzflow.pkg ]; then
             echo "PKG created successfully"
             ls -la App-Media-Assets/itemzflow.pkg
