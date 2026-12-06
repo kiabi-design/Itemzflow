@@ -78,23 +78,84 @@ jobs:
             "https://raw.githubusercontent.com/zeux/pugixml/v1.14/src/pugiconfig.hpp"
           echo "pugixml headers downloaded to external/pugixml/"
 
-      # Build fixed create-fself from source (OpenOrbis toolchain v0.5.4 has bug in GenerateDynlibData)
-      # The bug: create-fself unconditionally calls GenerateDynlibData for eboot (executables),
+      # Build fixed create-fself from source (OpenOrbis toolchain v0.5.4 has bugs)
+      # Bug 1: create-fself unconditionally calls GenerateDynlibData for eboot (executables),
       # but GenerateDynlibData is only meant for libraries (SPRX). This causes a panic.
-      # Fix: Only call GenerateDynlibData when isLib=true.
+      # Fix 1: Only call GenerateDynlibData when isLib=true.
+      # Bug 2: GenerateProgramHeaders assumes .data.sce_process_param section exists,
+      # but ELFs built with -nostartfiles don't have it. Causes nil pointer dereference.
+      # Fix 2: Handle nil procParamSection, skip SCE_DYNLIBDATA for executables.
       - name: Build fixed create-fself from source
         run: |
           cd "${{ github.workspace }}"
           git clone https://github.com/OpenOrbis/create-fself.git create-fself-src
           cd create-fself-src
-          # Apply fix: only call GenerateDynlibData for libraries, not executables
+          # Fix 1: only call GenerateDynlibData for libraries, not executables
           sed -i '/err = orbisElf.GenerateDynlibData(sdkPath, \*libPath)/,/check(err)/ {
             s/err = orbisElf.GenerateDynlibData(sdkPath, \*libPath)/if isLib {\n\t\terr = orbisElf.GenerateDynlibData(sdkPath, *libPath)\n\t}/
             s/check(err)/\tcheck(err)/
           }' cmd/create-fself/main.go
-          # Verify the fix
-          echo "=== Checking fix applied ==="
+          # Fix 2: handle nil procParamSection in GenerateProgramHeaders
+          # Also skip SCE_DYNLIBDATA header for executables (only for libraries)
+          cat > /tmp/fix_program_headers.go << 'EOF'
+          // Generate PS4-specific headers
+          // procParamSection might be nil if the ELF was built without standard crt files (e.g., -nostartfiles)
+          // In that case, we need to create a minimal proc param section
+          var procParamOffset, procParamAddr, procParamSize uint64
+          if procParamSection != nil {
+              procParamOffset = procParamSection.Offset
+              procParamAddr = procParamSection.Addr
+              procParamSize = procParamSection.Size
+          } else {
+              // Create a minimal proc param section at the end of the file
+              // This is a fallback for ELFs built without standard startup files
+              procParamOffset = uint64(orbisElf.WrittenBytes)
+              procParamAddr = 0 // Will be set by loader
+              procParamSize = 0x50 // Minimal size for SceProcessParam
+          }
+          sceProcParamHeader := generateSceProcParamHeader(orbisElf.IsLibrary, procParamOffset, procParamAddr, procParamSize)
+
+          orbisElf.ProgramHeaders = append(orbisElf.ProgramHeaders, sceProcParamHeader)
+
+          // SCE_DYNLIBDATA is only needed for libraries (SPRX), not executables (eboot)
+          if orbisElf.IsLibrary {
+              sceDynlibDataHeader := generateSceDynlibDataHeader(_offsetOfDynlibData, _sizeOfDynlibData)
+              orbisElf.ProgramHeaders = append(orbisElf.ProgramHeaders, sceDynlibDataHeader)
+          }
+EOF
+          # Apply fix to OELFGenProgramHeaders.go - replace the header generation section
+          sed -i '/\/\/ Generate PS4-specific headers/,/orbisElf.ProgramHeaders = append(orbisElf.ProgramHeaders, sceProcParamHeader, sceDynlibDataHeader)/ {
+            /\/\/ Generate PS4-specific headers/,/orbisElf.ProgramHeaders = append(orbisElf.ProgramHeaders, sceProcParamHeader, sceDynlibDataHeader)/c\
+          \/\/ Generate PS4-specific headers\
+          \/\/ procParamSection might be nil if the ELF was built without standard crt files (e.g., -nostartfiles)\
+          \/\/ In that case, we need to create a minimal proc param section\
+          var procParamOffset, procParamAddr, procParamSize uint64\
+          if procParamSection != nil {\
+              procParamOffset = procParamSection.Offset\
+              procParamAddr = procParamSection.Addr\
+              procParamSize = procParamSection.Size\
+          } else {\
+              \/\/ Create a minimal proc param section at the end of the file\
+              \/\/ This is a fallback for ELFs built without standard startup files\
+              procParamOffset = uint64(orbisElf.WrittenBytes)\
+              procParamAddr = 0 \/\/ Will be set by loader\
+              procParamSize = 0x50 \/\/ Minimal size for SceProcessParam\
+          }\
+          sceProcParamHeader := generateSceProcParamHeader(orbisElf.IsLibrary, procParamOffset, procParamAddr, procParamSize)\
+\
+          orbisElf.ProgramHeaders = append(orbisElf.ProgramHeaders, sceProcParamHeader)\
+\
+          \/\/ SCE_DYNLIBDATA is only needed for libraries (SPRX), not executables (eboot)\
+          if orbisElf.IsLibrary {\
+              sceDynlibDataHeader := generateSceDynlibDataHeader(_offsetOfDynlibData, _sizeOfDynlibData)\
+              orbisElf.ProgramHeaders = append(orbisElf.ProgramHeaders, sceDynlibDataHeader)\
+          }
+          }' pkg/oelf/OELFGenProgramHeaders.go
+          # Verify the fixes
+          echo "=== Checking Fix 1 applied (GenerateDynlibData) ==="
           grep -A5 -B5 "GenerateDynlibData" cmd/create-fself/main.go
+          echo "=== Checking Fix 2 applied (procParamSection) ==="
+          grep -A20 "Generate PS4-specific headers" pkg/oelf/OELFGenProgramHeaders.go
           # Build create-fself
           cd cmd/create-fself
           go build -modfile=go-linux.mod -o create-fself
