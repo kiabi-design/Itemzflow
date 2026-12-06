@@ -162,9 +162,9 @@ install:
 	@cp $(OutPath)/homebrew.self /hostapp/homebrew.self
 	@echo "Installed!"
 
-# Create OELF
+# Create OELF - use create-fself with -out flag
 oelf:
-	orbis-elf-create bin/homebrew.elf bin/homebrew.oelf >/dev/null 2>&1
+	$(ORBISDEV)/bin/linux/create-fself -in bin/homebrew.elf -out bin/homebrew.oelf >/dev/null 2>&1
 
 # Create SELF - use create-fself binary from toolchain
 # create-fself uses -authinfo (not --auth-info), -in for input, -eboot for output
