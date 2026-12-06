@@ -217,10 +217,15 @@ jobs:
           fi
 
       # Create PKG
-      - name: Install libssl for PkgTool.Core (.NET Core dependency)
+      - name: Install libssl1.1 for PkgTool.Core (.NET Core dependency)
         run: |
           sudo apt-get update
-          # Ubuntu 24.04 has libssl3, but .NET may need specific version
+          # Ubuntu 24.04 has OpenSSL 3.0 (libssl3), but .NET Core 3.1/6.0 needs OpenSSL 1.1 (libssl1.1)
+          # Install libssl1.1 from Ubuntu 20.04 (focal) repository
+          echo "deb http://archive.ubuntu.com/ubuntu focal main" | sudo tee /etc/apt/sources.list.d/focal.list
+          sudo apt-get update
+          sudo apt-get install -y libssl1.1
+          # Also install libssl3 and libssl-dev as fallback
           sudo apt-get install -y libssl3 libssl-dev
           # Verify installation
           ldconfig -p | grep ssl
