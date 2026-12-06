@@ -1967,48 +1967,29 @@ void GLES2_RenderFillRects_fini(void) {
 }
 
 // ============================================================================
-// pugixml stubs - provide exact signatures needed by linker
-// pugixml.hpp is included in GLES2_itemzflow.cpp but inline functions not emitted
-// We provide out-of-line definitions matching the exact signatures from pugixml v1.14
+// pugixml stubs - include header for exact type definitions, provide out-of-line definitions
+// pugixml.hpp is a header-only library but inline functions may not be emitted in all TUs
+// Include pugixml.hpp to get exact type definitions (xml_encoding, xml_parse_result, etc.)
+// Then provide out-of-line definitions matching the exact signatures from pugixml v1.14
 // ============================================================================
+#include "../external/pugixml/pugixml.hpp"
+
 namespace pugi {
 
-// Forward declarations of types (matching pugixml.hpp)
-struct xml_parse_result {
-    xml_parse_result() : status(0), offset(0), encoding(0) {}
-    operator bool() const { return status == 0; }
-    int status;
-    size_t offset;
-    int encoding;
-};
+// Out-of-line definitions matching pugixml.hpp inline declarations
+xml_document::xml_document() {
+}
 
-struct xml_node;
-struct xml_attribute;
+xml_document::~xml_document() {
+}
 
-struct xml_document {
-    xml_document() {}
-    ~xml_document() {}
-    xml_parse_result load_file(const char* path, unsigned int options, int encoding);
-    xml_node child(const char* name) const;
-};
-
-struct xml_node {
-    xml_node() {}
-    xml_node child(const char* name) const;
-    xml_node next_sibling(const char* name) const;
-    xml_attribute attribute(const char* name) const;
-    operator bool() const { return false; }
-};
-
-struct xml_attribute {
-    xml_attribute() {}
-    const char* value() const { return ""; }
-};
-
-// Out-of-line definitions
-xml_parse_result xml_document::load_file(const char* path, unsigned int options, int encoding) {
+xml_parse_result xml_document::load_file(const char* path, unsigned int options, xml_encoding encoding) {
     (void)path; (void)options; (void)encoding;
     return xml_parse_result();
+}
+
+xml_parse_result::operator bool() const {
+    return status == status_ok;
 }
 
 xml_node xml_document::child(const char* name) const {
@@ -2029,6 +2010,15 @@ xml_node xml_node::next_sibling(const char* name) const {
 xml_attribute xml_node::attribute(const char* name) const {
     (void)name;
     return xml_attribute();
+}
+
+const char* xml_attribute::value() const {
+    return "";
+}
+
+// Safe bool idiom for xml_node (old-style bool conversion)
+xml_node::operator void (xml_node::*)() const {
+    return 0;
 }
 
 } // namespace pugi
