@@ -65,6 +65,19 @@ namespace PS5IconsInternal {
     void DrawSettings(const vec4& rect, const vec3& accent, bool selected, float time);
     void DrawSearch(const vec4& rect, const vec3& accent, bool selected, float time);
 
+    // PS5 DualSense Button Glyphs
+    void DrawCross(const vec4& rect, const vec3& accent, bool selected, float time);
+    void DrawCircle(const vec4& rect, const vec3& accent, bool selected, float time);
+    void DrawTriangle(const vec4& rect, const vec3& accent, bool selected, float time);
+    void DrawSquare(const vec4& rect, const vec3& accent, bool selected, float time);
+    void DrawOptions(const vec4& rect, const vec3& accent, bool selected, float time);
+    void DrawL1(const vec4& rect, const vec3& accent, bool selected, float time);
+    void DrawR1(const vec4& rect, const vec3& accent, bool selected, float time);
+    void DrawDpadUp(const vec4& rect, const vec3& accent, bool selected, float time);
+    void DrawDpadDown(const vec4& rect, const vec3& accent, bool selected, float time);
+    void DrawDpadLeft(const vec4& rect, const vec3& accent, bool selected, float time);
+    void DrawDpadRight(const vec4& rect, const vec3& accent, bool selected, float time);
+
     // Helper primitives
     void DrawCircle(float cx, float cy, float r, const vec4& color, int segments = 32);
     void DrawCircleOutline(float cx, float cy, float r, float thickness, const vec4& color, int segments = 32);

@@ -232,7 +232,7 @@ static void PS5UI_RenderHero(int width, int height) {
     float playBtnW = 180.0f;
     float playBtnH = 48.0f;
 
-    vec4 playAccent = { app.accentColor.r, app.accentColor.g, app.accentColor.b };
+    vec3 playAccent = { app.accentColor.r, app.accentColor.g, app.accentColor.b };
     vec4 pillRect = { buttonX, buttonY, playBtnW, playBtnH };
 
     // Render pill button background via shader (text rendered separately)
