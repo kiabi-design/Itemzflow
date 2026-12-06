@@ -78,6 +78,16 @@ jobs:
             "https://raw.githubusercontent.com/zeux/pugixml/v1.14/src/pugiconfig.hpp"
           echo "pugixml headers downloaded to external/pugixml/"
 
+      # Download make_fself.py (working alternative to broken create-fself in OpenOrbis v0.5.4)
+      - name: Download make_fself.py
+        run: |
+          mkdir -p "${{ github.workspace }}/.tools/scripts"
+          curl -L -o "${{ github.workspace }}/.tools/scripts/make_fself.py" \
+            "https://raw.githubusercontent.com/OpenOrbis/OpenOrbis-PS4-Toolchain/v0.5.4/scripts/make_fself.py"
+          chmod +x "${{ github.workspace }}/.tools/scripts/make_fself.py"
+          echo "make_fself.py downloaded to .tools/scripts/"
+          python3 "${{ github.workspace }}/.tools/scripts/make_fself.py" --help 2>&1 | head -20
+
       # Patch toolchain math.h to fix signbit/fpclassify/isfinite/isinf/isnan conflicts
       # The toolchain's math.h declares these as static inline functions for float/double/long double
       # with C linkage, which conflicts in C++ mode. We patch it to only declare the double version.

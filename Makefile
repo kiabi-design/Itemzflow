@@ -62,13 +62,12 @@ BuildPath ?= build
 # We use -nodefaultlibs -nostartfiles to avoid default libraries/startup but keep dynamic linking
 # All PS4 system calls AND GLES2/EGL functions are stubbed in source/ps4_stubs.cpp
 # We explicitly link only what we need: c, c++, c++abi, m, pthread
-# Link as SHARED LIBRARY (ET_DYN) for create-fself -lib compatibility
-# create-fself from OpenOrbis v0.5.4 panics on executable ELF with -eboot flag
-# -shared: produce ET_DYN shared library
-# -fPIC: position independent code (required for shared library)
-# --export-dynamic: export all symbols to .dynsym for create-fself
+# Link as EXECUTABLE (ET_EXEC) for make_fself.py compatibility
+# Use -nostartfiles and provide our own _start in asm.s that calls main
+# Add dynamic linker path for PS4 (/libexec/ld-elf.so.1)
+# --export-dynamic: export all symbols to .dynsym
 # --no-as-needed: force DT_NEEDED entries for all specified libraries
-LinkerFlags += -nodefaultlibs -nostartfiles -shared -fPIC -Wl,--export-dynamic -Wl,--no-as-needed -lc -lc++ -lc++abi -lm -lpthread
+LinkerFlags += -nodefaultlibs -nostartfiles -fPIC -Wl,--dynamic-linker=/libexec/ld-elf.so.1 -Wl,-e,_start -Wl,--export-dynamic -Wl,--no-as-needed -lc -lc++ -lc++abi -lm -lpthread
 
 # Compiler flags
 CompilerFlagsCpp += $(TargetFlags)
@@ -168,18 +167,20 @@ install:
 	@cp $(OutPath)/homebrew.self /hostapp/homebrew.self
 	@echo "Installed!"
 
-# Create SELF - use create-fself from toolchain with -lib flag (requires shared library ELF)
+# Create SELF - use make_fself.py (working alternative to broken create-fself in OpenOrbis v0.5.4)
 eboot:
 	@echo "Creating ItemzCore5.self..."
 	@mkdir -p bin
-	@export OO_PS4_TOOLCHAIN="$(ORBISDEV)"; \
-	CREATE_FSELF=$$(command -v create-fself 2>/dev/null || find $(ORBISDEV) -name "create-fself" -type f 2>/dev/null | head -1); \
-	if [ -z "$$CREATE_FSELF" ]; then \
-		echo "ERROR: create-fself not found in toolchain"; \
+	@MAKE_FSELF=$$(find $(ORBISDEV) -name "make_fself.py" -type f 2>/dev/null | head -1); \
+	if [ -z "$$MAKE_FSELF" ]; then \
+		MAKE_FSELF=$$(find .tools/scripts -name "make_fself.py" -type f 2>/dev/null | head -1); \
+	fi; \
+	if [ -z "$$MAKE_FSELF" ]; then \
+		echo "ERROR: make_fself.py not found"; \
 		exit 1; \
 	fi; \
-	echo "Using create-fself -lib on shared library ELF..."; \
-	$$CREATE_FSELF -authinfo $(AUTH_INFO) -in bin/homebrew.elf -lib bin/ItemzCore5.self
+	echo "Using make_fself.py..."; \
+	python3 $$MAKE_FSELF --auth-info $(AUTH_INFO) bin/homebrew.elf bin/ItemzCore5.self
 	# Verify SELF was created
 	@if [ -f bin/ItemzCore5.self ] && [ -s bin/ItemzCore5.self ]; then \
 		echo "ItemzCore5.self created successfully:"; \
