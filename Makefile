@@ -171,7 +171,7 @@ install:
 # Create SELF - use fixed create-fself (creates proper SELF for PS4)
 # Fixed create-fself skips GenerateDynlibData for executables (eboot), only for libraries (SPRX)
 eboot:
-	@echo "Creating ItemzCore5.self with fixed create-fself..."
+	@echo "Creating ItemzCore.self with fixed create-fself..."
 	@mkdir -p bin
 	@if [ -z "$(OO_PS4_TOOLCHAIN)" ]; then \
 		echo "ERROR: OO_PS4_TOOLCHAIN not set"; \
@@ -183,14 +183,14 @@ eboot:
 		exit 1; \
 	fi; \
 	echo "Using $$CREATE_FSELF..."; \
-	$$CREATE_FSELF -in bin/homebrew.elf -eboot bin/ItemzCore5.self
+	$$CREATE_FSELF -in bin/homebrew.elf -eboot bin/ItemzCore.self
 	# Verify SELF was created
-	@if [ -f bin/ItemzCore5.self ] && [ -s bin/ItemzCore5.self ]; then \
-		echo "ItemzCore5.self created successfully:"; \
-		ls -la bin/ItemzCore5.self; \
-		file bin/ItemzCore5.self; \
+	@if [ -f bin/ItemzCore.self ] && [ -s bin/ItemzCore.self ]; then \
+		echo "ItemzCore.self created successfully:"; \
+		ls -la bin/ItemzCore.self; \
+		file bin/ItemzCore.self; \
 	else \
-		echo "ERROR: Failed to create ItemzCore5.self"; \
+		echo "ERROR: Failed to create ItemzCore.self"; \
 		exit 1; \
 	fi
 
@@ -199,8 +199,11 @@ oelf:
 	@echo "OELF step skipped (using create-fself directly)"
 
 # Build PKG - use PkgTool.Core from toolchain (fork version)
+# gp4 uses relative paths: ../itemz-loader/bin/eboot.bin, ../itemz-daemon/bin/eboot.bin, bin/ItemzCore.self
+# Run from App-Media-Assets directory
 pkg_build:
-	DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 $(ORBISDEV)/bin/linux/PkgTool.Core pkg_build App-Media-Assets/itemzflow_fork.gp4 .
+	cd App-Media-Assets && \
+	DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 $(ORBISDEV)/bin/linux/PkgTool.Core pkg_build itemzflow_fork.gp4 .
 
 # Clean
 clean:

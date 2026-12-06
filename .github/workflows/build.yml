@@ -24,11 +24,18 @@ jobs:
     timeout-minutes: 60
 
     steps:
-      # Checkout repository
-      - name: Checkout repository
+      # Checkout PS5 Fork repository
+      - name: Checkout PS5 Fork repository
         uses: actions/checkout@v4
         with:
           submodules: recursive
+
+      # Clone original Itemzflow repository (for loader and daemon source)
+      - name: Clone original Itemzflow repository
+        run: |
+          cd ${{ github.workspace }}/..
+          git clone https://github.com/ps4homebrew/Itemzflow.git Itemzflow-original
+          ls -la Itemzflow-original/
 
       # Download and extract OpenOrbis toolchain
       - name: Download OpenOrbis toolchain
@@ -567,7 +574,7 @@ jobs:
                   return err
               }
 
-              // Commit the write
+              # Commit the write
               _, err = orbisElf.FinalFile.WriteAt(interpreterBuff, rewriteOffset)
               return err
           }
@@ -618,7 +625,7 @@ jobs:
                       sectionHdr.Addr = _offsetOfDynamic
                       sectionHdr.Size = _sizeOfDynamic
 
-                      // Commit the write
+                      # Commit the write
                       if err := binary.Write(sectionHeaderBuff, binary.LittleEndian, sectionHdr); err != nil {
                           return err
                       }
@@ -752,10 +759,49 @@ jobs:
           ln -sf $(which ccache) ~/.ccache/bin/orbis-g++
           echo "$HOME/.ccache/bin" >> $GITHUB_PATH
 
-      # Build Itemzflow PS5 Fork
-      - name: Build Itemzflow PS5 Fork
+      # Build itemz-loader (original) -> eboot.bin
+      - name: Build itemz-loader (original)
         run: |
-          set -o pipefail
+          cd ${{ github.workspace }}/../Itemzflow-original/itemz-loader
+          export ORBISDEV="${{ github.workspace }}/.tools/sdk/OpenOrbis/PS4Toolchain"
+          export ORBIS_SDK="${{ github.workspace }}/.tools/sdk/OpenOrbis/PS4Toolchain"
+          export PATH="${ORBISDEV}/bin/linux:${PATH}"
+          make -j$(nproc) 2>&1 | tee loader_build.log
+          # Verify eboot.bin was created
+          if [ ! -f bin/eboot.bin ] || [ ! -s bin/eboot.bin ]; then
+            echo "ERROR: loader eboot.bin not created"
+            cat loader_build.log
+            exit 1
+          fi
+          echo "Loader eboot.bin created successfully:"
+          ls -la bin/eboot.bin
+          file bin/eboot.bin
+
+      # Build itemz-daemon (original) -> daemon/daemon.self
+      - name: Build itemz-daemon (original)
+        run: |
+          cd ${{ github.workspace }}/../Itemzflow-original/itemz-daemon
+          export ORBISDEV="${{ github.workspace }}/.tools/sdk/OpenOrbis/PS4Toolchain"
+          export ORBIS_SDK="${{ github.workspace }}/.tools/sdk/OpenOrbis/PS4Toolchain"
+          export PATH="${ORBISDEV}/bin/linux:${PATH}"
+          make -j$(nproc) 2>&1 | tee daemon_build.log
+          # Verify daemon eboot.bin was created (built as eboot.bin, will be renamed to daemon.self)
+          if [ ! -f bin/eboot.bin ] || [ ! -s bin/eboot.bin ]; then
+            echo "ERROR: daemon eboot.bin not created"
+            cat daemon_build.log
+            exit 1
+          fi
+          echo "Daemon eboot.bin created successfully:"
+          ls -la bin/eboot.bin
+          file bin/eboot.bin
+
+      # Build Itemzflow PS5 Fork (main app)
+      - name: Build Itemzflow PS5 Fork (main app)
+        run: |
+          cd ${{ github.workspace }}
+          export ORBISDEV="${{ github.workspace }}/.tools/sdk/OpenOrbis/PS4Toolchain"
+          export ORBIS_SDK="${{ github.workspace }}/.tools/sdk/OpenOrbis/PS4Toolchain"
+          export PATH="${ORBISDEV}/bin/linux:${PATH}"
           make -j$(nproc) 2>&1 | tee build.log
           # Verify ELF was created
           if [ ! -f bin/homebrew.elf ]; then
@@ -767,60 +813,106 @@ jobs:
       - name: Verify ELF file
         run: |
           echo "=== ELF file info ==="
-          ls -la bin/homebrew.elf
-          file bin/homebrew.elf
+          ls -la ${{ github.workspace }}/bin/homebrew.elf
+          file ${{ github.workspace }}/bin/homebrew.elf
           echo "=== ELF header ==="
-          readelf -h bin/homebrew.elf 2>&1 || true
+          readelf -h ${{ github.workspace }}/bin/homebrew.elf 2>&1 || true
           echo "=== ELF sections ==="
-          readelf -S bin/homebrew.elf 2>&1 || true
+          readelf -S ${{ github.workspace }}/bin/homebrew.elf 2>&1 || true
           echo "=== ELF program headers ==="
-          readelf -l bin/homebrew.elf 2>&1 || true
+          readelf -l ${{ github.workspace }}/bin/homebrew.elf 2>&1 || true
 
       # Create SELF (ItemzCore.self) using fixed create-fself
       # Use -in <input> -eboot <output> for executable (not library)
       # This creates a proper SELF that runs on PS4 without HEN (requires exploit like 9.00)
-      - name: Create SELF
+      - name: Create SELF (ItemzCore.self)
         run: |
-          export OO_PS4_TOOLCHAIN="${ORBISDEV}"
+          export OO_PS4_TOOLCHAIN="${{ github.workspace }}/.tools/sdk/OpenOrbis/PS4Toolchain"
+          export ORBISDEV="${{ github.workspace }}/.tools/sdk/OpenOrbis/PS4Toolchain"
+          export PATH="${ORBISDEV}/bin/linux:${PATH}"
           set -o pipefail
-          echo "Creating ItemzCore5.self with fixed create-fself..."
-          mkdir -p bin
-          "${ORBISDEV}/bin/linux/create-fself" -in bin/homebrew.elf -eboot bin/ItemzCore5.self 2>&1 | tee eboot.log
+          echo "Creating ItemzCore.self with fixed create-fself..."
+          mkdir -p ${{ github.workspace }}/bin
+          "${ORBISDEV}/bin/linux/create-fself" -in ${{ github.workspace }}/bin/homebrew.elf -eboot ${{ github.workspace }}/bin/ItemzCore.self 2>&1 | tee eboot.log
           # Verify SELF was created
-          if [ -f bin/ItemzCore5.self ] && [ -s bin/ItemzCore5.self ]; then
-            echo "ItemzCore5.self created successfully:"
-            ls -la bin/ItemzCore5.self
-            file bin/ItemzCore5.self
+          if [ -f ${{ github.workspace }}/bin/ItemzCore.self ] && [ -s ${{ github.workspace }}/bin/ItemzCore.self ]; then
+            echo "ItemzCore.self created successfully:"
+            ls -la ${{ github.workspace }}/bin/ItemzCore.self
+            file ${{ github.workspace }}/bin/ItemzCore.self
           else
-            echo "ERROR: Failed to create ItemzCore5.self"
+            echo "ERROR: Failed to create ItemzCore.self"
             exit 1
           fi
+
+      # Copy binaries to gp4 expected locations
+      # gp4 expects (relative to App-Media-Assets):
+      #   ../itemz-loader/bin/eboot.bin -> eboot.bin
+      #   ../itemz-daemon/bin/eboot.bin -> daemon/daemon.self
+      #   bin/ItemzCore.self -> ItemzCore.self
+      - name: Copy binaries for PKG
+        run: |
+          # Create itemz-loader and itemz-daemon dirs in PS5 fork workspace (for gp4 relative paths)
+          mkdir -p ${{ github.workspace }}/itemz-loader/bin
+          mkdir -p ${{ github.workspace }}/itemz-daemon/bin
+          mkdir -p ${{ github.workspace }}/App-Media-Assets/bin
+          mkdir -p ${{ github.workspace }}/App-Media-Assets/daemon
+
+          # Copy loader eboot.bin
+          cp ${{ github.workspace }}/../Itemzflow-original/itemz-loader/bin/eboot.bin \
+             ${{ github.workspace }}/itemz-loader/bin/eboot.bin
+          echo "Copied loader eboot.bin:"
+          ls -la ${{ github.workspace }}/itemz-loader/bin/eboot.bin
+
+          # Copy daemon eboot.bin (renamed to daemon.self)
+          cp ${{ github.workspace }}/../Itemzflow-original/itemz-daemon/bin/eboot.bin \
+             ${{ github.workspace }}/itemz-daemon/bin/eboot.bin
+          cp ${{ github.workspace }}/../Itemzflow-original/itemz-daemon/bin/eboot.bin \
+             ${{ github.workspace }}/App-Media-Assets/daemon/daemon.self
+          echo "Copied daemon:"
+          ls -la ${{ github.workspace }}/itemz-daemon/bin/eboot.bin
+          ls -la ${{ github.workspace }}/App-Media-Assets/daemon/daemon.self
+
+          # Copy main app ItemzCore.self to App-Media-Assets/bin/
+          cp ${{ github.workspace }}/bin/ItemzCore.self \
+             ${{ github.workspace }}/App-Media-Assets/bin/ItemzCore.self
+          echo "Copied main app ItemzCore.self:"
+          ls -la ${{ github.workspace }}/App-Media-Assets/bin/ItemzCore.self
 
       # Verify build outputs
       - name: Verify build outputs
         run: |
-          ls -la bin/
-          if [ -f bin/homebrew.elf ]; then
+          ls -la ${{ github.workspace }}/bin/
+          if [ -f ${{ github.workspace }}/bin/homebrew.elf ]; then
             echo "ELF built successfully"
-            file bin/homebrew.elf
+            file ${{ github.workspace }}/bin/homebrew.elf
           else
             echo "ERROR: ELF not found"
             exit 1
           fi
-          if [ -f bin/homebrew.self ]; then
-            echo "SELF built successfully"
+          if [ -f ${{ github.workspace }}/bin/ItemzCore.self ]; then
+            echo "ItemzCore.self built successfully"
+            ls -la ${{ github.workspace }}/bin/ItemzCore.self
           else
-            echo "WARNING: SELF not found (may need manual fself creation)"
+            echo "ERROR: ItemzCore.self not found"
+            exit 1
           fi
-          if [ -f bin/ItemzCore5.self ]; then
-            echo "ItemzCore5.self built successfully"
-            ls -la bin/ItemzCore5.self
+          # Verify loader and daemon
+          if [ -f ${{ github.workspace }}/itemz-loader/bin/eboot.bin ]; then
+            echo "Loader eboot.bin ready"
+            ls -la ${{ github.workspace }}/itemz-loader/bin/eboot.bin
           else
-            echo "ERROR: ItemzCore5.self not found"
+            echo "ERROR: Loader eboot.bin not found"
+            exit 1
+          fi
+          if [ -f ${{ github.workspace }}/App-Media-Assets/daemon/daemon.self ]; then
+            echo "Daemon daemon.self ready"
+            ls -la ${{ github.workspace }}/App-Media-Assets/daemon/daemon.self
+          else
+            echo "ERROR: Daemon daemon.self not found"
             exit 1
           fi
 
-      # Create PKG (Fork version - non-conflicting with original)
+      # Create PKG (Fork version - same structure as original)
       - name: Install libssl1.1 for PkgTool.Core (.NET Core dependency)
         run: |
           sudo apt-get update
@@ -856,20 +948,17 @@ jobs:
             exit 1
           fi
 
-      - name: Create PKG (Fork - ItemzCore5.self)
+      - name: Create PKG (Fork - same structure as original)
         run: |
           PKGTOOL="${PKGTOOL_PATH}"
           echo "Using pkgTool: $PKGTOOL"
           # PkgTool.Core is a .NET Core self-contained executable (Linux version)
           # Need to set DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 to avoid ICU dependency
-          # The fork gp4 references ItemzCore5.self in bin/ and uses param_fork.sfo
-          # Copy ItemzCore5.self to App-Media-Assets/bin/ where the fork gp4 expects it
-          mkdir -p App-Media-Assets/bin
-          cp bin/ItemzCore5.self App-Media-Assets/bin/ItemzCore5.self
-          cd App-Media-Assets
+          cd ${{ github.workspace }}/App-Media-Assets
+          # Fix gp4 paths (replace App-Media-Assets/ with empty for relative paths)
           sed 's|orig_path="App-Media-Assets/|orig_path="|g' itemzflow_fork.gp4 > itemzflow_fork_fixed.gp4
-          DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 "$PKGTOOL" pkg_build itemzflow_fork_fixed.gp4 . 2>&1 | tee ../pkg_build_fork.log
-          cd ..
+          DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 "$PKGTOOL" pkg_build itemzflow_fork_fixed.gp4 . 2>&1 | tee ../../pkg_build_fork.log
+          cd ${{ github.workspace }}
           # The tool may output PKG to different locations - search for it
           echo "Searching for PKG file..."
           find . -name "*.pkg" -type f 2>/dev/null | head -20
@@ -892,8 +981,10 @@ jobs:
           name: itemzflow-ps5-build-${{ github.sha }}
           path: |
             bin/homebrew.elf
-            bin/homebrew.self
-            bin/ItemzCore5.self
+            bin/ItemzCore.self
+            itemz-loader/bin/eboot.bin
+            itemz-daemon/bin/eboot.bin
+            App-Media-Assets/daemon/daemon.self
             App-Media-Assets/itemzflow_fork.pkg
             build.log
             pkg_build_fork.log
@@ -906,8 +997,10 @@ jobs:
         with:
           files: |
             bin/homebrew.elf
-            bin/homebrew.self
-            bin/ItemzCore5.self
+            bin/ItemzCore.self
+            itemz-loader/bin/eboot.bin
+            itemz-daemon/bin/eboot.bin
+            App-Media-Assets/daemon/daemon.self
             App-Media-Assets/itemzflow_fork.pkg
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          env:
+            GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
