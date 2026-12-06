@@ -63,14 +63,12 @@ BuildPath ?= build
 
 # Linker flags - Minimal set for OpenOrbis toolchain v0.5.4
 # The toolchain only provides .so files in lib/, no static .a libraries or crt files
-# Link as SHARED LIBRARY (ET_DYN) for create-fself compatibility
-# create-fself expects ET_DYN with main entry point for -eboot
-# -shared -fPIC: create position-independent shared library
-# -nostartfiles: avoid needing crti.o, crtbeginS.o, crtendS.o, crtn.o (not in toolchain)
-# -Wl,-e,main: set entry point to main (not _start)
+# Link as EXECUTABLE (ET_EXEC) for create-fself -eboot compatibility
+# Use -nostartfiles and provide our own _start in asm.s that calls main
+# Add dynamic linker path for PS4 (/libexec/ld-elf.so.1)
 # --export-dynamic: export all symbols to .dynsym
 # --no-as-needed: force DT_NEEDED entries for all specified libraries
-LinkerFlags += -nodefaultlibs -nostartfiles -shared -fPIC -Wl,-e,main -Wl,--export-dynamic -Wl,--no-as-needed -lc -lc++ -lc++abi -lm -lpthread
+LinkerFlags += -nodefaultlibs -nostartfiles -Wl,--dynamic-linker=/libexec/ld-elf.so.1 -Wl,-e,_start -Wl,--export-dynamic -Wl,--no-as-needed -lc -lc++ -lc++abi -lm -lpthread
 
 # Compiler flags
 CompilerFlagsCpp += $(TargetFlags)
@@ -109,7 +107,7 @@ IncludePath += $(foreach d,$(wildcard $(ORBISDEV)/lib/clang/*/include),-isystem 
 LibraryPath += -L$(ORBISDEV)/usr/lib
 LibraryPath += -L$(ORBISDEV)/lib
 
-# Source files - ORIGINAL + PS5 UI (asm.s excluded for shared library build)
+# Source files - ORIGINAL + PS5 UI + asm.s for _start entry point
 SourceFiles = source/main.cpp \
               source/GLES2_rects.cpp \
               source/GLES2_ani.cpp \
@@ -143,7 +141,8 @@ SourceFiles = source/main.cpp \
               source/utils.cpp \
               source/zip.cpp \
               source/feature_classes.cpp \
-              source/ps4_stubs.cpp
+              source/ps4_stubs.cpp \
+              source/asm.s
 
 # Object files
 ObjectFiles = $(SourceFiles:.cpp=.o)
