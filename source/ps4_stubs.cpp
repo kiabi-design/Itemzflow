@@ -1886,7 +1886,8 @@ extern "C" int sceBgftServiceIntDebugDownloadRegisterPkg(int64_t* task_id, const
 // freetype-gl stubs
 // ============================================================================
 // Matches freetype-gl.h: texture_font_t* texture_font_new_from_memory(texture_atlas_t* atlas, int font_size, const unsigned char* data, size_t size)
-extern "C" texture_font_t* texture_font_new_from_memory(texture_atlas_t* atlas, int font_size, const unsigned char* data, size_t size) {
+// Note: no extern "C" - freetype-gl.h declares it as regular C++ function
+texture_font_t* texture_font_new_from_memory(texture_atlas_t* atlas, int font_size, const unsigned char* data, size_t size) {
     (void)atlas; (void)font_size; (void)data; (void)size;
     return nullptr;
 }
