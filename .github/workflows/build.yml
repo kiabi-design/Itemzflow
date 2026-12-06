@@ -86,7 +86,23 @@ jobs:
             "https://raw.githubusercontent.com/OpenOrbis/OpenOrbis-PS4-Toolchain/v0.5.4/scripts/make_fself.py"
           chmod +x "${{ github.workspace }}/.tools/scripts/make_fself.py"
           echo "make_fself.py downloaded to .tools/scripts/"
-          python3 "${{ github.workspace }}/.tools/scripts/make_fself.py" --help 2>&1 | head -20
+
+      # Patch make_fself.py for Python 3 compatibility
+      - name: Patch make_fself.py for Python 3
+        run: |
+          MAKE_FSELF="${{ github.workspace }}/.tools/scripts/make_fself.py"
+          echo "Patching $MAKE_FSELF for Python 3..."
+          # Fix: val.decode('hex') -> bytes.fromhex(val) (Python 3 compatibility)
+          sed -i "s/val\.decode('hex')/bytes.fromhex(val)/g" "$MAKE_FSELF"
+          # Fix: invalid escape sequence \s -> \\s
+          sed -i "s/re\.sub('\\\\s+', '', val)/re.sub(r'\\\\s+', '', val)/g" "$MAKE_FSELF"
+          # Fix: any other .decode('hex') occurrences
+          sed -i "s/\.decode('hex')/.fromhex()/g" "$MAKE_FSELF"
+          # Verify patches applied
+          echo "Checking patched file..."
+          grep -n "fromhex" "$MAKE_FSELF" | head -5
+          grep -n "re.sub" "$MAKE_FSELF" | head -5
+          python3 "$MAKE_FSELF" --help 2>&1 | head -20
 
       # Patch toolchain math.h to fix signbit/fpclassify/isfinite/isinf/isnan conflicts
       # The toolchain's math.h declares these as static inline functions for float/double/long double
