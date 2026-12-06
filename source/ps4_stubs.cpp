@@ -2033,8 +2033,9 @@ struct xml_node {
     xml_node next_sibling(const char* name) const;
     xml_attribute attribute(const char* name) const;
     // Safe bool idiom - returns pointer-to-member for bool conversion
-    // Must be defined inside class (conversion operators cannot be out-of-line)
-    operator void (xml_node::*)() const { return nullptr; }
+    // Must use typedef for conversion to pointer-to-member type
+    typedef void (xml_node::*unspecified_bool_type)() const;
+    operator unspecified_bool_type() const { return nullptr; }
 };
 
 struct xml_attribute {
