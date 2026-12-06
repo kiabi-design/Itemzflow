@@ -1904,3 +1904,109 @@ extern "C" uint32_t sceKernelGetCpuTemperature(uint32_t* temperature) {
     if (temperature) *temperature = 45; // Default reasonable temperature
     return 0;
 }
+
+// ============================================================================
+// Additional C library / system call stubs (needed by OpenOrbis libc)
+// ============================================================================
+extern "C" int _ioctl(int fd, unsigned long request, ...) {
+    (void)fd; (void)request;
+    return -1;
+}
+
+extern "C" ssize_t _read(int fd, void* buf, size_t count) {
+    (void)fd; (void)buf; (void)count;
+    return -1;
+}
+
+extern "C" int _fstatfs(int fd, struct statfs* buf) {
+    (void)fd; (void)buf;
+    return -1;
+}
+
+extern "C" int connect(int sockfd, const struct sockaddr* addr, socklen_t addrlen) {
+    (void)sockfd; (void)addr; (void)addrlen;
+    return -1;
+}
+
+// ============================================================================
+// pthread stubs
+// ============================================================================
+extern "C" int pthread_sigmask(int how, const sigset_t* set, sigset_t* oldset) {
+    (void)how; (void)set; (void)oldset;
+    return 0;
+}
+
+// ============================================================================
+// PS4 SDK stubs
+// ============================================================================
+extern "C" int scePadRead(int port, void* data, int count) {
+    (void)port; (void)data; (void)count;
+    return 0;
+}
+
+extern "C" int sceKernelUsleep(unsigned int useconds) {
+    (void)useconds;
+    return 0;
+}
+
+// ============================================================================
+// Internal GLES2 function stubs (used by codebase but not implemented)
+// ============================================================================
+extern "C" int GLES2_RenderFillRects_init(int width, int height) {
+    (void)width; (void)height;
+    return 0;
+}
+
+extern "C" void GLES2_Init_badge(void) {
+}
+
+extern "C" void GLES2_RenderFillRects_fini(void) {
+}
+
+// ============================================================================
+// pugixml stubs (header-only library not linking properly)
+// ============================================================================
+namespace pugi {
+
+xml_document::xml_document() {
+}
+
+xml_document::~xml_document() {
+}
+
+bool xml_document::load_file(const char* path, unsigned int options, xml_encoding encoding) {
+    (void)path; (void)options; (void)encoding;
+    return false;
+}
+
+xml_parse_result::xml_parse_result() : status(status_ok), offset(0), encoding(encoding_auto) {}
+xml_parse_result::~xml_parse_result() {}
+
+xml_parse_result::operator bool() const {
+    return status == status_ok;
+}
+
+xml_node xml_node::child(const char* name) const {
+    (void)name;
+    return xml_node();
+}
+
+xml_node::operator bool() const {
+    return false;
+}
+
+xml_attribute xml_node::attribute(const char* name) const {
+    (void)name;
+    return xml_attribute();
+}
+
+const char* xml_attribute::value() const {
+    return "";
+}
+
+xml_node xml_node::next_sibling(const char* name) const {
+    (void)name;
+    return xml_node();
+}
+
+} // namespace pugi
