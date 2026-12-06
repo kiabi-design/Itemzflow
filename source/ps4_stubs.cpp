@@ -2033,7 +2033,8 @@ struct xml_node {
     xml_node next_sibling(const char* name) const;
     xml_attribute attribute(const char* name) const;
     // Safe bool idiom - returns pointer-to-member for bool conversion
-    operator void (xml_node::*)() const;
+    // Must be defined inside class (conversion operators cannot be out-of-line)
+    operator void (xml_node::*)() const { return nullptr; }
 };
 
 struct xml_attribute {
@@ -2042,9 +2043,6 @@ struct xml_attribute {
 };
 
 // Out-of-line definitions matching exact linker signatures
-xml_document::xml_document() {}
-xml_document::~xml_document() {}
-
 xml_parse_result xml_document::load_file(const char* path, unsigned int options, xml_encoding encoding) {
     (void)path; (void)options; (void)encoding;
     return xml_parse_result();
@@ -2072,11 +2070,6 @@ xml_attribute xml_node::attribute(const char* name) const {
 
 const char* xml_attribute::value() const {
     return "";
-}
-
-// Safe bool idiom for xml_node - out-of-line definition
-xml_node::operator void (xml_node::*)() const {
-    return nullptr;
 }
 
 } // namespace pugi
