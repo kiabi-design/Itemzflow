@@ -258,12 +258,16 @@ jobs:
           echo "Using pkgTool: $PKGTOOL"
           # PkgTool.Core is a .NET Core self-contained executable (Linux version)
           # Need to set DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 to avoid ICU dependency
-          # gp4 file uses paths relative to repo root, so run from repo root
-          DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 "$PKGTOOL" pkg_build App-Media-Assets/itemzflow.gp4 . 2>&1 | tee pkg_build.log
-          if [ -f itemzflow.pkg ]; then
+          # gp4 file orig_path values start with "App-Media-Assets/", but tool resolves them
+          # relative to the gp4 file's directory (App-Media-Assets/), causing double path.
+          # Fix: run from App-Media-Assets directory with gp4 file as just "itemzflow.gp4"
+          # and project directory as ".." (repo root)
+          cd App-Media-Assets
+          DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 "$PKGTOOL" pkg_build itemzflow.gp4 .. 2>&1 | tee ../pkg_build.log
+          cd ..
+          if [ -f App-Media-Assets/itemzflow.pkg ]; then
             echo "PKG created successfully"
-            ls -la itemzflow.pkg
-            mv itemzflow.pkg App-Media-Assets/
+            ls -la App-Media-Assets/itemzflow.pkg
           else
             echo "ERROR: PKG not found"
             cat pkg_build.log
