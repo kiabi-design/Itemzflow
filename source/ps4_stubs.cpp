@@ -2023,6 +2023,10 @@ struct xml_parse_result {
     xml_encoding encoding;
 };
 
+// xml_parse_result::operator bool() - out-of-line definition for linker
+// (inline in struct doesn't get emitted if not used in this TU)
+xml_parse_result::operator bool() const { return status == status_ok; }
+
 // Internal structs (defined FIRST so classes can use them)
 // xml_attribute_struct must be defined before xml_node_struct since xml_node_struct uses xml_attribute_struct*
 struct xml_attribute_struct {
