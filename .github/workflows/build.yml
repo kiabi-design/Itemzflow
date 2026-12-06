@@ -85,6 +85,9 @@ jobs:
       # Bug 2: GenerateProgramHeaders assumes .data.sce_process_param section exists,
       # but ELFs built with -nostartfiles don't have it. Causes nil pointer dereference.
       # Fix 2: Handle nil procParamSection, skip SCE_DYNLIBDATA for executables.
+      # Bug 3: RewriteSDKVersion tries to access .data.sce_process_param section which
+      # doesn't exist in -nostartfiles ELFs. Causes "tried to access a non-existent section".
+      # Fix 3: Skip SDK version write if section doesn't exist.
       - name: Build fixed create-fself from source
         run: |
           cd "${{ github.workspace }}"
@@ -95,7 +98,7 @@ jobs:
             s/err = orbisElf.GenerateDynlibData(sdkPath, \*libPath)/if isLib {\n\t\terr = orbisElf.GenerateDynlibData(sdkPath, *libPath)\n\t}/
             s/check(err)/\tcheck(err)/
           }' cmd/create-fself/main.go
-          # Fix 2: replace the GenerateProgramHeaders section with fixed version
+          # Fix 2 & 3: replace OELFGenProgramHeaders.go and OELFRewriteData.go with fixed versions
           cat > pkg/oelf/OELFGenProgramHeaders.go << 'GOEOF'
           package oelf
 
@@ -439,11 +442,205 @@ jobs:
               return (val + (align - 1)) & ^(align - 1)
           }
           GOEOF
+          # Fix 3: RewriteSDKVersion - skip if section doesn't exist
+          cat > pkg/oelf/OELFRewriteData.go << 'GOEOF2'
+          package oelf
+
+          import (
+              "bytes"
+              "debug/elf"
+              "encoding/binary"
+              "io"
+              "os"
+          )
+
+          // RewriteELFHeader will overwrite the existing ELF header to be compatible with the PS4's expectations. This includes
+          // an adjusted program header count, an ET_SCE_EXEC_ASLR type, and an updated identifier. Returns an error if the write
+          // failed, nil otherwise.
+          func (orbisElf *OrbisElf) RewriteELFHeader() error {
+              var (
+                  inputFile *os.File
+                  err       error
+              )
+
+              elfHeaderBuff := new(bytes.Buffer)
+              programHeaderCount := uint16(len(orbisElf.ProgramHeaders))
+
+              elfType := ET_SCE_EXEC_ASLR
+              elfEntry := orbisElf.ElfToConvert.Entry
+
+              if orbisElf.IsLibrary {
+                  elfType = ET_SCE_DYNAMIC
+                  elfEntry = 0
+              }
+
+              // Get the section header offset info from the original file
+              inputHdr := new(elf.Header64)
+
+              if inputFile, err = os.Open(orbisElf.ElfToConvertName); err != nil {
+                  return err
+              }
+
+              if _, err = inputFile.Seek(0, io.SeekStart); err != nil {
+                  return err
+              }
+
+              if err = binary.Read(inputFile, orbisElf.ElfToConvert.ByteOrder, inputHdr); err != nil {
+                  return err
+              }
+
+              // Create the header
+              header := elf.Header64{
+                  Ident: [0x10]byte{
+                      0x7F, 0x45, 0x4C, 0x46,
+                      0x02,
+                      0x01,
+                      0x01,
+                      0x09,
+                      0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                  },
+
+                  Version:   1,
+                  Type:      uint16(elfType),
+                  Machine:   uint16(elf.EM_X86_64),
+                  Entry:     elfEntry,
+                  Ehsize:    0x40,
+                  Phoff:     0x40,
+                  Phentsize: 0x38,
+                  Phnum:     programHeaderCount,
+                  Shoff:     inputHdr.Shoff,
+                  Shentsize: inputHdr.Shentsize,
+                  Shnum:     inputHdr.Shnum,
+                  Shstrndx:  inputHdr.Shstrndx,
+                  Flags:     0,
+              }
+
+              if err := binary.Write(elfHeaderBuff, binary.LittleEndian, header); err != nil {
+                  return err
+              }
+
+              if _, err := orbisElf.FinalFile.WriteAt(elfHeaderBuff.Bytes(), 0); err != nil {
+                  return err
+              }
+
+              return nil
+          }
+
+          // RewriteSDKVersion will overwrite the SDK version magic in .data.sce_process_param with the given argument.
+          // Returns an error if the write failed, nil otherwise.
+          // If the section doesn't exist (e.g., ELF built with -nostartfiles), skip the write.
+          func (orbisElf *OrbisElf) RewriteSDKVersion(sdkVer int) error {
+              sdkVersion := intToByteArray(sdkVer)
+              sectionName := ".data.sce_process_param"
+
+              if orbisElf.IsLibrary {
+                  sectionName = ".data.sce_module_param"
+              }
+
+              // Get the offset of .sce_process_param
+              rewriteOffset, err := orbisElf.getFileOffsetBySectionName(sectionName)
+
+              if err != nil {
+                  // Section doesn't exist - skip SDK version write
+                  // This can happen for ELFs built with -nostartfiles
+                  return nil
+              }
+
+              // SDK version will be +0x10 in .sce_process_param/.sce_module_param
+              rewriteOffset += 0x10
+
+              // Commit the write
+              _, err = orbisElf.FinalFile.WriteAt(sdkVersion, rewriteOffset)
+              return err
+          }
+
+          // RewriteInterpreter will overwrite the first 0x20 bytes of .text with the given interpreter string. Returns
+          // an error if the write failed, nil otherwise.
+          func (orbisElf *OrbisElf) RewriteInterpreter(interpreter string) error {
+              interpreterBuff := make([]byte, 0x20)
+              copy(interpreterBuff[:], interpreter)
+
+              // Get the offset of .text - the interpreter is at 0x00 of .text
+              rewriteOffset, err := orbisElf.getFileOffsetBySectionName(".text")
+
+              if err != nil {
+                  return err
+              }
+
+              // Commit the write
+              _, err = orbisElf.FinalFile.WriteAt(interpreterBuff, rewriteOffset)
+              return err
+          }
+
+          // RewriteDynamicSectionHeader will overwrite the address of the .dynamic section with the given address. Returns
+          // an error if the write failed, nil otherwise.
+          func (orbisElf *OrbisElf) RewriteDynamicSectionHeader() error {
+              var (
+                  inputFile *os.File
+                  err       error
+              )
+
+              // Get the section header offset info from the original file
+              inputHdr := new(elf.Header64)
+
+              if inputFile, err = os.Open(orbisElf.ElfToConvertName); err != nil {
+                  return err
+              }
+
+              if _, err = inputFile.Seek(0, io.SeekStart); err != nil {
+                  return err
+              }
+
+              if err = binary.Read(inputFile, orbisElf.ElfToConvert.ByteOrder, inputHdr); err != nil {
+                  return err
+              }
+
+              sectionHeadersOffset := inputHdr.Shoff
+
+              // Find the dynamic header
+              for i := uint16(0); i < inputHdr.Shnum; i++ {
+                  sectionHdr := new(elf.Section64)
+                  sectionHeaderOffset := int64(sectionHeadersOffset + uint64(i*inputHdr.Shentsize))
+
+                  if _, err = inputFile.Seek(sectionHeaderOffset, io.SeekStart); err != nil {
+                      return err
+                  }
+
+                  if err = binary.Read(inputFile, orbisElf.ElfToConvert.ByteOrder, sectionHdr); err != nil {
+                      return err
+                  }
+
+                  if sectionHdr.Type == uint32(elf.SHT_DYNAMIC) {
+                      sectionHeaderBuff := new(bytes.Buffer)
+
+                      // Rewrite the address
+                      sectionHdr.Off = _offsetOfDynamic
+                      sectionHdr.Addr = _offsetOfDynamic
+                      sectionHdr.Size = _sizeOfDynamic
+
+                      // Commit the write
+                      if err := binary.Write(sectionHeaderBuff, binary.LittleEndian, sectionHdr); err != nil {
+                          return err
+                      }
+
+                      if _, err := orbisElf.FinalFile.WriteAt(sectionHeaderBuff.Bytes(), sectionHeaderOffset); err != nil {
+                          return err
+                      }
+
+                      break
+                  }
+              }
+
+              return nil
+          }
+          GOEOF2
           # Verify the fixes
           echo "=== Checking Fix 1 applied (GenerateDynlibData) ==="
           grep -A5 -B5 "GenerateDynlibData" cmd/create-fself/main.go
           echo "=== Checking Fix 2 applied (procParamSection) ==="
           grep -A20 "Generate PS4-specific headers" pkg/oelf/OELFGenProgramHeaders.go
+          echo "=== Checking Fix 3 applied (RewriteSDKVersion) ==="
+          grep -A10 "Section doesn't exist" pkg/oelf/OELFRewriteData.go
           # Build create-fself
           cd cmd/create-fself
           go build -modfile=go-linux.mod -o create-fself
