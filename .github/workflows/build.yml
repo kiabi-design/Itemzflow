@@ -209,16 +209,21 @@ jobs:
           fi
 
       # Create PKG
-      - name: Find pkgTool
+      - name: Find pkgTool (PkgTool.Core)
         run: |
-          echo "=== Searching for pkgTool ==="
+          echo "=== Searching for pkgTool/PkgTool.Core ==="
+          # Try exact name first
           PKGTOOL_PATH=$(find "${ORBISDEV}" -name "pkgTool" -type f 2>/dev/null | head -1)
+          # If not found, try PkgTool.Core (the actual name in OpenOrbis toolchain v0.5.4)
+          if [ -z "$PKGTOOL_PATH" ]; then
+            PKGTOOL_PATH=$(find "${ORBISDEV}" -name "PkgTool.Core" -type f 2>/dev/null | head -1)
+          fi
           if [ -n "$PKGTOOL_PATH" ]; then
             echo "Found pkgTool at: $PKGTOOL_PATH"
             echo "PKGTOOL_PATH=$PKGTOOL_PATH" >> $GITHUB_ENV
           else
-            echo "ERROR: pkgTool not found in toolchain"
-            find "${ORBISDEV}" -type f -name "*.py" 2>/dev/null | head -20
+            echo "ERROR: pkgTool/PkgTool.Core not found in toolchain"
+            find "${ORBISDEV}" -type f \( -name "pkgTool" -o -name "PkgTool*" \) 2>/dev/null | head -20
             exit 1
           fi
 
@@ -226,6 +231,7 @@ jobs:
         run: |
           PKGTOOL="${PKGTOOL_PATH}"
           echo "Using pkgTool: $PKGTOOL"
+          # PkgTool.Core is a .NET Core self-contained executable
           "$PKGTOOL" pkg_build ../App-Media-Assets/itemzflow.gp4 . 2>&1 | tee pkg_build.log
           if [ -f App-Media-Assets/itemzflow.pkg ]; then
             echo "PKG created successfully"
