@@ -208,11 +208,11 @@ jobs:
           else
             echo "WARNING: SELF not found (may need manual fself creation)"
           fi
-          if [ -f bin/ItemzCore.self ]; then
-            echo "ItemzCore.self built successfully"
-            ls -la bin/ItemzCore.self
+          if [ -f bin/ItemzCore5.self ]; then
+            echo "ItemzCore5.self built successfully"
+            ls -la bin/ItemzCore5.self
           else
-            echo "ERROR: ItemzCore.self not found"
+            echo "ERROR: ItemzCore5.self not found"
             exit 1
           fi
 
