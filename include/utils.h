@@ -551,8 +551,6 @@ bool app_inst_util_uninstall_game(const char *title_id, int *error);
 bool touch_file(const char* destfile);
 void dump_frame();
 void trigger_dump_frame();
-int sys_unmount(const char *syspath, int flags);
-
 extern bool reboot_app;
 bool IS_ERROR(uint32_t ret);
 bool MD5_file_compare(const char* file1, const char* file2);
@@ -643,7 +641,6 @@ enum mp3_status_t{
     MP3_STATUS_PAUSED,
     MP3_STATUS_ERROR
 };
-void sceMsgDialogTerminate(void);
 extern ThreadSafeVector<item_t> mp3_playlist;
 double CalcFreeGigs(const char* path);
 bool is_fpkg(std::string pkg_path);

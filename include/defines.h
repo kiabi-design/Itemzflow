@@ -1,4 +1,5 @@
-#pragma once
+#ifndef DEFINES_H
+#define DEFINES_H
 
 /*
     ES2_goodness, a GLES2 playground on EGL
@@ -25,6 +26,7 @@ struct layout_t;
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <time.h>
+#include <sys/time.h>
 #include "log.h"
 
 // Need freetype-gl for vec4, vec3 types used in function declarations
@@ -422,3 +424,5 @@ void GLES2_PS5Toast_Render(const vec4& rect, const vec3& iconColor, float progre
 // ---------------------------------------------------------------------------
 #include "GLES2_common.h"
 #include "utils.h"
+
+#endif // DEFINES_H

@@ -28,6 +28,7 @@
 #include <sys/resource.h>
 #include <sys/socket.h>
 #include <sys/uio.h>
+#include <sys/mman.h>
 
 // Define cpuset types for cpuset_getaffinity (not provided by toolchain)
 typedef uint64_t cpuset_t;
@@ -808,7 +809,7 @@ size_t sceKernelGetDirectMemorySize(void) {
     return 0;
 }
 
-int sys_unmount(const char* path, int flags) {
+extern "C" int sys_unmount(const char* path, int flags) {
     (void)path;
     (void)flags;
     return 0;
@@ -1657,7 +1658,7 @@ long pthread_getthreadid_np(void) {
 }
 
 // Dumper function (declared in defines.h with extern "C")
-int Dumper(Dumper_Options* options) {
+extern "C" int Dumper(Dumper_Options* options) {
     (void)options;
     return 0;
 }
@@ -2119,12 +2120,9 @@ struct xml_node {
     bool remove_attribute(const char* name);
     bool remove_attribute(const xml_attribute& attr);
 
-    // Safe bool idiom - EXACT match for pugixml.hpp
-    typedef void (xml_node::*unspecified_bool_type)() const;
+    // Safe bool idiom - EXACT match for pugixml.hpp (free function pointer, not member function pointer)
+    typedef void (*unspecified_bool_type)(xml_node***);
     operator unspecified_bool_type() const;
-
-    // Dummy member function for safe bool idiom (return pointer to member FUNCTION)
-    void _safe_bool_dummy() const {}
 
     xml_node_struct* _root;
 };
@@ -2143,12 +2141,9 @@ struct xml_attribute {
     xml_attribute next_attribute() const;
     xml_attribute previous_attribute() const;
 
-    // Safe bool idiom
-    typedef void (xml_attribute::*unspecified_bool_type)() const;
+    // Safe bool idiom - EXACT match for pugixml.hpp
+    typedef void (*unspecified_bool_type)(xml_attribute***);
     operator unspecified_bool_type() const;
-
-    // Dummy member function for safe bool idiom
-    void _safe_bool_dummy() const {}
 
     xml_attribute_struct* _attr;
 };
@@ -2212,11 +2207,6 @@ bool xml_document::remove_attribute(const xml_attribute& attr) { (void)attr; ret
 void xml_document::reset() {}
 void xml_document::reset(xml_parse_result* result) { (void)result; }
 
-// xml_parse_result - out-of-line definition for conversion operator
-bool xml_parse_result::operator bool() const {
-    return status == status_ok;
-}
-
 // xml_node
 xml_node::xml_node() : _root(nullptr) {}
 xml_node::xml_node(xml_node_struct* root) : _root(root) {}
@@ -2252,9 +2242,10 @@ xml_attribute xml_node::insert_attribute_after(const char* name, const xml_attri
 bool xml_node::remove_attribute(const char* name) { (void)name; return false; }
 bool xml_node::remove_attribute(const xml_attribute& attr) { (void)attr; return false; }
 
-// Safe bool idiom - return pointer to member FUNCTION (not data member)
+// Safe bool idiom - return free function pointer (matching pugixml.hpp typedef)
+static void xml_node_safe_bool_dummy(xml_node***) {}
 xml_node::operator unspecified_bool_type() const {
-    return _root ? &xml_node::_safe_bool_dummy : nullptr;
+    return _root ? &xml_node_safe_bool_dummy : nullptr;
 }
 
 // xml_attribute
@@ -2270,8 +2261,9 @@ bool xml_attribute::set_value(const char* rhs) { (void)rhs; return false; }
 xml_attribute xml_attribute::next_attribute() const { return xml_attribute(); }
 xml_attribute xml_attribute::previous_attribute() const { return xml_attribute(); }
 
+static void xml_attribute_safe_bool_dummy(xml_attribute***) {}
 xml_attribute::operator unspecified_bool_type() const {
-    return _attr ? &xml_attribute::_safe_bool_dummy : nullptr;
+    return _attr ? &xml_attribute_safe_bool_dummy : nullptr;
 }
 
 } // namespace pugi
