@@ -414,3 +414,62 @@ int sceSysmoduleLoadModuleInternal(uint32_t internal_id) {
     (void)internal_id;
     return 0;
 }
+
+// ============================================================
+// libkernel implementations (kernel wrappers for POSIX)
+// ============================================================
+
+extern "C" int sceKernelOpen(const char* path, int flags, int mode) {
+    (void)path; (void)flags; (void)mode;
+    return -1;
+}
+
+extern "C" ssize_t sceKernelWrite(int fd, const void* buf, size_t count) {
+    (void)fd; (void)buf; (void)count;
+    return -1;
+}
+
+extern "C" int sceKernelClose(int fd) {
+    (void)fd;
+    return 0;
+}
+
+extern "C" ssize_t sceKernelRead(int fd, void* buf, size_t count) {
+    (void)fd; (void)buf; (void)count;
+    return -1;
+}
+
+// POSIX write wrapper (calls _write)
+extern "C" ssize_t write(int fd, const void* buf, size_t count) {
+    return _write(fd, buf, count);
+}
+
+// Backtrace/Debug stubs
+int sceKernelBacktraceSelf(void** frames, size_t frames_size, unsigned int* nb_frames, int flags) {
+    (void)frames; (void)frames_size; (void)nb_frames; (void)flags;
+    return 0;
+}
+
+typedef struct {
+    void* unk01;
+    void* unk02;
+    off_t offset;
+    int unk04;
+    int unk05;
+    unsigned isFlexibleMemory : 1;
+    unsigned isDirectMemory : 1;
+    unsigned isStack : 1;
+    unsigned isPooledMemory : 1;
+    unsigned isCommitted : 1;
+    char name[32];
+} SceKernelVirtualQueryInfo;
+
+int sceKernelVirtualQuery(void* addr, int flags, SceKernelVirtualQueryInfo* info, size_t info_size) {
+    (void)addr; (void)flags; (void)info; (void)info_size;
+    return 0;
+}
+
+int sceKernelDlsym(int module_id, const char* symbol, void** out_ptr) {
+    (void)module_id; (void)symbol; (void)out_ptr;
+    return 0;
+}
