@@ -36,15 +36,17 @@ extern "C" {
 }
 
 // Error handling - errno location
-extern "C" int* __error(void) {
+int* __error(void) {
     static int errno_val = 0;
     return &errno_val;
 }
 
 // ============================================================
-// Missing C library functions (referenced by toolchain libc.a)
-// These are required when linking with -nostdlib
+// All C-compatible function implementations must be in extern "C"
+// to match header declarations and avoid C++ name mangling
 // ============================================================
+
+extern "C" {
 
 // Process exit
 void _exit(int status) {
@@ -451,12 +453,14 @@ int sceKernelBacktraceSelf(void** frames, size_t frames_size, unsigned int* nb_f
 }
 
 // Match libkernel.h signature exactly
-extern "C" int sceKernelVirtualQuery(void* addr, int flags, SceKernelVirtualQueryInfo* info, size_t info_size) {
+int sceKernelVirtualQuery(void* addr, int flags, SceKernelVirtualQueryInfo* info, size_t info_size) {
     (void)addr; (void)flags; (void)info; (void)info_size;
     return 0;
 }
 
-extern "C" int sceKernelDlsym(int module_id, const char* symbol, void** out_ptr) {
+int sceKernelDlsym(int module_id, const char* symbol, void** out_ptr) {
     (void)module_id; (void)symbol; (void)out_ptr;
     return 0;
 }
+
+} // extern "C"
