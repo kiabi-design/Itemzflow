@@ -33,6 +33,7 @@ typedef int ScePadHandle;
 #define SCE_PAD_BUTTON_CIRCLE        (1u << 13)
 #define SCE_PAD_BUTTON_CROSS         (1u << 14)
 #define SCE_PAD_BUTTON_SQUARE        (1u << 15)
+#define SCE_PAD_BUTTON_PS            (1u << 16)
 
 // Stick/button data structure
 typedef struct {
@@ -68,6 +69,12 @@ int scePadClose(ScePadHandle handle);
 
 // Read pad data
 int scePadRead(ScePadHandle handle, ScePadData* data);
+
+// Read pad state (newer API)
+int scePadReadState(ScePadHandle handle, ScePadData* data);
+
+// Set process privilege (for system button handling)
+int scePadSetProcessPrivilege(int privilege);
 
 // Get pad info
 int scePadGetInfo(ScePadHandle handle, ScePadInfo* info);
