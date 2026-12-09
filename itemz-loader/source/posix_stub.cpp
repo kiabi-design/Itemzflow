@@ -450,21 +450,8 @@ int sceKernelBacktraceSelf(void** frames, size_t frames_size, unsigned int* nb_f
     return 0;
 }
 
-typedef struct {
-    void* unk01;
-    void* unk02;
-    off_t offset;
-    int unk04;
-    int unk05;
-    unsigned isFlexibleMemory : 1;
-    unsigned isDirectMemory : 1;
-    unsigned isStack : 1;
-    unsigned isPooledMemory : 1;
-    unsigned isCommitted : 1;
-    char name[32];
-} SceKernelVirtualQueryInfo;
-
-int sceKernelVirtualQuery(void* addr, int flags, SceKernelVirtualQueryInfo* info, size_t info_size) {
+// Use SceKernelVirtualQueryInfo from libkernel.h
+extern "C" int sceKernelVirtualQuery(void* addr, int flags, void* info, size_t info_size) {
     (void)addr; (void)flags; (void)info; (void)info_size;
     return 0;
 }
