@@ -60,7 +60,7 @@ int sceKernelDeleteTimer(int timer_id);
 
 // Module functions
 int sceKernelLoadModule(const char* path, int flags, void* options, int* module_id);
-int sceKernelLoadStartModule(const char* path, int flags, void* options, int* module_id);
+int sceKernelLoadStartModule(const char* path, int flags, void* options, int* module_id, int unk1, int unk2);
 int sceKernelStartModule(int module_id, size_t arg_size, void* arg, int* status, void* options);
 int sceKernelStopModule(int module_id, size_t arg_size, void* arg, int* status, void* options);
 int sceKernelUnloadModule(int module_id);
