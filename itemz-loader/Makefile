@@ -90,11 +90,35 @@ CppObjectFiles = $(CppSourceFiles:.cpp=.o)
 ObjectFiles = $(CObjectFiles) $(CppObjectFiles)
 
 # Build rules
-all: $(OutPath)/homebrew.elf
+all: $(OutPath)/homebrew.elf eboot
 
 $(OutPath)/homebrew.elf: $(ObjectFiles)
 	@mkdir -p $(OutPath)
 	$(CXX) $(CompilerFlagsCpp) $(IncludePath) $(LibraryPath) $(LDFLAGS) -o $@ $^ $(LinkerFlags)
+
+# Create eboot.bin from ELF (runs after ELF is built)
+eboot: $(OutPath)/homebrew.elf
+	@echo "Creating eboot.bin with fixed create-fself..."
+	@mkdir -p bin
+	@if [ -z "$(OO_PS4_TOOLCHAIN)" ]; then \
+		echo "ERROR: OO_PS4_TOOLCHAIN not set"; \
+		exit 1; \
+	fi
+	@CREATE_FSELF=$$(find $(ORBISDEV) -name "create-fself" -type f 2>/dev/null | grep -v ".exe" | head -1); \
+	if [ -z "$$CREATE_FSELF" ]; then \
+		echo "ERROR: create-fself not found in toolchain"; \
+		exit 1; \
+	fi; \
+	echo "Using $$CREATE_FSELF..."; \
+	$$CREATE_FSELF -in bin/homebrew.elf -eboot bin/eboot.bin
+	@if [ -f bin/eboot.bin ] && [ -s bin/eboot.bin ]; then \
+		echo "eboot.bin created successfully:"; \
+		ls -la bin/eboot.bin; \
+		file bin/eboot.bin; \
+	else \
+		echo "ERROR: Failed to create eboot.bin"; \
+		exit 1; \
+	fi
 
 %.o: %.c
 	@mkdir -p $(dir $@)
