@@ -14,7 +14,6 @@
 #include "Header.h"
 #include "libkernel.h"
 #include "libSceSysmodule.h"
-#include "libSceLncUtil.h"
 #include "MsgDialog.h"
 #include "lang.h"
 #include "ini.h"
