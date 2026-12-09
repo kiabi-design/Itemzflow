@@ -30,13 +30,6 @@ jobs:
         with:
           submodules: recursive
 
-      # Clone original Itemzflow repository (for loader and daemon source)
-      - name: Clone original Itemzflow repository
-        run: |
-          cd ${{ github.workspace }}/..
-          git clone https://github.com/ps4homebrew/Itemzflow.git Itemzflow-original
-          ls -la Itemzflow-original/
-
       # Download and extract OpenOrbis toolchain
       - name: Download OpenOrbis toolchain
         run: |
@@ -759,10 +752,10 @@ jobs:
           ln -sf $(which ccache) ~/.ccache/bin/orbis-g++
           echo "$HOME/.ccache/bin" >> $GITHUB_PATH
 
-      # Build itemz-loader (original) -> eboot.bin
-      - name: Build itemz-loader (original)
+      # Build itemz-loader (local) -> eboot.bin
+      - name: Build itemz-loader (local)
         run: |
-          cd ${{ github.workspace }}/../Itemzflow-original/itemz-loader
+          cd ${{ github.workspace }}/itemz-loader
           export ORBISDEV="${{ github.workspace }}/.tools/sdk/OpenOrbis/PS4Toolchain"
           export ORBIS_SDK="${{ github.workspace }}/.tools/sdk/OpenOrbis/PS4Toolchain"
           export PATH="${ORBISDEV}/bin/linux:${PATH}"
@@ -777,10 +770,10 @@ jobs:
           ls -la bin/eboot.bin
           file bin/eboot.bin
 
-      # Build itemz-daemon (original) -> daemon/daemon.self
-      - name: Build itemz-daemon (original)
+      # Build itemz-daemon (local) -> daemon/daemon.self
+      - name: Build itemz-daemon (local)
         run: |
-          cd ${{ github.workspace }}/../Itemzflow-original/itemz-daemon
+          cd ${{ github.workspace }}/itemz-daemon
           export ORBISDEV="${{ github.workspace }}/.tools/sdk/OpenOrbis/PS4Toolchain"
           export ORBIS_SDK="${{ github.workspace }}/.tools/sdk/OpenOrbis/PS4Toolchain"
           export PATH="${ORBISDEV}/bin/linux:${PATH}"
@@ -858,15 +851,15 @@ jobs:
           mkdir -p ${{ github.workspace }}/App-Media-Assets/daemon
 
           # Copy loader eboot.bin
-          cp ${{ github.workspace }}/../Itemzflow-original/itemz-loader/bin/eboot.bin \
+          cp ${{ github.workspace }}/itemz-loader/bin/eboot.bin \
              ${{ github.workspace }}/itemz-loader/bin/eboot.bin
           echo "Copied loader eboot.bin:"
           ls -la ${{ github.workspace }}/itemz-loader/bin/eboot.bin
 
           # Copy daemon eboot.bin (renamed to daemon.self)
-          cp ${{ github.workspace }}/../Itemzflow-original/itemz-daemon/bin/eboot.bin \
+          cp ${{ github.workspace }}/itemz-daemon/bin/eboot.bin \
              ${{ github.workspace }}/itemz-daemon/bin/eboot.bin
-          cp ${{ github.workspace }}/../Itemzflow-original/itemz-daemon/bin/eboot.bin \
+          cp ${{ github.workspace }}/itemz-daemon/bin/eboot.bin \
              ${{ github.workspace }}/App-Media-Assets/daemon/daemon.self
           echo "Copied daemon:"
           ls -la ${{ github.workspace }}/itemz-daemon/bin/eboot.bin
