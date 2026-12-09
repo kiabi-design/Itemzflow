@@ -35,12 +35,10 @@ endif
 OutPath ?= bin
 BuildPath ?= build
 
-# Linker flags - minimal set for OpenOrbis v0.5.4
+# Linker flags - minimal set for OpenOrbis v0.5.4 (same as main app)
 # Link as EXECUTABLE (ET_EXEC) for create-fself -eboot compatibility
+# OpenOrbis doesn't provide stub libraries, so we link only with libc/c++/pthread
 LinkerFlags += -nodefaultlibs -nostartfiles -Wl,--dynamic-linker=/libexec/ld-elf.so.1 -Wl,-e,_start -Wl,--export-dynamic -Wl,--no-as-needed -lc -lc++ -lc++abi -lm -lpthread
-
-# Minimal stub libraries for daemon (only what's needed for basic functionality)
-LinkerFlags += -lSceSystemService_stub -lSceUserService_stub -lScePad_stub -lSceLncUtil_stub -lSceSysmodule_stub
 
 # Compiler flags for C++
 CompilerFlagsCpp += $(TargetFlags)
