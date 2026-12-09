@@ -567,7 +567,7 @@ jobs:
                   return err
               }
 
-              # Commit the write
+              // Commit the write
               _, err = orbisElf.FinalFile.WriteAt(interpreterBuff, rewriteOffset)
               return err
           }
@@ -618,7 +618,7 @@ jobs:
                       sectionHdr.Addr = _offsetOfDynamic
                       sectionHdr.Size = _sizeOfDynamic
 
-                      # Commit the write
+                      // Commit the write
                       if err := binary.Write(sectionHeaderBuff, binary.LittleEndian, sectionHdr); err != nil {
                           return err
                       }
