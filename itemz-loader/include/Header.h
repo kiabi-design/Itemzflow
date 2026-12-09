@@ -15,7 +15,7 @@
 #include <libSceSysmodule.h>
 #include <libkernel.h>
 #include <orbislink.h>
-#include <libScePad.h>
+// libScePad.h removed - use orbisPad.h instead (included by app.cpp)
 
 #define SCE_KERNEL_MAX_MODULES 256
 #define SCE_KERNEL_MAX_NAME_LENGTH 256
