@@ -25,6 +25,7 @@
 #include <sys/mman.h>
 #include <sys/statfs.h>
 #include <sched.h>
+#include "../include/Header.h"
 
 // Exception handling frame symbols (required by libc++ unwinder)
 extern "C" {
@@ -309,19 +310,107 @@ uint64_t sceKernelGetDirectMemorySize(void) {
 
 int sceKernelLoadStartModule(const char* path, int flags, void* options, int* module_id, int unk1, int unk2) {
     (void)path; (void)flags; (void)options; (void)module_id; (void)unk1; (void)unk2;
-    return 0; // Return 0 for failure, positive for success
+    return 1; // Return positive for success (module ID)
 }
 
 // ============================================================
-// libSceLncUtil implementations
+// libSceLncUtil / libSceSystemService implementations
 // ============================================================
 
-int sceLncUtilLaunchApp(const char* title_id, const char* argv, void* param) {
-    (void)title_id; (void)argv; (void)param;
+uint32_t sceLncUtilLaunchApp(const char* tid, const char* argv[], LncAppParam* param) {
+    (void)tid; (void)argv; (void)param;
     return 0;
 }
 
-uint32_t sceLncUtilGetAppId(const char* title_id) {
-    (void)title_id;
+int sceLncUtilGetAppId(const char* tid) {
+    (void)tid;
+    return 0;
+}
+
+// System Service stubs (referenced by main.c, daemon.cpp)
+int32_t sceSystemServiceHideSplashScreen(void) {
+    return 0;
+}
+
+int sceSystemServiceLoadExec(const char* eboot, const char* argv[]) {
+    (void)eboot; (void)argv;
+    return 0;
+}
+
+int32_t sceSystemServiceParamGetInt(int32_t paramId, int32_t* value) {
+    (void)paramId; (void)value;
+    return 0;
+}
+
+// Common Dialog stubs (referenced by msgs.c, main.c)
+int sceCommonDialogInitialize(void) {
+    return 0;
+}
+
+// Msg Dialog stubs (referenced by msgs.c)
+int sceMsgDialogInitialize(void) {
+    return 0;
+}
+
+int sceMsgDialogTerminate(void) {
+    return 0;
+}
+
+int sceMsgDialogOpen(void* param) {
+    (void)param;
+    return 1; // Return positive for success
+}
+
+int sceMsgDialogUpdateStatus(void) {
+    return 2; // ORBIS_COMMON_DIALOG_STATUS_FINISHED
+}
+
+int sceMsgDialogGetResult(void* result) {
+    (void)result;
+    return 0;
+}
+
+void OrbisMsgDialogParamInitialize(void* param) {
+    (void)param;
+}
+
+int sceKernelDebugOutText(int channel, const char* text) {
+    (void)channel; (void)text;
+    return 0;
+}
+
+// Network stubs (referenced by main.c)
+int netInit(void) {
+    return 0;
+}
+
+int download_file(int libnetMemId, int libhttpCtxId, const char* src, const char* dst) {
+    (void)libnetMemId; (void)libhttpCtxId; (void)src; (void)dst;
+    return 0;
+}
+
+int pingtest(int libnetMemId, int libhttpCtxId, const char* src) {
+    (void)libnetMemId; (void)libhttpCtxId; (void)src;
+    return 0;
+}
+
+// Sysmodule stubs (referenced by msgs.c, app.cpp, main.c)
+int sceSysmoduleLoadModule(int id) {
+    (void)id;
+    return 0;
+}
+
+int sceSysmoduleUnloadModule(int id) {
+    (void)id;
+    return 0;
+}
+
+int sceSysmoduleIsLoaded(int id) {
+    (void)id;
+    return 1; // Return 1 for loaded
+}
+
+int sceSysmoduleLoadModuleInternal(uint32_t internal_id) {
+    (void)internal_id;
     return 0;
 }
