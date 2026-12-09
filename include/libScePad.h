@@ -1,10 +1,10 @@
 /*
  * Minimal libScePad.h stub for OpenOrbis toolchain
- * Provides DualShock 4 / DualSense controller input functionality
+ * Provides controller input functions (different from orbisPad.h)
  */
 
-#ifndef LIB_SCE_PAD_H
-#define LIB_SCE_PAD_H
+#ifndef LIBSCEPAD_H
+#define LIBSCEPAD_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -16,36 +16,7 @@ extern "C" {
 // Pad handle
 typedef int ScePadHandle;
 
-// Pad data structure
-typedef struct ScePadData {
-    uint32_t buttons;
-    uint8_t lx;
-    uint8_t ly;
-    uint8_t rx;
-    uint8_t ry;
-    uint8_t lt;
-    uint8_t rt;
-    uint8_t reserved[6];
-    uint64_t timestamp;
-} ScePadData;
-
-// Pad configuration
-typedef struct OrbisPadConfig {
-    int port;
-    int unk1;
-    int unk2;
-    int unk3;
-} OrbisPadConfig;
-
-// Pad functions
-int scePadInit(void);
-void scePadFinish(void);
-
-int scePadOpen(int port, int mode, int timeout, OrbisPadConfig* config);
-int scePadClose(ScePadHandle handle);
-int scePadRead(ScePadHandle handle, ScePadData* data, int count);
-
-// Button bitmasks
+// Button definitions
 #define SCE_PAD_BUTTON_SELECT        (1u << 0)
 #define SCE_PAD_BUTTON_L3            (1u << 1)
 #define SCE_PAD_BUTTON_R3            (1u << 2)
@@ -62,47 +33,50 @@ int scePadRead(ScePadHandle handle, ScePadData* data, int count);
 #define SCE_PAD_BUTTON_CIRCLE        (1u << 13)
 #define SCE_PAD_BUTTON_CROSS         (1u << 14)
 #define SCE_PAD_BUTTON_SQUARE        (1u << 15)
-#define SCE_PAD_BUTTON_PS            (1u << 16)
-#define SCE_PAD_BUTTON_TOUCHPAD      (1u << 17)
 
-// Aliases for common usage
-#define SCE_PAD_BUTTON_UP_MASK       SCE_PAD_BUTTON_UP
-#define SCE_PAD_BUTTON_DOWN_MASK     SCE_PAD_BUTTON_DOWN
-#define SCE_PAD_BUTTON_LEFT_MASK     SCE_PAD_BUTTON_LEFT
-#define SCE_PAD_BUTTON_RIGHT_MASK    SCE_PAD_BUTTON_RIGHT
+// Stick/button data structure
+typedef struct {
+    uint8_t lx;
+    uint8_t ly;
+    uint8_t rx;
+    uint8_t ry;
+    uint32_t buttons;
+    uint8_t  lt;
+    uint8_t  rt;
+    uint8_t  reserved[2];
+} ScePadData;
 
-// Additional pad functions
-int scePadGetPortCount(void);
-int scePadGetPortInfo(int port, int* state);
-int scePadSetLightBar(ScePadHandle handle, uint8_t r, uint8_t g, uint8_t b);
+// Pad info
+typedef struct {
+    int connected;
+    int bluetooth;
+    int battery;
+    int reserved[3];
+} ScePadInfo;
+
+// Pad initialization
+int scePadInit(void);
+
+// Pad termination
+int scePadTerm(void);
+
+// Open a pad handle
+ScePadHandle scePadOpen(int port, int unk, int unk2, void* unk3);
+
+// Close a pad handle
+int scePadClose(ScePadHandle handle);
+
+// Read pad data
+int scePadRead(ScePadHandle handle, ScePadData* data);
+
+// Get pad info
+int scePadGetInfo(ScePadHandle handle, ScePadInfo* info);
+
+// Set vibration
 int scePadSetVibration(ScePadHandle handle, uint8_t small_motor, uint8_t large_motor);
-
-// Get pad configuration
-OrbisPadConfig* scePadGetConf(void);
-#define orbisPadGetConf scePadGetConf
-
-// Shorthand aliases for common button names (without _BUTTON suffix)
-#define SCE_PAD_CROSS       SCE_PAD_BUTTON_CROSS
-#define SCE_PAD_CIRCLE      SCE_PAD_BUTTON_CIRCLE
-#define SCE_PAD_TRIANGLE    SCE_PAD_BUTTON_TRIANGLE
-#define SCE_PAD_SQUARE      SCE_PAD_BUTTON_SQUARE
-#define SCE_PAD_UP          SCE_PAD_BUTTON_UP
-#define SCE_PAD_DOWN        SCE_PAD_BUTTON_DOWN
-#define SCE_PAD_LEFT        SCE_PAD_BUTTON_LEFT
-#define SCE_PAD_RIGHT       SCE_PAD_BUTTON_RIGHT
-#define SCE_PAD_L1          SCE_PAD_BUTTON_L1
-#define SCE_PAD_R1          SCE_PAD_BUTTON_R1
-#define SCE_PAD_L2          SCE_PAD_BUTTON_L2
-#define SCE_PAD_R2          SCE_PAD_BUTTON_R2
-#define SCE_PAD_L3          SCE_PAD_BUTTON_L3
-#define SCE_PAD_R3          SCE_PAD_BUTTON_R3
-#define SCE_PAD_OPTIONS     SCE_PAD_BUTTON_START
-#define SCE_PAD_SELECT      SCE_PAD_BUTTON_SELECT
-#define SCE_PAD_PS          SCE_PAD_BUTTON_PS
-#define SCE_PAD_TOUCHPAD    SCE_PAD_BUTTON_TOUCHPAD
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif // LIB_SCE_PAD_H
+#endif // LIBSCEPAD_H

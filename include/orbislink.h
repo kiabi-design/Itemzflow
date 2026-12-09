@@ -1,6 +1,6 @@
 /*
  * Minimal orbislink.h stub for OpenOrbis toolchain
- * Provides dynamic linking functionality
+ * Provides dynamic linking functions
  */
 
 #ifndef ORBISLINK_H
@@ -14,21 +14,33 @@ extern "C" {
 #endif
 
 // Module handle
-typedef void* OrbisLinkModule;
+typedef int SceModuleHandle;
 
-// Link functions
-OrbisLinkModule orbisLinkLoad(const char* path, int flags);
-int orbisLinkUnload(OrbisLinkModule module);
-void* orbisLinkGetSymbol(OrbisLinkModule module, const char* symbol);
-const char* orbisLinkGetError(void);
+// Load a module
+int sceModuleLoad(const char* path, int flags, SceModuleHandle* handle);
 
-// Symbol resolution
+// Start a loaded module
+int sceModuleStart(SceModuleHandle handle, size_t arg_size, void* arg, int* status, void* options);
+
+// Stop a module
+int sceModuleStop(SceModuleHandle handle, size_t arg_size, void* arg, int* status, void* options);
+
+// Unload a module
+int sceModuleUnload(SceModuleHandle handle);
+
+// Get symbol address from module
+int sceModuleGetSymbol(SceModuleHandle handle, const char* symbol, void** out_ptr);
+
+// Get module info
 typedef struct {
-    const char* name;
-    void* address;
-} OrbisLinkSymbol;
+    int unk0;
+    int unk1;
+    char name[256];
+    void* base;
+    size_t size;
+} SceModuleInfo;
 
-int orbisLinkGetSymbols(OrbisLinkModule module, OrbisLinkSymbol** symbols, size_t* count);
+int sceModuleGetInfo(SceModuleHandle handle, SceModuleInfo* info);
 
 #ifdef __cplusplus
 }

@@ -3,19 +3,21 @@
 #include <stdlib.h>
 #include <stdarg.h>
 #include <stdbool.h>
-#include <orbisPad.h>
 #include <unistd.h>
 #include <fcntl.h>
 #include <unistd.h>
 #include <string.h>
-#include <MsgDialog.h>
+#include <signal.h>
+#include <sys/uio.h>
 
+// Our stub headers
 #include "Header.h"
-#include <ps4sdk.h>
-#include <errno.h>
+#include "libkernel.h"
+#include "libSceSysmodule.h"
+#include "libSceLncUtil.h"
+#include "MsgDialog.h"
 #include "lang.h"
 #include "ini.h"
-#include <signal.h>
 int ret;
 int libnetMemId = 0;
 int libsslCtxId = 0;
@@ -29,29 +31,14 @@ bool restart_nessary = false;
  * A callframe captures the stack and program pointer of a
  * frame in the call path.
  **/
-typedef struct {
-    char* sp;
-    char* pc;
-} callframe_t;
-
-typedef struct {
-    char* unk01;
-    char* unk02;
-    off_t offset;
-    int unk04;
-    int unk05;
-    unsigned isFlexibleMemory : 1;
-    unsigned isDirectMemory : 1;
-    unsigned isStack : 1;
-    unsigned isPooledMemory : 1;
-    unsigned isCommitted : 1;
-    char name[32];
-} OrbisKernelVirtualQueryInfo;
+// Use types from libkernel.h
+typedef SceKernelCallFrame callframe_t;
+typedef SceKernelVirtualQueryInfo OrbisKernelVirtualQueryInfo;
 
 void OrbisKernelBacktrace(const char* reason) {
     char addr2line[MAX_STACK_FRAMES * 20];
-    callframe_t frames[MAX_STACK_FRAMES];
-    OrbisKernelVirtualQueryInfo info;
+    SceKernelCallFrame frames[MAX_STACK_FRAMES];
+    SceKernelVirtualQueryInfo info;
     char buf[MAX_MESSAGE_SIZE + 3];
     unsigned int nb_frames = 0;
     char temp[80];
@@ -70,11 +57,11 @@ void OrbisKernelBacktrace(const char* reason) {
 
         snprintf(temp, sizeof temp,
             "<118>[Crashlog]:   #%02d %32s: 0x%lx\n",
-            i + 1, info.name, frames[i].pc - info.unk01 - 1);
+            i + 1, info.name, (uintptr_t)frames[i].pc - (uintptr_t)info.unk01 - 1);
         strncat(buf, temp, MAX_MESSAGE_SIZE);
 
         snprintf(temp, sizeof temp,
-            "0x%lx ", frames[i].pc - info.unk01 - 1);
+            "0x%lx ", (uintptr_t)frames[i].pc - (uintptr_t)info.unk01 - 1);
         strncat(addr2line, temp, sizeof addr2line - 1);
     }
 
@@ -185,6 +172,30 @@ exit_no_lang:
    mkdir("/user/recovery.flag", 0777);
 
    return sceSystemServiceLoadExec("exit", 0);     
+}
+
+// Entry point for -nostartfiles builds
+// This is called by the dynamic linker (/libexec/ld-elf.so.1)
+void _start(void) {
+    // Get argc/argv from stack (PS4 ABI)
+    // argc is at (%rsp), argv is at 8(%rsp)
+    int argc;
+    char** argv;
+
+    __asm__ volatile(
+        "mov %%rsp, %%rax\n\t"
+        "mov (%%rax), %0\n\t"      // argc
+        "mov 8(%%rax), %1\n\t"     // argv
+        : "=r"(argc), "=r"(argv)
+        :
+        : "rax"
+    );
+
+    // Call main
+    int result = main(argc, argv);
+
+    // Exit with result
+    _exit(result);
 }
 
 void catchReturnFromMain(int exit_code)

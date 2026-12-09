@@ -76,7 +76,8 @@ LibraryPath += -L$(ORBISDEV)/lib
 CSourceFiles = source/main.c \
                source/ini.c \
                source/lang.c \
-               source/msgs.c
+               source/msgs.c \
+               source/md5.c
 
 CppSourceFiles = source/app.cpp \
                  source/daemon.cpp \
