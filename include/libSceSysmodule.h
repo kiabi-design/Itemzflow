@@ -86,9 +86,10 @@ typedef enum {
     SCE_SYSMODULE_INTERNAL_VIDEO_OUT = 0x80000022,
     SCE_SYSMODULE_INTERNAL_BGFT = 0x8000002A,
     SCE_SYSMODULE_INTERNAL_PRECOMPILED_SHADERS = 0x80000064,
-    // Orbix aliases (used by loader)
-    ORBIS_SYSMODULE_MESSAGE_DIALOG = 0x32,  // Same as SCE_SYSMODULE_MSG_DIALOG
 } SceSysmoduleId;
+
+// Orbix aliases (used by loader)
+#define ORBIS_SYSMODULE_MESSAGE_DIALOG 0x32  // Same as SCE_SYSMODULE_MSG_DIALOG
 
 // Module load/unload functions (accept int for compatibility with raw integer constants)
 int sceSysmoduleLoadModule(int id);
