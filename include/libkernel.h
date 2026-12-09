@@ -101,6 +101,12 @@ int sceKernelPowerOff(void);
 int sceKernelGetProcessId(void);
 int sceKernelGetThreadId(void);
 
+// File I/O functions (kernel wrappers)
+int sceKernelOpen(const char* path, int flags, int mode);
+int sceKernelClose(int fd);
+ssize_t sceKernelRead(int fd, void* buf, size_t count);
+ssize_t sceKernelWrite(int fd, const void* buf, size_t count);
+
 // Time functions
 uint64_t sceKernelGetProcessTime(void);
 uint64_t sceKernelGetSystemTime(void);

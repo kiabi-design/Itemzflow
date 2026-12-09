@@ -63,6 +63,7 @@ endif
 # Include paths
 IncludePath += -Iinclude
 IncludePath += -I../include
+IncludePath += -I../itemz-loader/include
 IncludePath += -isystem $(ORBISDEV)/usr/include
 IncludePath += -isystem $(ORBISDEV)/usr/include/c++/v1
 IncludePath += -isystem $(ORBISDEV)/usr/include/orbis

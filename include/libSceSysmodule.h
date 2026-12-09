@@ -93,6 +93,9 @@ int sceSysmoduleLoadModule(SceSysmoduleId id);
 int sceSysmoduleUnloadModule(SceSysmoduleId id);
 int sceSysmoduleIsLoaded(SceSysmoduleId id);
 
+// Internal module load function (used by loader/daemon)
+int sceSysmoduleLoadModuleInternal(uint32_t internal_id);
+
 #ifdef __cplusplus
 }
 #endif

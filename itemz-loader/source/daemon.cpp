@@ -6,7 +6,7 @@
 #include <unistd.h>
 #include <sys/socket.h>
 #include <stdio.h>
-#include <sys/_iovec.h>
+#include <sys/uio.h>
 #include "md5.h"
 #include <sys/un.h>
 #include <string.h>
