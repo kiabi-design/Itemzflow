@@ -79,7 +79,8 @@ CSourceFiles = source/main.c \
                source/msgs.c
 
 CppSourceFiles = source/app.cpp \
-                 source/daemon.cpp
+                 source/daemon.cpp \
+                 source/pthread_stub.cpp
 
 # Object files
 CObjectFiles = $(CSourceFiles:.c=.o)
