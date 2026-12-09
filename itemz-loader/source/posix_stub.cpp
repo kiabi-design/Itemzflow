@@ -447,7 +447,7 @@ extern "C" ssize_t write(int fd, const void* buf, size_t count) {
 }
 
 // Backtrace/Debug stubs
-int sceKernelBacktraceSelf(void** frames, size_t frames_size, unsigned int* nb_frames, int flags) {
+int sceKernelBacktraceSelf(SceKernelCallFrame* frames, size_t frames_size, unsigned int* nb_frames, int flags) {
     (void)frames; (void)frames_size; (void)nb_frames; (void)flags;
     return 0;
 }
