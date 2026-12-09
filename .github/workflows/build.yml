@@ -1002,5 +1002,5 @@ jobs:
             itemz-daemon/bin/eboot.bin
             App-Media-Assets/daemon/daemon.self
             App-Media-Assets/itemzflow_fork.pkg
-          env:
-            GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
