@@ -152,4 +152,4 @@ Itemzflow-PS5-Fork/
 - **Graphics**: OpenGL ES 2.0 via orbisGl, GLSL ES 1.0 shaders
 - **Math**: freetype-gl vector types (vec2/vec3/vec4, ivec2/ivec4)
 - **PKG Creation**: pkgTool + make_fself.py с auth info
-- **No asset pipeline**: Все иконки и UI элементы рендерятся процедурно через GLES2 primitives
+- **No asset pipeline**: Все иконки и UI элементы рендерятся процедурно через GLES2 primitives# Build trigger Wed Dec  9 11:39:13 MSK 2026
