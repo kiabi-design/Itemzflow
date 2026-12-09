@@ -10,7 +10,7 @@
 #include <libSceUserService.h>
 #include <libScePad.h>
 #include <libSceLncUtil.h>
-#include <pthread.h>
+#include <libScePthread.h>
 #include <stdio.h>
 #include <unistd.h>
 #include <string.h>
