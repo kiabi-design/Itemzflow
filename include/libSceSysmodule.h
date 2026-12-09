@@ -88,10 +88,10 @@ typedef enum {
     SCE_SYSMODULE_INTERNAL_PRECOMPILED_SHADERS = 0x80000064,
 } SceSysmoduleId;
 
-// Module load/unload functions
-int sceSysmoduleLoadModule(SceSysmoduleId id);
-int sceSysmoduleUnloadModule(SceSysmoduleId id);
-int sceSysmoduleIsLoaded(SceSysmoduleId id);
+// Module load/unload functions (accept int for compatibility with raw integer constants)
+int sceSysmoduleLoadModule(int id);
+int sceSysmoduleUnloadModule(int id);
+int sceSysmoduleIsLoaded(int id);
 
 // Internal module load function (used by loader/daemon)
 int sceSysmoduleLoadModuleInternal(uint32_t internal_id);

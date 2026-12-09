@@ -112,6 +112,10 @@ uint64_t sceKernelGetProcessTime(void);
 uint64_t sceKernelGetSystemTime(void);
 int sceKernelGetTime(struct timespec* ts);
 
+// Filesystem mount (FreeBSD nmount syscall)
+#include <sys/uio.h>
+int nmount(struct iovec* iov, size_t niov, int flags);
+
 #ifdef __cplusplus
 }
 #endif
