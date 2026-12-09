@@ -59,9 +59,36 @@ int sceKernelDeleteTimer(int timer_id);
 
 // Module functions
 int sceKernelLoadModule(const char* path, int flags, void* options, int* module_id);
+int sceKernelLoadStartModule(const char* path, int flags, void* options, int* module_id);
 int sceKernelStartModule(int module_id, size_t arg_size, void* arg, int* status, void* options);
 int sceKernelStopModule(int module_id, size_t arg_size, void* arg, int* status, void* options);
 int sceKernelUnloadModule(int module_id);
+
+// DLSym function
+int sceKernelDlsym(int module_id, const char* symbol, void** out_ptr);
+
+// Debug/backtrace functions
+typedef struct {
+    void* sp;
+    void* pc;
+} SceKernelCallFrame;
+
+typedef struct {
+    void* unk01;
+    void* unk02;
+    off_t offset;
+    int unk04;
+    int unk05;
+    unsigned isFlexibleMemory : 1;
+    unsigned isDirectMemory : 1;
+    unsigned isStack : 1;
+    unsigned isPooledMemory : 1;
+    unsigned isCommitted : 1;
+    char name[32];
+} SceKernelVirtualQueryInfo;
+
+int sceKernelBacktraceSelf(SceKernelCallFrame* frames, size_t frames_size, unsigned int* nb_frames, int flags);
+int sceKernelVirtualQuery(void* addr, int flags, SceKernelVirtualQueryInfo* info, size_t info_size);
 
 // Memory functions
 void* sceKernelAlloc(size_t size, int alignment, int flags, void* options);
