@@ -11,6 +11,7 @@
 #include <sys/un.h>
 #include <string.h>
 #include <stdlib.h>
+#include <libSceLncUtil.h>
 
 
 #define DAEMON_PATH "/system/vsh/app/ITEM00002"

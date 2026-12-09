@@ -298,3 +298,30 @@ int cpuset_getaffinity(cpuwhich_t which, id_t id, size_t cpuset_size, cpuset_t* 
     (void)which; (void)id; (void)cpuset_size; (void)cpuset;
     return 0;
 }
+
+// ============================================================
+// libkernel implementations
+// ============================================================
+
+uint64_t sceKernelGetDirectMemorySize(void) {
+    return 0;
+}
+
+int sceKernelLoadStartModule(const char* path, int flags, void* options, int* module_id, int unk1, int unk2) {
+    (void)path; (void)flags; (void)options; (void)module_id; (void)unk1; (void)unk2;
+    return 0; // Return 0 for failure, positive for success
+}
+
+// ============================================================
+// libSceLncUtil implementations
+// ============================================================
+
+int sceLncUtilLaunchApp(const char* title_id, const char* argv, void* param) {
+    (void)title_id; (void)argv; (void)param;
+    return 0;
+}
+
+uint32_t sceLncUtilGetAppId(const char* title_id) {
+    (void)title_id;
+    return 0;
+}

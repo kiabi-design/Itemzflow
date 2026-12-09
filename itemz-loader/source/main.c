@@ -16,6 +16,7 @@
 #include "lang.h"
 #include "ini.h"
 #include <signal.h>
+#include <libSceLncUtil.h>
 int ret;
 int libnetMemId = 0;
 int libsslCtxId = 0;
