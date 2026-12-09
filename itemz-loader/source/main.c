@@ -2,9 +2,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
+#include <stdbool.h>
 #include <orbisPad.h>
 #include <unistd.h>
-#include <sys/fcntl.h>
+#include <fcntl.h>
 #include <unistd.h>
 #include <string.h>
 #include <MsgDialog.h>
@@ -14,7 +15,6 @@
 #include <errno.h>
 #include "lang.h"
 #include "ini.h"
-#include <sys/signal.h>
 #include <signal.h>
 int ret;
 int libnetMemId = 0;

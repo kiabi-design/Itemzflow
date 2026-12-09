@@ -1,15 +1,20 @@
 #pragma once
 #include <stdio.h>
 #include <string.h>
-#include <sys/_types.h>
-#include <sys/fcntl.h> //O_CEAT
+#include <stdint.h>
+#include <sys/types.h>
+#include <fcntl.h>
 #include <sys/stat.h>
+#include <sys/mman.h>
+#include <unistd.h>
+#include <signal.h>
+#include <errno.h>
 
+// Use stub headers from main project for PS4 SDK (OpenOrbis compatible)
 #include <libSceSysmodule.h>
 #include <libkernel.h>
-#include <orbis/libkernel.h>
 #include <orbislink.h>
-#include <sys/mman.h>
+#include <libScePad.h>
 
 #define SCE_KERNEL_MAX_MODULES 256
 #define SCE_KERNEL_MAX_NAME_LENGTH 256
