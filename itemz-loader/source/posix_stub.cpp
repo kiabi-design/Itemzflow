@@ -450,13 +450,13 @@ int sceKernelBacktraceSelf(void** frames, size_t frames_size, unsigned int* nb_f
     return 0;
 }
 
-// Use SceKernelVirtualQueryInfo from libkernel.h
-extern "C" int sceKernelVirtualQuery(void* addr, int flags, void* info, size_t info_size) {
+// Match libkernel.h signature exactly
+extern "C" int sceKernelVirtualQuery(void* addr, int flags, SceKernelVirtualQueryInfo* info, size_t info_size) {
     (void)addr; (void)flags; (void)info; (void)info_size;
     return 0;
 }
 
-int sceKernelDlsym(int module_id, const char* symbol, void** out_ptr) {
+extern "C" int sceKernelDlsym(int module_id, const char* symbol, void** out_ptr) {
     (void)module_id; (void)symbol; (void)out_ptr;
     return 0;
 }
