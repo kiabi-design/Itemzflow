@@ -758,6 +758,7 @@ jobs:
           cd ${{ github.workspace }}/itemz-loader
           export ORBISDEV="${{ github.workspace }}/.tools/sdk/OpenOrbis/PS4Toolchain"
           export ORBIS_SDK="${{ github.workspace }}/.tools/sdk/OpenOrbis/PS4Toolchain"
+          export OO_PS4_TOOLCHAIN="${{ github.workspace }}/.tools/sdk/OpenOrbis/PS4Toolchain"
           export PATH="${ORBISDEV}/bin/linux:${PATH}"
           make -j$(nproc) 2>&1 | tee loader_build.log
           # Verify eboot.bin was created
@@ -776,6 +777,7 @@ jobs:
           cd ${{ github.workspace }}/itemz-daemon
           export ORBISDEV="${{ github.workspace }}/.tools/sdk/OpenOrbis/PS4Toolchain"
           export ORBIS_SDK="${{ github.workspace }}/.tools/sdk/OpenOrbis/PS4Toolchain"
+          export OO_PS4_TOOLCHAIN="${{ github.workspace }}/.tools/sdk/OpenOrbis/PS4Toolchain"
           export PATH="${ORBISDEV}/bin/linux:${PATH}"
           make -j$(nproc) 2>&1 | tee daemon_build.log
           # Verify daemon eboot.bin was created (built as eboot.bin, will be renamed to daemon.self)
@@ -794,6 +796,7 @@ jobs:
           cd ${{ github.workspace }}
           export ORBISDEV="${{ github.workspace }}/.tools/sdk/OpenOrbis/PS4Toolchain"
           export ORBIS_SDK="${{ github.workspace }}/.tools/sdk/OpenOrbis/PS4Toolchain"
+          export OO_PS4_TOOLCHAIN="${{ github.workspace }}/.tools/sdk/OpenOrbis/PS4Toolchain"
           export PATH="${ORBISDEV}/bin/linux:${PATH}"
           make -j$(nproc) 2>&1 | tee build.log
           # Verify ELF was created
