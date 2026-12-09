@@ -80,7 +80,8 @@ CSourceFiles = source/main.c \
 
 CppSourceFiles = source/app.cpp \
                  source/daemon.cpp \
-                 source/pthread_stub.cpp
+                 source/pthread_stub.cpp \
+                 source/posix_stub.cpp
 
 # Object files
 CObjectFiles = $(CSourceFiles:.c=.o)
