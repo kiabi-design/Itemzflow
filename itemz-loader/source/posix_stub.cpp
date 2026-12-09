@@ -35,18 +35,18 @@ extern "C" {
     void* __eh_frame_hdr_end = NULL;
 }
 
-// Error handling - errno location
-int* __error(void) {
-    static int errno_val = 0;
-    return &errno_val;
-}
-
 // ============================================================
 // All C-compatible function implementations must be in extern "C"
 // to match header declarations and avoid C++ name mangling
 // ============================================================
 
 extern "C" {
+
+// Error handling - errno location
+int* __error(void) {
+    static int errno_val = 0;
+    return &errno_val;
+}
 
 // Process exit
 void _exit(int status) {
