@@ -780,6 +780,7 @@ jobs:
           export OO_PS4_TOOLCHAIN="${{ github.workspace }}/.tools/sdk/OpenOrbis/PS4Toolchain"
           export PATH="${ORBISDEV}/bin/linux:${PATH}"
           make -j$(nproc) 2>&1 | tee daemon_build.log
+          make eboot 2>&1 | tee -a daemon_build.log
           # Verify daemon eboot.bin was created (built as eboot.bin, will be renamed to daemon.self)
           if [ ! -f bin/eboot.bin ] || [ ! -s bin/eboot.bin ]; then
             echo "ERROR: daemon eboot.bin not created"
