@@ -143,8 +143,17 @@ jobs:
 
               firstDataSection := getFirstRwDataSection(orbisElf.ElfToConvert)
               lastDataSection := getLastRwDataSection(orbisElf.ElfToConvert)
-              allDataFilesz := (lastDataSection.Offset - firstDataSection.Offset) + lastDataSection.Size
-              allDataMemsz := (lastDataSection.Addr - firstDataSection.Addr) + lastDataSection.Size
+
+              // Handle case where data sections don't exist (e.g., -nostartfiles builds)
+              var allDataFilesz, allDataMemsz uint64
+              if firstDataSection != nil && lastDataSection != nil {
+                  allDataFilesz = (lastDataSection.Offset - firstDataSection.Offset) + lastDataSection.Size
+                  allDataMemsz = (lastDataSection.Addr - firstDataSection.Addr) + lastDataSection.Size
+              } else {
+                  // Fallback: use a minimal size for ELFs without standard data sections
+                  allDataFilesz = 0
+                  allDataMemsz = 0
+              }
 
               if bssSection != nil {
                   allDataMemsz += align(bssSection.Size, 16);
@@ -217,9 +226,11 @@ jobs:
 
                       // We need to fill the hole between the SCE_RELRO segment and the PT_LOAD segment for .data. Since
                       // .data.sce_process_param should be the first thing in the data segment, we can use this to calculate.
-                      expandedSize := firstDataSection.Offset - progHeader.Off
-                      progHeader.Filesz = expandedSize
-                      progHeader.Memsz = expandedSize
+                      if firstDataSection != nil {
+                          expandedSize := firstDataSection.Offset - progHeader.Off
+                          progHeader.Filesz = expandedSize
+                          progHeader.Memsz = expandedSize
+                      }
                       progHeader.Align = 0x4000
                   }
 
@@ -240,9 +251,11 @@ jobs:
 
                       // PT_LOAD for read-write data must contain SCE specific data and any read-write `.data` sections
                       if progHeader.Flags == (elf.PF_R | elf.PF_W) {
-                          progHeader.Off = firstDataSection.Offset
-                          progHeader.Vaddr = firstDataSection.Addr
-                          progHeader.Paddr = firstDataSection.Addr
+                          if firstDataSection != nil {
+                              progHeader.Off = firstDataSection.Offset
+                              progHeader.Vaddr = firstDataSection.Addr
+                              progHeader.Paddr = firstDataSection.Addr
+                          }
                           progHeader.Filesz = allDataFilesz
                           progHeader.Memsz = allDataMemsz
                       }
@@ -274,7 +287,7 @@ jobs:
                   orbisElf.ProgramHeaders = append(orbisElf.ProgramHeaders, sceDynlibDataHeader)
               }
 
-              if !orbisElf.IsLibrary {
+              if !orbisElf.IsLibrary && textSection != nil {
                   interpHeader := generateInterpreterHeader(textSection.Offset)
                   orbisElf.ProgramHeaders = append(orbisElf.ProgramHeaders, interpHeader)
               }
