@@ -73,15 +73,19 @@ IncludePath += $(foreach d,$(wildcard $(ORBISDEV)/lib/clang/*/include),-isystem 
 LibraryPath += -L$(ORBISDEV)/usr/lib
 LibraryPath += -L$(ORBISDEV)/lib
 
-# Source files - ONLY the minimal stub
-CppSourceFiles = source/daemon_stub.cpp
+# Source files - minimal stub + POSIX/pthread stubs (same as loader)
+CppSourceFiles = source/daemon_stub.cpp \
+                 ../itemz-loader/source/pthread_stub.cpp \
+                 ../itemz-loader/source/posix_stub.cpp
 
-AsmSourceFiles = source/asm.s
+# No asm.s - it requires POSIX stubs we don't need for minimal daemon
+# AsmSourceFiles = source/asm.s
+AsmSourceFiles =
 
 # Object files
 CppObjectFiles = $(CppSourceFiles:.cpp=.o)
-AsmObjectFiles = $(AsmSourceFiles:.s=.o)
-ObjectFiles = $(CppObjectFiles) $(AsmObjectFiles)
+# AsmObjectFiles = $(AsmSourceFiles:.s=.o)
+ObjectFiles = $(CppObjectFiles)
 
 # Build rules
 all: $(OutPath)/daemon.elf
@@ -93,10 +97,6 @@ $(OutPath)/daemon.elf: $(ObjectFiles)
 %.o: %.cpp
 	@mkdir -p $(dir $@)
 	$(CXX) $(CompilerFlagsCpp) $(IncludePath) -c $< -o $@
-
-%.o: %.s
-	@mkdir -p $(dir $@)
-	$(CC) $(CompilerFlags) $(IncludePath) -c $< -o $@
 
 # Create SELF - use fixed create-fself
 eboot:
