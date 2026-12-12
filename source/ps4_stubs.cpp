@@ -1835,10 +1835,23 @@ extern "C" ssize_t recvfrom(int sockfd, void *__restrict buf, size_t len, int fl
 // ============================================================================
 // Missing PS4 SDK functions
 // ============================================================================
-// Note: sceSysmoduleLoadModuleInternal is declared without extern "C" in defines.h
-int sceSysmoduleLoadModuleInternal(int module_id) {
+
+extern "C" int sceSysmoduleLoadModuleInternal(int module_id) {
     (void)module_id;
     return 0;
+}
+
+extern "C" int orbisPadInit(void) {
+    return 0;
+}
+
+extern "C" struct OrbisPadConfig* orbisPadGetConf(void) {
+    static OrbisPadConfig config = {0};
+    config.port = 0;
+    config.unk1 = 0;
+    config.unk2 = 0;
+    config.unk3 = 0;
+    return &config;
 }
 
 extern "C" int sceCommonDialogInitialize(void) {
