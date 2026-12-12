@@ -90,9 +90,9 @@ struct layout_t;
 #define ORBIS_SYSMODULE_MESSAGE_DIALOG 0x32
 #define ORBIS_SYSMODULE_FREETYPE 0x37
 
-// System module function declarations
-int sceSysmoduleLoadModule(int module);
-int sceSysmoduleLoadModuleInternal(int module);
+// System module function declarations - declared in libSceSysmodule.h with extern "C"
+// int sceSysmoduleLoadModule(int module);
+// int sceSysmoduleLoadModuleInternal(int module);
 
 // Kernel module loading - declared in libkernel.h
 

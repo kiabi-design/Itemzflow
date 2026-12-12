@@ -1836,8 +1836,8 @@ extern "C" ssize_t recvfrom(int sockfd, void *__restrict buf, size_t len, int fl
 // Missing PS4 SDK functions
 // ============================================================================
 
-extern "C" int sceSysmoduleLoadModuleInternal(int module_id) {
-    (void)module_id;
+extern "C" int sceSysmoduleLoadModuleInternal(uint32_t internal_id) {
+    (void)internal_id;
     return 0;
 }
 
