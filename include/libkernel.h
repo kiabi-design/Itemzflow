@@ -88,6 +88,10 @@ typedef struct {
     char name[32];
 } SceKernelVirtualQueryInfo;
 
+// Aliases for legacy code
+typedef SceKernelCallFrame callframe_t;
+typedef SceKernelVirtualQueryInfo OrbisKernelVirtualQueryInfo;
+
 int sceKernelBacktraceSelf(SceKernelCallFrame* frames, size_t frames_size, unsigned int* nb_frames, int flags);
 int sceKernelVirtualQuery(void* addr, int flags, SceKernelVirtualQueryInfo* info, size_t info_size);
 
