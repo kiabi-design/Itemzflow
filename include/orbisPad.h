@@ -62,11 +62,15 @@ typedef struct {
     int reserved[3];
 } ScePadInfo;
 
-// Pad initialization
+// Pad initialization (libScePad API)
 int scePadInit(void);
 
 // Pad termination
 int scePadTerm(void);
+
+// OrbisPad API (used by itemzcore_init.cpp)
+int orbisPadInit(void);
+struct OrbisPadConfig* orbisPadGetConf(void);
 
 // Open a pad handle
 ScePadHandle scePadOpen(int port, int unk, int unk2, void* unk3);
