@@ -530,8 +530,6 @@ int sceSystemServiceLaunchApp(const char* titleId, const char* argv[], LncAppPar
 int sceShellCoreUtilRequestEjectDevice(const char* devnode);
 unsigned char* orbisFileGetFileContent(const char* filename);
 extern size_t _orbisFile_lastopenFile_size;
-int sceKernelBacktraceSelf(callframe_t frames[], size_t numBytesBuffer, uint32_t *pNumReturn, int mode);
-int32_t sceKernelVirtualQuery(const void *, int, OrbisKernelVirtualQueryInfo *, size_t);
 int sceKernelGetdents(int fd, char *buf, int nbytes);
 int sceSysUtilSendSystemNotificationWithText(int messageType, const char* message);
 uint64_t sceKernelReadTsc(void);

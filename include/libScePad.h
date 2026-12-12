@@ -67,8 +67,8 @@ ScePadHandle scePadOpen(int port, int unk, int unk2, void* unk3);
 // Close a pad handle
 int scePadClose(ScePadHandle handle);
 
-// Read pad data
-int scePadRead(ScePadHandle handle, ScePadData* data);
+// Read pad data (3 args: port, data, count - standard PS4 libScePad API)
+int scePadRead(int port, ScePadData* data, int count);
 
 // Read pad state (newer API)
 int scePadReadState(ScePadHandle handle, ScePadData* data);
