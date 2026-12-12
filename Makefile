@@ -170,8 +170,9 @@ install:
 
 # Create SELF - use fixed create-fself (creates proper SELF for PS4)
 # Fixed create-fself skips GenerateDynlibData for executables (eboot), only for libraries (SPRX)
+# SELF name must be ItemzCore5.self per requirements
 eboot:
-	@echo "Creating ItemzCore.self with fixed create-fself..."
+	@echo "Creating ItemzCore5.self with fixed create-fself..."
 	@mkdir -p bin
 	@if [ -z "$(OO_PS4_TOOLCHAIN)" ]; then \
 		echo "ERROR: OO_PS4_TOOLCHAIN not set"; \
@@ -183,14 +184,16 @@ eboot:
 		exit 1; \
 	fi; \
 	echo "Using $$CREATE_FSELF..."; \
-	$$CREATE_FSELF -in bin/homebrew.elf -eboot bin/ItemzCore.self
+	$$CREATE_FSELF -in bin/homebrew.elf -eboot bin/ItemzCore5.self
+	# Also create ItemzCore.self for PKG compatibility (matches original structure)
+	cp bin/ItemzCore5.self bin/ItemzCore.self
 	# Verify SELF was created
-	@if [ -f bin/ItemzCore.self ] && [ -s bin/ItemzCore.self ]; then \
-		echo "ItemzCore.self created successfully:"; \
-		ls -la bin/ItemzCore.self; \
-		file bin/ItemzCore.self; \
+	@if [ -f bin/ItemzCore5.self ] && [ -s bin/ItemzCore5.self ]; then \
+		echo "ItemzCore5.self created successfully:"; \
+		ls -la bin/ItemzCore5.self; \
+		file bin/ItemzCore5.self; \
 	else \
-		echo "ERROR: Failed to create ItemzCore.self"; \
+		echo "ERROR: Failed to create ItemzCore5.self"; \
 		exit 1; \
 	fi
 
@@ -199,7 +202,11 @@ oelf:
 	@echo "OELF step skipped (using create-fself directly)"
 
 # Build PKG - use PkgTool.Core from toolchain (fork version)
-# gp4 uses relative paths: ../itemz-loader/bin/eboot.bin, ../itemz-daemon/bin/eboot.bin, bin/ItemzCore.self
+# gp4 uses relative paths:
+#   ../itemz-loader/bin/eboot.bin -> eboot.bin
+#   ../itemz-daemon/bin/eboot.bin -> daemon/daemon.self
+#   ../itemz-daemon/bin/daemon.oelf -> daemon/daemon.debug_info
+#   bin/ItemzCore.self -> ItemzCore.self (copied from ItemzCore5.self)
 # Run from App-Media-Assets directory
 pkg_build:
 	cd App-Media-Assets && \

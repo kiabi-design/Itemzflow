@@ -93,6 +93,9 @@ all: $(OutPath)/daemon.elf
 $(OutPath)/daemon.elf: $(ObjectFiles)
 	@mkdir -p $(OutPath)
 	$(CXX) $(CompilerFlagsCpp) $(IncludePath) $(LibraryPath) $(LDFLAGS) -o $@ $^ $(LinkerFlags)
+	# Create daemon.oelf for PKG (daemon.debug_info) - copy of daemon.elf
+	@cp $(OutPath)/daemon.elf $(OutPath)/daemon.oelf
+	@echo "Created daemon.oelf for PKG daemon.debug_info"
 
 %.o: %.cpp
 	@mkdir -p $(dir $@)
