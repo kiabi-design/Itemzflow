@@ -344,28 +344,7 @@ unsigned int usbpath();
 #define MAX_MESSAGE_SIZE    0x1000
 #define MAX_STACK_FRAMES    60
 
-/**
- * A callframe captures the stack and program pointer of a
- * frame in the call path.
- **/
-typedef struct {
-    char* sp;
-    char* pc;
-} callframe_t;
-
-typedef struct {
-    char* unk01;
-    char* unk02;
-    off_t offset;
-    int unk04;
-    int unk05;
-    unsigned isFlexibleMemory : 1;
-    unsigned isDirectMemory : 1;
-    unsigned isStack : 1;
-    unsigned isPooledMemory : 1;
-    unsigned isCommitted : 1;
-    char name[32];
-} OrbisKernelVirtualQueryInfo;
+// callframe_t and OrbisKernelVirtualQueryInfo are now defined in libkernel.h
 
 typedef struct OrbisUserServiceLoginUserIdList {
 	int32_t userId[4];
