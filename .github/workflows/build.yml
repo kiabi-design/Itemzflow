@@ -861,28 +861,11 @@ jobs:
       #   bin/ItemzCore.self -> ItemzCore.self
       - name: Copy binaries for PKG
         run: |
-          # Create itemz-loader and itemz-daemon dirs in PS5 fork workspace (for gp4 relative paths)
-          mkdir -p ${{ github.workspace }}/itemz-loader/bin
-          mkdir -p ${{ github.workspace }}/itemz-daemon/bin
+          # Create directories for main app (gp4 expects it at App-Media-Assets/bin/ItemzCore.self)
           mkdir -p ${{ github.workspace }}/App-Media-Assets/bin
-          mkdir -p ${{ github.workspace }}/App-Media-Assets/daemon
-
-          # Copy loader eboot.bin
-          cp ${{ github.workspace }}/itemz-loader/bin/eboot.bin \
-             ${{ github.workspace }}/itemz-loader/bin/eboot.bin
-          echo "Copied loader eboot.bin:"
-          ls -la ${{ github.workspace }}/itemz-loader/bin/eboot.bin
-
-          # Copy daemon eboot.bin (renamed to daemon.self)
-          cp ${{ github.workspace }}/itemz-daemon/bin/eboot.bin \
-             ${{ github.workspace }}/itemz-daemon/bin/eboot.bin
-          cp ${{ github.workspace }}/itemz-daemon/bin/eboot.bin \
-             ${{ github.workspace }}/App-Media-Assets/daemon/daemon.self
-          echo "Copied daemon:"
-          ls -la ${{ github.workspace }}/itemz-daemon/bin/eboot.bin
-          ls -la ${{ github.workspace }}/App-Media-Assets/daemon/daemon.self
 
           # Copy main app ItemzCore.self to App-Media-Assets/bin/
+          # (Loader and daemon are referenced directly by gp4 from their build dirs)
           cp ${{ github.workspace }}/bin/ItemzCore.self \
              ${{ github.workspace }}/App-Media-Assets/bin/ItemzCore.self
           echo "Copied main app ItemzCore.self:"
