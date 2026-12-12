@@ -889,7 +889,7 @@ jobs:
             echo "ERROR: ItemzCore.self not found"
             exit 1
           fi
-          # Verify loader and daemon
+          # Verify loader and daemon (referenced directly by gp4 from build dirs)
           if [ -f ${{ github.workspace }}/itemz-loader/bin/eboot.bin ]; then
             echo "Loader eboot.bin ready"
             ls -la ${{ github.workspace }}/itemz-loader/bin/eboot.bin
@@ -897,11 +897,11 @@ jobs:
             echo "ERROR: Loader eboot.bin not found"
             exit 1
           fi
-          if [ -f ${{ github.workspace }}/App-Media-Assets/daemon/daemon.self ]; then
-            echo "Daemon daemon.self ready"
-            ls -la ${{ github.workspace }}/App-Media-Assets/daemon/daemon.self
+          if [ -f ${{ github.workspace }}/itemz-daemon/bin/eboot.bin ]; then
+            echo "Daemon eboot.bin ready"
+            ls -la ${{ github.workspace }}/itemz-daemon/bin/eboot.bin
           else
-            echo "ERROR: Daemon daemon.self not found"
+            echo "ERROR: Daemon eboot.bin not found"
             exit 1
           fi
 
