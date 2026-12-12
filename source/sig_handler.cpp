@@ -371,11 +371,16 @@ void OrbisKernelBacktrace(const char *reason) {
     memset(&info, 0, sizeof info);
     sceKernelVirtualQuery(frames[i].pc, 0, &info, sizeof info);
 
+    // Cast void* to uintptr_t for pointer arithmetic
+    uintptr_t pc = (uintptr_t)frames[i].pc;
+    uintptr_t unk01 = (uintptr_t)info.unk01;
+    uintptr_t offset = pc - unk01 - 1;
+
     snprintf(temp, sizeof temp, "<118>[Crashlog]:   #%02d %32s: 0x%lx\n", i + 1,
-             info.name, frames[i].pc - info.unk01 - 1);
+             info.name, offset);
     strncat(buf, temp, MAX_MESSAGE_SIZE);
 
-    snprintf(temp, sizeof temp, "0x%lx ", frames[i].pc - info.unk01 - 1);
+    snprintf(temp, sizeof temp, "0x%lx ", offset);
     strncat(addr2line, temp, sizeof addr2line - 1);
   }
 
