@@ -94,8 +94,7 @@ struct layout_t;
 int sceSysmoduleLoadModule(int module);
 int sceSysmoduleLoadModuleInternal(int module);
 
-// Kernel module loading (matches actual usage in codebase)
-extern "C" int sceKernelLoadStartModule(const char *path, int flags, void *argp, int argp_size, int *modid, int *ret);
+// Kernel module loading - declared in libkernel.h
 
 // Forward declaration for OrbisPadConfig (defined in orbisPad.h)
 struct OrbisPadConfig;
