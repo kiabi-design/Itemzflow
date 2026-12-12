@@ -38,6 +38,7 @@ typedef uint32_t cpuwhich_t;
 #include "dialog.h"
 #include "orbisAudio.h"
 #include "libScePad.h"
+#include "orbisPad.h"
 #include "orbisGl.h"
 #include "libtag/fileref.h"
 
