@@ -49,7 +49,8 @@ int scePadInit(void) {
     return 0;
 }
 
-void scePadTerm(void) {
+int scePadTerm(void) {
+    return 0;
 }
 
 int scePadOpen(int port, int unk, int unk2, void* unk3) {
@@ -854,11 +855,11 @@ int sceKernelBacktraceSelf(callframe_t frames[], size_t numBytesBuffer, uint32_t
     return 0;
 }
 
-int32_t sceKernelVirtualQuery(const void* addr, int flags, OrbisKernelVirtualQueryInfo* info, size_t infoSize) {
+int sceKernelVirtualQuery(void* addr, int flags, SceKernelVirtualQueryInfo* info, size_t info_size) {
     (void)addr;
     (void)flags;
     (void)info;
-    (void)infoSize;
+    (void)info_size;
     return 0;
 }
 
@@ -1109,13 +1110,13 @@ int getdents(int fd, struct dirent* buf, size_t nbytes) {
 }
 
 // PS4 SDK functions (need C linkage because toolchain headers declare them with extern "C")
-int sceKernelLoadStartModule(const char* path, int flags, void* argp, int argp_size, int* modid, int* ret) {
+int sceKernelLoadStartModule(const char* path, int flags, void* options, int* module_id, int unk1, int unk2) {
     (void)path;
     (void)flags;
-    (void)argp;
-    (void)argp_size;
-    (void)modid;
-    (void)ret;
+    (void)options;
+    (void)module_id;
+    (void)unk1;
+    (void)unk2;
     return 0;
 }
 

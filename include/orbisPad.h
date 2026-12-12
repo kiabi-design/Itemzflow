@@ -68,6 +68,14 @@ int scePadInit(void);
 // Pad termination
 int scePadTerm(void);
 
+// OrbisPadConfig structure (used by itemzcore_init.cpp and ps4_stubs.cpp)
+typedef struct OrbisPadConfig {
+    int port;
+    int unk1;
+    int unk2;
+    int unk3;
+} OrbisPadConfig;
+
 // OrbisPad API (used by itemzcore_init.cpp)
 int orbisPadInit(void);
 struct OrbisPadConfig* orbisPadGetConf(void);
